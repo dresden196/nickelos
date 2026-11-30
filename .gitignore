@@ -1,0 +1,4 @@
+__pycache__/
+*.pyc
+# Where the production keys are, on the signing machine only (nickel-release-sign, nickel-secureboot-key).
+/.nickel-keys
