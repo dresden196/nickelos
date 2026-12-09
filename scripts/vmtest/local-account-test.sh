@@ -41,7 +41,7 @@ vm() { nickel-vmssh "$@"; }
 state() { vm "dbus-send --system --print-reply --dest=org.chromium.SessionManager /org/chromium/SessionManager org.chromium.SessionManagerInterface.RetrieveSessionState 2>/dev/null" | grep -oE 'string "[a-z]+"' | tail -1; }
 wait_log() { for i in $(seq 1 "${2:-40}"); do vm "grep -qs '$1' /var/log/chrome/chrome" && return 0; sleep 2; done; echo "TIMEOUT waiting for: $1"; return 1; }
 wait_state() { for i in $(seq 1 "${2:-30}"); do [ "$(state)" = "string \"$1\"" ] && return 0; sleep 3; done; echo "TIMEOUT waiting for session state $1 (now $(state))"; return 1; }
-wait_ssh() { sleep 15; for i in $(seq 1 90); do timeout 15 nickel-vmssh true 2>/dev/null && return 0; sleep 4; done; echo "SSH NEVER CAME UP"; exit 1; }
+. "$(dirname "$0")/vm-boot.sh"
 shot() { nickel-vmctl click 1270 300; sleep 4; nickel-vmctl shot "$V/flow/local-account-$1.png"; }
 crashes() {
   vm 'ls /home/chronos/crash/ /var/spool/crash/ /run/daemon-store/crash/*/ 2>/dev/null | grep -E "\.(dmp|core|meta)$" | sort -u | tr "\n" " "; echo
@@ -49,6 +49,12 @@ for m in /var/spool/crash/*.meta /run/daemon-store/crash/*/*.meta; do
   [ -e "$m" ] || continue
   echo "  ${m##*/}: $(grep -hE "^(exec_name|sig|upload_var_collector|upload_var_crash_type|upload_var_reason)=" "$m" | tr "\n" " " | cut -c1-200)"
 done'
+  # The system's crash files out to $V/crash/ while they are there: the
+  # cryptohomed crash at account creation on R159's first release check
+  # (16883.27.1) was gone from the VM by the time anyone looked.
+  mkdir -p "$V/crash"
+  vm 'cd /var/spool/crash 2>/dev/null && ls | grep -E "\.(core|dmp|meta|log)$" | tar -cf - -T - 2>/dev/null' |
+    tar -C "$V/crash" -xf - 2>/dev/null || true
 }
 session_checks() {
   vm "bash -s" <<GUEST

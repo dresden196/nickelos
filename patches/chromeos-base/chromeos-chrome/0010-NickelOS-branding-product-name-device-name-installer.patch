@@ -14,10 +14,10 @@ Only the English strings change; other locales keep their translations
 of the old text until NickelOS has its own.
 
 diff --git a/ash/login/resources/ash_login_strings.grd b/ash/login/resources/ash_login_strings.grd
-index e98bc3690bbf4..a19d87a2fe8a8 100644
+index 50f8b8bfdf511..379cf10753db1 100644
 --- a/ash/login/resources/ash_login_strings.grd
 +++ b/ash/login/resources/ash_login_strings.grd
-@@ -2637,13 +2637,13 @@
+@@ -2643,13 +2643,13 @@
          Installing <ph name="DEVICE_OS">$1<ex>ChromeOS Flex</ex></ph> will overwrite all data on your device.
        </message>
        <message name="IDS_OS_INSTALL_SCREEN_INTRO_CONTENT_0" desc="First part of body text of the OS install screen's introduction step.">
@@ -34,7 +34,7 @@ index e98bc3690bbf4..a19d87a2fe8a8 100644
        <message name="IDS_OS_INSTALL_SCREEN_INTRO_NEXT_BUTTON" desc="Text of the next button on the introduction page of the OS install screen">
          Install <ph name="DEVICE_OS">$1<ex>ChromeOS Flex</ex></ph>
 diff --git a/chrome/app/chromium_strings.grd b/chrome/app/chromium_strings.grd
-index 87499190d7614..d6961bbe7d92a 100644
+index 1cbf3e728d748..e83eff66fcde7 100644
 --- a/chrome/app/chromium_strings.grd
 +++ b/chrome/app/chromium_strings.grd
 @@ -339,13 +339,13 @@ If you update this file, be sure also to update google_chrome_strings.grd. -->
@@ -55,10 +55,10 @@ index 87499190d7614..d6961bbe7d92a 100644
        </if>
        <message name="IDS_PRODUCT_LOGO_ENTERPRISE_ALT_TEXT" desc="Alt text for the Chromium Enterprise logo image." formatter_data="android_java">
 diff --git a/chrome/browser/resources/chromeos/login/screens/common/os_install.html b/chrome/browser/resources/chromeos/login/screens/common/os_install.html
-index d2b3df975dd43..bed2717d77037 100644
+index e5e84ca7bcb3b..75b19b8ec9937 100644
 --- a/chrome/browser/resources/chromeos/login/screens/common/os_install.html
 +++ b/chrome/browser/resources/chromeos/login/screens/common/os_install.html
-@@ -54,7 +54,7 @@ found in the LICENSE file.
+@@ -48,7 +48,7 @@ found in the LICENSE file.
      role="dialog" for-step="intro"
      aria-label$="[[i18nDynamic(
          locale, 'osInstallDialogIntroTitle')]]">
@@ -67,7 +67,7 @@ index d2b3df975dd43..bed2717d77037 100644
    <h1 slot="title" id="osInstallDialogIntroTitleId">
      [[i18nDynamic(locale, 'osInstallDialogIntroTitle')]]</h1>
    <div slot="subtitle">
-@@ -88,7 +88,7 @@ found in the LICENSE file.
+@@ -82,7 +82,7 @@ found in the LICENSE file.
  <oobe-adaptive-dialog id="osInstallDialogChooseDisk"
      role="dialog" for-step="choose-disk"
      aria-label$="[[i18nDynamic(locale, 'osInstallDialogChooseDiskTitle')]]">
@@ -76,7 +76,7 @@ index d2b3df975dd43..bed2717d77037 100644
    <h1 slot="title">
      [[i18nDynamic(locale, 'osInstallDialogChooseDiskTitle')]]</h1>
    <div slot="subtitle">
-@@ -144,7 +144,7 @@ found in the LICENSE file.
+@@ -138,7 +138,7 @@ found in the LICENSE file.
      subtitle-key="osInstallDialogInProgressSubtitle"
      title-key="osInstallDialogInProgressTitle"
      aria-label$="[[i18nDynamic(locale, 'osInstallDialogInProgressTitle')]]">
@@ -85,7 +85,7 @@ index d2b3df975dd43..bed2717d77037 100644
  </oobe-loading-dialog>
  
  <oobe-adaptive-dialog id="osInstallDialogError"
-@@ -191,7 +191,7 @@ found in the LICENSE file.
+@@ -185,7 +185,7 @@ found in the LICENSE file.
  <oobe-adaptive-dialog id="osInstallDialogSuccess"
      role="dialog" for-step="success"
      aria-label$="[[i18nDynamic(locale, 'osInstallDialogSuccessTitle')]]">
@@ -108,7 +108,7 @@ index abc5c20c015f8..922839c5f7de4 100644
    <span inner-h-t-m-l="[[i18nAdvancedDynamic(locale, 'osTrialSubtitle')]]"
        slot="subtitle"></span>
 diff --git a/ui/chromeos/ui_chromeos_strings.grd b/ui/chromeos/ui_chromeos_strings.grd
-index a50956478192a..97e6317fb2c5c 100644
+index d15e6a4a8efc3..6eff006a9dab4 100644
 --- a/ui/chromeos/ui_chromeos_strings.grd
 +++ b/ui/chromeos/ui_chromeos_strings.grd
 @@ -609,7 +609,7 @@

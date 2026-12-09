@@ -20,10 +20,10 @@ Screen open it. ChromeOS's own screen capture stays the default.
   shortcuts stay ChromeOS's.
 
 diff --git a/ash/accelerators/accelerator_commands.cc b/ash/accelerators/accelerator_commands.cc
-index 3bb8c539f7bfb..1a82584c44773 100644
+index b79baf44c37e3..3e807a17f1443 100644
 --- a/ash/accelerators/accelerator_commands.cc
 +++ b/ash/accelerators/accelerator_commands.cc
-@@ -1289,10 +1289,20 @@ void TakeScreenshot(bool from_snapshot_key) {
+@@ -1285,10 +1285,20 @@ void TakeScreenshot(bool from_snapshot_key) {
    auto* capture_mode_controller = CaptureModeController::Get();
    if (from_snapshot_key &&
        !Shell::Get()->session_controller()->IsUserSessionBlocked()) {
@@ -48,7 +48,7 @@ index 3bb8c539f7bfb..1a82584c44773 100644
    }
    capture_mode_controller->CaptureScreenshotsOfAllDisplays();
 diff --git a/ash/ash_prefs.cc b/ash/ash_prefs.cc
-index 2bf46b75629c9..5c4d656b8c906 100644
+index 266a9ba0e8d68..80c42d739495f 100644
 --- a/ash/ash_prefs.cc
 +++ b/ash/ash_prefs.cc
 @@ -179,6 +179,7 @@ void RegisterProfilePrefs(PrefRegistrySimple* registry,
@@ -111,10 +111,10 @@ index 2975e5cd83433..0ebe3081101b4 100644
  
  }  // namespace ash
 diff --git a/chrome/app/os_settings_strings.grdp b/chrome/app/os_settings_strings.grdp
-index 10776f08f4b68..e724c495ff03c 100644
+index d0d0ad4a0be10..6fa754ccc5014 100644
 --- a/chrome/app/os_settings_strings.grdp
 +++ b/chrome/app/os_settings_strings.grdp
-@@ -7245,6 +7245,12 @@ Press &amp; hold keyboard keys to see accent marks and special characters. This
+@@ -4180,6 +4180,12 @@
    <message name="IDS_SETTINGS_NICKEL_DEFAULT_APPS_TEXT" desc="NickelOS: a kind of file in the Default apps card.">
      Text files
    </message>
@@ -128,7 +128,7 @@ index 10776f08f4b68..e724c495ff03c 100644
      Not set
    </message>
 diff --git a/chrome/browser/resources/ash/settings/os_apps_page/nickel_default_apps.ts b/chrome/browser/resources/ash/settings/os_apps_page/nickel_default_apps.ts
-index de931a913e60b..4e2c34e537015 100644
+index 143b94aef3e0c..33d9f46a7b50c 100644
 --- a/chrome/browser/resources/ash/settings/os_apps_page/nickel_default_apps.ts
 +++ b/chrome/browser/resources/ash/settings/os_apps_page/nickel_default_apps.ts
 @@ -36,6 +36,7 @@ const KIND_NAMES: Record<string, string> = {
@@ -140,11 +140,11 @@ index de931a913e60b..4e2c34e537015 100644
  
  const NickelDefaultAppsElementBase = I18nMixin(PolymerElement);
 diff --git a/chrome/browser/ui/ash/capture_mode/BUILD.gn b/chrome/browser/ui/ash/capture_mode/BUILD.gn
-index 8642cf9bb180c..677daa8ecc95d 100644
+index 047e507a02f16..ed9f11b98ec3d 100644
 --- a/chrome/browser/ui/ash/capture_mode/BUILD.gn
 +++ b/chrome/browser/ui/ash/capture_mode/BUILD.gn
 @@ -36,6 +36,7 @@ static_library("capture_mode") {
-     "//chrome/common",
+     "//chrome/browser/web_applications",
      "//chromeos/ash/components/browser_context_helper",
      "//chromeos/ash/components/browser_delegate",
 +    "//chromeos/ash/components/dbus",
@@ -160,7 +160,7 @@ index 8642cf9bb180c..677daa8ecc95d 100644
      "//services/video_capture/public/mojom",
      "//third_party/lens_server_proto:lens_overlay_proto",
 diff --git a/chrome/browser/ui/ash/capture_mode/chrome_capture_mode_delegate.cc b/chrome/browser/ui/ash/capture_mode/chrome_capture_mode_delegate.cc
-index 4cf431c35663a..075b170a4e6d5 100644
+index 1ada33c75a20c..4aa595fbc4cb3 100644
 --- a/chrome/browser/ui/ash/capture_mode/chrome_capture_mode_delegate.cc
 +++ b/chrome/browser/ui/ash/capture_mode/chrome_capture_mode_delegate.cc
 @@ -16,6 +16,7 @@
@@ -171,7 +171,7 @@ index 4cf431c35663a..075b170a4e6d5 100644
  #include "ash/constants/web_app_id_constants.h"
  #include "ash/public/cpp/capture_mode/capture_mode_api.h"
  #include "ash/public/cpp/capture_mode/capture_mode_delegate.h"
-@@ -61,6 +62,7 @@
+@@ -60,6 +61,7 @@
  #include "chrome/browser/ui/ash/system_web_apps/system_web_app_ui_utils.h"
  #include "chrome/browser/ui/webui/ash/cloud_upload/cloud_upload_util.h"
  #include "chromeos/ash/components/browser_context_helper/browser_context_helper.h"
@@ -179,7 +179,7 @@ index 4cf431c35663a..075b170a4e6d5 100644
  #include "chromeos/ash/components/login/login_state/login_state.h"
  #include "chromeos/ash/components/search_engines/template_url_service_provider.h"
  #include "chromeos/ash/components/signin/identity_manager_provider.h"
-@@ -72,6 +74,9 @@
+@@ -71,6 +73,9 @@
  #include "components/lens/lens_overlay_mime_type.h"
  #include "components/lens/lens_overlay_permission_utils.h"
  #include "components/prefs/pref_service.h"
@@ -189,7 +189,7 @@ index 4cf431c35663a..075b170a4e6d5 100644
  #include "components/search/search.h"
  #include "components/search_engines/template_url_service.h"
  #include "components/services/app_service/public/cpp/app_launch_util.h"
-@@ -845,6 +850,45 @@ bool ChromeCaptureModeDelegate::ActiveUserDefaultSearchProviderIsGoogle()
+@@ -852,6 +857,45 @@ bool ChromeCaptureModeDelegate::ActiveUserDefaultSearchProviderIsGoogle()
    return search::DefaultSearchProviderIsGoogle(template_url_service);
  }
  
@@ -274,7 +274,7 @@ index a2cd4a9088703..3314f4ad885ae 100644
        {"nickelDefaultAppsNone", IDS_SETTINGS_NICKEL_DEFAULT_APPS_NONE},
        {"nickelLinuxAppsTitle", IDS_SETTINGS_NICKEL_LINUX_APPS_TITLE},
 diff --git a/chrome/browser/ui/webui/ash/settings/pages/apps/nickel_default_apps_handler.cc b/chrome/browser/ui/webui/ash/settings/pages/apps/nickel_default_apps_handler.cc
-index 5435d02127ed5..aebcd21361c0f 100644
+index 831fea60b7a76..b9360490952e8 100644
 --- a/chrome/browser/ui/webui/ash/settings/pages/apps/nickel_default_apps_handler.cc
 +++ b/chrome/browser/ui/webui/ash/settings/pages/apps/nickel_default_apps_handler.cc
 @@ -4,19 +4,27 @@
@@ -283,8 +283,8 @@ index 5435d02127ed5..aebcd21361c0f 100644
  
 +#include <algorithm>
  #include <optional>
- #include <set>
  #include <utility>
+ #include <string_view>
  #include <vector>
  
 +#include "ash/constants/nickel_pref_names.h"
@@ -305,8 +305,8 @@ index 5435d02127ed5..aebcd21361c0f 100644
  #include "url/gurl.h"
  
  namespace ash::settings {
-@@ -55,6 +63,69 @@ std::set<std::string> SplitSet(const char* list) {
-   return std::set<std::string>(items.begin(), items.end());
+@@ -55,6 +63,69 @@ std::vector<std::string_view> SplitViews(const char* list) {
+                                 base::SPLIT_WANT_NONEMPTY);
  }
  
 +// The app Print Screen opens: ChromeOS's screen capture (this id; the pref

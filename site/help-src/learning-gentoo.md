@@ -1,7 +1,7 @@
 title: Learning Gentoo
 nav: Learning Gentoo
 order: 32
-summary: A walkthrough of Gentoo for people new to it: what Portage's words mean, a first session with emerge, changing how a package is built, what to do when emerge says no, and pacman and apt commands with their Gentoo equivalents.
+summary: A walkthrough of Gentoo for people new to it: what Portage's words mean, a first session with emerge, and what to do when emerge says no.
 ---
 # Learning Gentoo
 

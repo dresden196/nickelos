@@ -1,6 +1,6 @@
 title: Your files
 order: 80
-summary: Where your files live on NickelOS. One home folder shared by Files and Linux apps, the XDG folders, one Trash, the desktop, USB drives, other drives and Windows partitions, network shares, cloud storage through rclone, and picture previews.
+summary: Where your files live on NickelOS. One home folder shared by Files and Linux apps, USB drives, Windows partitions, network shares and cloud storage.
 ---
 # Your files
 

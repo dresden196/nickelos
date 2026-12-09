@@ -41,7 +41,7 @@ saver, as before. The Google account checks go.
 
 ---
 diff --git a/ash/ambient/ambient_controller.cc b/ash/ambient/ambient_controller.cc
-index f3e0750..ec01cd3 100644
+index 411680701d403..f31d3b2d4a28b 100644
 --- a/ash/ambient/ambient_controller.cc
 +++ b/ash/ambient/ambient_controller.cc
 @@ -24,6 +24,9 @@
@@ -54,7 +54,7 @@ index f3e0750..ec01cd3 100644
  #include "ash/ambient/model/ambient_animation_photo_config.h"
  #include "ash/ambient/model/ambient_photo_config.h"
  #include "ash/ambient/model/ambient_slideshow_photo_config.h"
-@@ -199,6 +202,15 @@ class AmbientWidgetDelegate : public views::WidgetDelegate {
+@@ -198,6 +201,15 @@ class AmbientWidgetDelegate : public views::WidgetDelegate {
  
  // static
  void AmbientController::RegisterProfilePrefs(PrefRegistrySimple* registry) {
@@ -71,7 +71,7 @@ index f3e0750..ec01cd3 100644
                                 std::string());
  
 diff --git a/ash/ambient/ambient_managed_slideshow_ui_launcher.cc b/ash/ambient/ambient_managed_slideshow_ui_launcher.cc
-index 9cf91d7..9dcb466 100644
+index 9cf91d7b746f8..9dcb466625595 100644
 --- a/ash/ambient/ambient_managed_slideshow_ui_launcher.cc
 +++ b/ash/ambient/ambient_managed_slideshow_ui_launcher.cc
 @@ -6,6 +6,7 @@
@@ -112,7 +112,7 @@ index 9cf91d7..9dcb466 100644
  
  AmbientBackendModel*
 diff --git a/ash/ambient/ambient_managed_slideshow_ui_launcher.h b/ash/ambient/ambient_managed_slideshow_ui_launcher.h
-index e01c758..ff56f49 100644
+index e01c758757aec..ff56f49ff2ff1 100644
 --- a/ash/ambient/ambient_managed_slideshow_ui_launcher.h
 +++ b/ash/ambient/ambient_managed_slideshow_ui_launcher.h
 @@ -11,6 +11,7 @@
@@ -134,7 +134,7 @@ index e01c758..ff56f49 100644
    const raw_ptr<ScreensaverImagesPolicyHandler>
        screensaver_images_policy_handler_;
 diff --git a/ash/ambient/ambient_weather_controller.cc b/ash/ambient/ambient_weather_controller.cc
-index b12b332..f08c8b2 100644
+index b12b3325ea958..f08c8b26aaca4 100644
 --- a/ash/ambient/ambient_weather_controller.cc
 +++ b/ash/ambient/ambient_weather_controller.cc
 @@ -4,8 +4,10 @@
@@ -248,7 +248,7 @@ index b12b332..f08c8b2 100644
    // overhead, as it's unlikely that the weather condition is changing
    // frequently during the day.
 diff --git a/ash/ambient/nickel_ambient_backend_controller.cc b/ash/ambient/nickel_ambient_backend_controller.cc
-index 58ba5a0..85b2cb6 100644
+index 58ba5a0fa8a7e..85b2cb6759ace 100644
 --- a/ash/ambient/nickel_ambient_backend_controller.cc
 +++ b/ash/ambient/nickel_ambient_backend_controller.cc
 @@ -7,9 +7,14 @@
@@ -332,7 +332,7 @@ index 58ba5a0..85b2cb6 100644
  
  const std::array<const char*, 2>&
 diff --git a/ash/ambient/nickel_ambient_backend_controller.h b/ash/ambient/nickel_ambient_backend_controller.h
-index f17caba..0cc2eb8 100644
+index f17caba4ac153..0cc2eb810651f 100644
 --- a/ash/ambient/nickel_ambient_backend_controller.h
 +++ b/ash/ambient/nickel_ambient_backend_controller.h
 @@ -18,10 +18,12 @@ namespace ash {
@@ -353,7 +353,7 @@ index f17caba..0cc2eb8 100644
      : public AmbientBackendController {
   public:
 diff --git a/ash/constants/nickel_pref_names.h b/ash/constants/nickel_pref_names.h
-index 0cc122a..cc19d7f 100644
+index 0cc122a84412f..cc19d7f63a7c7 100644
 --- a/ash/constants/nickel_pref_names.h
 +++ b/ash/constants/nickel_pref_names.h
 @@ -33,6 +33,14 @@ inline constexpr char kNickelScreenshotTool[] = "nickel.tools.screenshot";
@@ -372,7 +372,7 @@ index 0cc122a..cc19d7f 100644
  
  #endif  // ASH_CONSTANTS_NICKEL_PREF_NAMES_H_
 diff --git a/ash/public/cpp/ambient/ambient_client.cc b/ash/public/cpp/ambient/ambient_client.cc
-index 74f5e46..7fcf3a8 100644
+index 74f5e46967fa2..7fcf3a833eec5 100644
 --- a/ash/public/cpp/ambient/ambient_client.cc
 +++ b/ash/public/cpp/ambient/ambient_client.cc
 @@ -5,6 +5,7 @@
@@ -393,7 +393,7 @@ index 74f5e46..7fcf3a8 100644
 +
  }  // namespace ash
 diff --git a/ash/public/cpp/ambient/ambient_client.h b/ash/public/cpp/ambient/ambient_client.h
-index de03b61..f76f53c 100644
+index de03b617d0bd7..f76f53cd32f7b 100644
 --- a/ash/public/cpp/ambient/ambient_client.h
 +++ b/ash/public/cpp/ambient/ambient_client.h
 @@ -8,6 +8,7 @@
@@ -422,7 +422,7 @@ index de03b61..f76f53c 100644
    AmbientClient();
    virtual ~AmbientClient();
 diff --git a/ash/webui/personalization_app/mojom/personalization_app.mojom b/ash/webui/personalization_app/mojom/personalization_app.mojom
-index da3eb73..07b28c7 100644
+index da3eb7372efee..07b28c76d924f 100644
 --- a/ash/webui/personalization_app/mojom/personalization_app.mojom
 +++ b/ash/webui/personalization_app/mojom/personalization_app.mojom
 @@ -687,6 +687,10 @@ interface AmbientObserver {
@@ -447,7 +447,7 @@ index da3eb73..07b28c7 100644
  
  // The supported preset colors for keyboard backlight.
 diff --git a/ash/webui/personalization_app/personalization_app_ui.cc b/ash/webui/personalization_app/personalization_app_ui.cc
-index 671f3c6..d484e0c 100644
+index 671f3c6573cf9..d484e0c42356a 100644
 --- a/ash/webui/personalization_app/personalization_app_ui.cc
 +++ b/ash/webui/personalization_app/personalization_app_ui.cc
 @@ -239,6 +239,10 @@ void AddStrings(content::WebUIDataSource* source) {
@@ -473,7 +473,7 @@ index 671f3c6..d484e0c 100644
        !ash::AmbientClient::Get()->GetNickelPicturesFolder().empty()) {
      source->AddLocalizedString(
 diff --git a/ash/webui/personalization_app/resources/js/ambient/ambient_actions.ts b/ash/webui/personalization_app/resources/js/ambient/ambient_actions.ts
-index fa92603..93eed10 100644
+index fa92603a4a167..93eed106a06c6 100644
 --- a/ash/webui/personalization_app/resources/js/ambient/ambient_actions.ts
 +++ b/ash/webui/personalization_app/resources/js/ambient/ambient_actions.ts
 @@ -27,6 +27,7 @@ export enum AmbientActionName {
@@ -520,7 +520,7 @@ index fa92603..93eed10 100644
      SetGeolocationIsUserModifiableAction {
    return {
 diff --git a/ash/webui/personalization_app/resources/js/ambient/ambient_controller.ts b/ash/webui/personalization_app/resources/js/ambient/ambient_controller.ts
-index f29a08f..d791761 100644
+index f29a08f0e8064..d7917614307d4 100644
 --- a/ash/webui/personalization_app/resources/js/ambient/ambient_controller.ts
 +++ b/ash/webui/personalization_app/resources/js/ambient/ambient_controller.ts
 @@ -7,7 +7,7 @@ import {assert} from 'chrome://resources/js/assert.js';
@@ -548,7 +548,7 @@ index f29a08f..d791761 100644
  export function setTemperatureUnit(
      temperatureUnit: TemperatureUnit, provider: AmbientProviderInterface,
 diff --git a/ash/webui/personalization_app/resources/js/ambient/ambient_observer.ts b/ash/webui/personalization_app/resources/js/ambient/ambient_observer.ts
-index 7a862d7..b634f7a 100644
+index 7a862d7a3e4d9..b634f7a302ff3 100644
 --- a/ash/webui/personalization_app/resources/js/ambient/ambient_observer.ts
 +++ b/ash/webui/personalization_app/resources/js/ambient/ambient_observer.ts
 @@ -13,7 +13,7 @@ import {Paths} from '../personalization_router_element.js';
@@ -571,7 +571,7 @@ index 7a862d7..b634f7a 100644
 +  }
  }
 diff --git a/ash/webui/personalization_app/resources/js/ambient/ambient_reducers.ts b/ash/webui/personalization_app/resources/js/ambient/ambient_reducers.ts
-index 6ddaf96..a6fdd03 100644
+index 6ddaf9660340c..a6fdd03822e35 100644
 --- a/ash/webui/personalization_app/resources/js/ambient/ambient_reducers.ts
 +++ b/ash/webui/personalization_app/resources/js/ambient/ambient_reducers.ts
 @@ -149,6 +149,17 @@ export function geolocationIsUserModifiableReducer(
@@ -599,7 +599,7 @@ index 6ddaf96..a6fdd03 100644
 +      nickelWeatherEnabled: nickelWeatherEnabledReducer,
      };
 diff --git a/ash/webui/personalization_app/resources/js/ambient/ambient_state.ts b/ash/webui/personalization_app/resources/js/ambient/ambient_state.ts
-index d9c1a12..bf9ca44 100644
+index d9c1a12638845..bf9ca44b8364c 100644
 --- a/ash/webui/personalization_app/resources/js/ambient/ambient_state.ts
 +++ b/ash/webui/personalization_app/resources/js/ambient/ambient_state.ts
 @@ -25,6 +25,8 @@ export interface AmbientState {
@@ -619,7 +619,7 @@ index d9c1a12..bf9ca44 100644
    };
  }
 diff --git a/ash/webui/personalization_app/resources/js/ambient/ambient_subpage_element.html b/ash/webui/personalization_app/resources/js/ambient/ambient_subpage_element.html
-index 7b668f3..cfed919 100644
+index 7b668f3d8a4a6..cfed9195d2a5e 100644
 --- a/ash/webui/personalization_app/resources/js/ambient/ambient_subpage_element.html
 +++ b/ash/webui/personalization_app/resources/js/ambient/ambient_subpage_element.html
 @@ -196,8 +196,8 @@
@@ -648,7 +648,7 @@ index 7b668f3..cfed919 100644
        </template>
      </div>
 diff --git a/ash/webui/personalization_app/resources/js/ambient/ambient_weather_element.html b/ash/webui/personalization_app/resources/js/ambient/ambient_weather_element.html
-index 0a5fc4b..96c86d6 100644
+index 0a5fc4be7ab2e..96c86d62bad6b 100644
 --- a/ash/webui/personalization_app/resources/js/ambient/ambient_weather_element.html
 +++ b/ash/webui/personalization_app/resources/js/ambient/ambient_weather_element.html
 @@ -20,6 +20,23 @@
@@ -709,7 +709,7 @@ index 0a5fc4b..96c86d6 100644
  
  <template is="dom-if" if="[[shouldShowGeolocationDialog]]" restamp>
 diff --git a/ash/webui/personalization_app/resources/js/ambient/ambient_weather_element.ts b/ash/webui/personalization_app/resources/js/ambient/ambient_weather_element.ts
-index bca71f9..f8b2e3f 100644
+index bca71f91f1723..f8b2e3f278410 100644
 --- a/ash/webui/personalization_app/resources/js/ambient/ambient_weather_element.ts
 +++ b/ash/webui/personalization_app/resources/js/ambient/ambient_weather_element.ts
 @@ -10,17 +10,20 @@
@@ -793,7 +793,7 @@ index bca71f9..f8b2e3f 100644
      // Warning text should be guarded with the Privacy Hub feature flag.
      return isCrosPrivacyHubLocationEnabled() &&
 diff --git a/chrome/browser/ash/ambient/ambient_client_impl.cc b/chrome/browser/ash/ambient/ambient_client_impl.cc
-index 1c417f6..306c53a 100644
+index d94dbe6fc1379..19dc6bd501d8d 100644
 --- a/chrome/browser/ash/ambient/ambient_client_impl.cc
 +++ b/chrome/browser/ash/ambient/ambient_client_impl.cc
 @@ -4,6 +4,7 @@
@@ -811,9 +811,9 @@ index 1c417f6..306c53a 100644
 +#include "base/json/json_reader.h"
 +#include "base/strings/string_number_conversions.h"
 +#include "base/strings/strcat.h"
- #include "chrome/browser/ash/profiles/profile_helper.h"
- #include "chrome/browser/profiles/profile.h"
  #include "chromeos/ash/components/browser_context_helper/browser_context_helper.h"
+ #include "chromeos/ash/components/channel/channel_info.h"
+ #include "chromeos/ash/components/demo_mode/utils/demo_session_utils.h"
 @@ -27,7 +31,6 @@
  #include "components/signin/public/identity_manager/access_token_info.h"
  #include "components/signin/public/identity_manager/account_info.h"
@@ -822,7 +822,7 @@ index 1c417f6..306c53a 100644
  #include "components/user_manager/user.h"
  #include "components/user_manager/user_manager.h"
  #include "components/version_info/channel.h"
-@@ -37,7 +40,10 @@
+@@ -38,10 +41,26 @@
  #include "google_apis/gaia/gaia_id.h"
  #include "google_apis/gaia/google_service_auth_error.h"
  #include "net/http/http_request_headers.h"
@@ -833,27 +833,25 @@ index 1c417f6..306c53a 100644
  
  namespace {
  
-@@ -45,6 +51,17 @@ const user_manager::User* GetActiveUser() {
-   return user_manager::UserManager::Get()->GetActiveUser();
- }
- 
 +// NickelOS: every account's screen saver (local accounts' and Google
 +// accounts') is a slideshow of the pictures in its own My files > Pictures
 +// (GetNickelPicturesFolder): NickelOS's Chrome has none of Google's screen
 +// saver backend (Google Photos, the Art gallery, the animations), so the
 +// Google account checks are not for it. Not guests, kiosks or public
 +// sessions, which have no folder of their own.
-+bool HasNickelPictures(const user_manager::User* user) {
++bool HasNickelPictures(const AccountId& account_id) {
++  const user_manager::User* const user =
++      user_manager::UserManager::Get()->FindUser(account_id);
 +  return user && (user->GetType() == user_manager::UserType::kRegular ||
 +                  user->GetType() == user_manager::UserType::kChild);
 +}
 +
- const user_manager::User* GetPrimaryUser() {
-   return user_manager::UserManager::Get()->GetPrimaryUser();
- }
-@@ -84,28 +101,122 @@ bool IsPrimaryUser() {
-   return GetActiveUser() == GetPrimaryUser();
- }
+ constexpr net::NetworkTrafficAnnotationTag kAmbientClientNetworkTag =
+     net::DefineNetworkTrafficAnnotation("ambient_client", R"(
+         semantics {
+@@ -67,28 +86,122 @@ constexpr net::NetworkTrafficAnnotationTag kAmbientClientNetworkTag =
+            "The user setting is per device and cannot be overriden by admin."
+         })");
  
 -bool HasPrimaryAccount(const AccountId& account_id) {
 -  if (!CHECK_DEREF(user_manager::UserManager::Get()->FindUser(account_id))
@@ -969,8 +967,8 @@ index 1c417f6..306c53a 100644
 +  }
  }
  
--bool IsEmailDomainSupported(const user_manager::User* user) {
--  const std::string email = user->GetAccountId().GetUserEmail();
+-bool IsEmailDomainSupported(const AccountId& account_id) {
+-  const std::string email = account_id.GetUserEmail();
 -  CHECK(!email.empty(), base::NotFatalUntil::M160);
 -
 -  constexpr char kGmailDomain[] = "gmail.com";
@@ -992,64 +990,66 @@ index 1c417f6..306c53a 100644
  }
  
  }  // namespace
-@@ -124,15 +235,7 @@ bool AmbientClientImpl::IsAmbientModeAllowed() {
+@@ -113,13 +226,7 @@ bool AmbientClientImpl::IsAmbientModeAllowed() {
    }
- 
-   const user_manager::User* const active_user = GetActiveUser();
--  if (!active_user) {
--    return false;
--  }
+   // TODO(crbug.com/278643115): Take the account_id from the callers.
+   const AccountId& account_id = active_session->account_id();
 -  // NickelOS: a local account has no Google account, and its screen saver is
 -  // the pictures in its own My files > Pictures (GetNickelPicturesFolder),
 -  // nothing from Google's servers: the Google account checks are not for it.
--  const bool nickel_local =
--      user_manager::IsNickelLocalAccount(active_user->GetAccountId());
--  if (!nickel_local && !active_user->HasGaiaAccount()) {
-+  if (!HasNickelPictures(active_user)) {
+-  const bool nickel_local = user_manager::IsNickelLocalAccount(account_id);
+-  if (!nickel_local &&
+-      !CHECK_DEREF(user_manager::UserManager::Get()->FindUser(account_id))
+-           .HasGaiaAccount()) {
++  if (!HasNickelPictures(account_id)) {
      return false;
    }
  
-@@ -140,18 +243,6 @@ bool AmbientClientImpl::IsAmbientModeAllowed() {
+@@ -129,17 +236,11 @@ bool AmbientClientImpl::IsAmbientModeAllowed() {
      return false;
    }
  
 -  // When this check is removed to start supporting enterprise users,
 -  // please update kAmbientClientNetworkTag and network annotation tags
 -  // in ash/ambient package to reflect that this is an enterprise feature.
--  if (!nickel_local && !IsEmailDomainSupported(active_user)) {
+-  if (!nickel_local && !IsEmailDomainSupported(account_id)) {
 -    return false;
 -  }
 -
--  // Primary account might be missing during unittests.
--  if (!nickel_local && !HasPrimaryAccount(active_user->GetAccountId())) {
--    return false;
--  }
--
-   auto* profile = GetProfileForActiveUser();
-   if (!profile) {
+-  // Primary account might be missing during unittests. This also covers the
+-  // browser context not existing yet: HasPrimaryAccount() returns false unless
+-  // the user's profile has been created.
+-  if (!nickel_local && !HasPrimaryAccount(account_id)) {
++  // The browser context might not exist yet.
++  content::BrowserContext* const browser_context =
++      ash::BrowserContextHelper::Get()->GetBrowserContextByAccountId(
++          account_id);
++  if (!browser_context || browser_context->IsOffTheRecord()) {
      return false;
-@@ -171,8 +262,8 @@ void AmbientClientImpl::RequestAccessToken(GetAccessTokenCallback callback) {
-   const user_manager::User* const active_user = GetActiveUser();
-   CHECK(active_user, base::NotFatalUntil::M160);
+   }
+ 
+@@ -156,8 +257,8 @@ void AmbientClientImpl::RequestAccessToken(GetAccessTokenCallback callback) {
+       session_manager::SessionManager::Get()->GetActiveSession();
+   CHECK(active_session, base::NotFatalUntil::M160);
  
 -  // NickelOS: a local account has no Google account to ask a token of.
--  if (user_manager::IsNickelLocalAccount(active_user->GetAccountId())) {
+-  if (user_manager::IsNickelLocalAccount(active_session->account_id())) {
 +  // NickelOS: nothing asks Google with a token (HasNickelPictures).
-+  if (HasNickelPictures(active_user)) {
++  if (HasNickelPictures(active_session->account_id())) {
      std::move(callback).Run(GaiaId(), std::string(), base::Time());
      return;
    }
-@@ -251,8 +342,7 @@ bool AmbientClientImpl::ShouldUseProdServer() {
- 
+@@ -245,8 +346,7 @@ bool AmbientClientImpl::ShouldUseProdServer() {
  base::FilePath AmbientClientImpl::GetNickelPicturesFolder() {
-   const user_manager::User* const active_user = GetActiveUser();
--  if (!active_user ||
--      !user_manager::IsNickelLocalAccount(active_user->GetAccountId())) {
-+  if (!HasNickelPictures(active_user)) {
+   const session_manager::Session* const active_session =
+       session_manager::SessionManager::Get()->GetActiveSession();
+-  if (!active_session ||
+-      !user_manager::IsNickelLocalAccount(active_session->account_id())) {
++  if (!active_session || !HasNickelPictures(active_session->account_id())) {
      return base::FilePath();
    }
-   Profile* profile = GetProfileForActiveUser();
-@@ -283,3 +373,97 @@ void AmbientClientImpl::OnGetAccessToken(
+   content::BrowserContext* const browser_context =
+@@ -279,3 +379,97 @@ void AmbientClientImpl::OnGetAccessToken(
  
    token_fetchers_.erase(fetcher_id);
  }
@@ -1148,7 +1148,7 @@ index 1c417f6..306c53a 100644
 +  }
 +}
 diff --git a/chrome/browser/ash/ambient/ambient_client_impl.h b/chrome/browser/ash/ambient/ambient_client_impl.h
-index 781be13..0262418 100644
+index 781be1360efa0..026241817a345 100644
 --- a/chrome/browser/ash/ambient/ambient_client_impl.h
 +++ b/chrome/browser/ash/ambient/ambient_client_impl.h
 @@ -8,10 +8,12 @@
@@ -1205,7 +1205,7 @@ index 781be13..0262418 100644
    base::WeakPtrFactory<AmbientClientImpl> weak_factory_{this};
  };
 diff --git a/chrome/browser/ash/system_web_apps/apps/personalization_app/personalization_app_ambient_provider_impl.cc b/chrome/browser/ash/system_web_apps/apps/personalization_app/personalization_app_ambient_provider_impl.cc
-index 0d480e9..0aa58a7 100644
+index 0fe5875416df8..b2f469ad78c41 100644
 --- a/chrome/browser/ash/system_web_apps/apps/personalization_app/personalization_app_ambient_provider_impl.cc
 +++ b/chrome/browser/ash/system_web_apps/apps/personalization_app/personalization_app_ambient_provider_impl.cc
 @@ -18,6 +18,7 @@
@@ -1216,7 +1216,7 @@ index 0d480e9..0aa58a7 100644
  #include "ash/controls/contextual_tooltip.h"
  #include "ash/public/cpp/ambient/ambient_backend_controller.h"
  #include "ash/public/cpp/ambient/ambient_client.h"
-@@ -87,6 +88,11 @@ PersonalizationAppAmbientProviderImpl::PersonalizationAppAmbientProviderImpl(
+@@ -88,6 +89,11 @@ PersonalizationAppAmbientProviderImpl::PersonalizationAppAmbientProviderImpl(
        base::BindRepeating(
            &PersonalizationAppAmbientProviderImpl::OnAmbientUiSettingsChanged,
            base::Unretained(this)));
@@ -1228,7 +1228,7 @@ index 0d480e9..0aa58a7 100644
    pref_change_registrar_.Add(
        ash::prefs::kUserGeolocationAccessLevel,
        base::BindRepeating(&PersonalizationAppAmbientProviderImpl::
-@@ -171,6 +177,9 @@ void PersonalizationAppAmbientProviderImpl::SetAmbientObserver(
+@@ -172,6 +178,9 @@ void PersonalizationAppAmbientProviderImpl::SetAmbientObserver(
    // Call it once to get the current ambient duration settings.
    OnScreenSaverDurationChanged();
  
@@ -1238,7 +1238,7 @@ index 0d480e9..0aa58a7 100644
    ResetLocalSettings();
  }
  
-@@ -251,6 +260,20 @@ void PersonalizationAppAmbientProviderImpl::SetScreenSaverDuration(
+@@ -252,6 +261,20 @@ void PersonalizationAppAmbientProviderImpl::SetScreenSaverDuration(
    OnScreenSaverDurationChanged();
  }
  
@@ -1260,7 +1260,7 @@ index 0d480e9..0aa58a7 100644
      ash::AmbientModeTemperatureUnit temperature_unit) {
    if (settings_->temperature_unit != temperature_unit) {
 diff --git a/chrome/browser/ash/system_web_apps/apps/personalization_app/personalization_app_ambient_provider_impl.h b/chrome/browser/ash/system_web_apps/apps/personalization_app/personalization_app_ambient_provider_impl.h
-index 71839b3..1f2505a 100644
+index 71839b3dc9c6c..1f2505a429b5f 100644
 --- a/chrome/browser/ash/system_web_apps/apps/personalization_app/personalization_app_ambient_provider_impl.h
 +++ b/chrome/browser/ash/system_web_apps/apps/personalization_app/personalization_app_ambient_provider_impl.h
 @@ -56,6 +56,7 @@ class PersonalizationAppAmbientProviderImpl
@@ -1280,10 +1280,10 @@ index 71839b3..1f2505a 100644
    void OnAlbumsChanged();
    void OnRecentHighlightsPreviewsChanged();
 diff --git a/chromeos/chromeos_strings.grd b/chromeos/chromeos_strings.grd
-index a2e8768..0a0d627 100644
+index d669c99a2f51f..01a37bf50b6ca 100644
 --- a/chromeos/chromeos_strings.grd
 +++ b/chromeos/chromeos_strings.grd
-@@ -2779,6 +2779,12 @@
+@@ -2760,6 +2760,12 @@
          <message name="IDS_PERSONALIZATION_APP_AMBIENT_MODE_NICKEL_PAGE_DESCRIPTION" desc="NickelOS: the screen saver settings page's description for a local account, whose screen saver is a slideshow of the user's own pictures with the time (no weather).">
            When your screen is idle, show your pictures, time, and media info
          </message>

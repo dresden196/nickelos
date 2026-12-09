@@ -13,6 +13,7 @@ as before.
 
 ---
 diff --git a/ash/ambient/managed/screensaver_images_policy_handler.cc b/ash/ambient/managed/screensaver_images_policy_handler.cc
+index 513c2ad950387..43694bf09e6c3 100644
 --- a/ash/ambient/managed/screensaver_images_policy_handler.cc
 +++ b/ash/ambient/managed/screensaver_images_policy_handler.cc
 @@ -17,11 +17,13 @@
@@ -37,7 +38,7 @@ diff --git a/ash/ambient/managed/screensaver_images_policy_handler.cc b/ash/ambi
  #include "services/network/public/cpp/shared_url_loader_factory.h"
  
  namespace ash {
-@@ -150,6 +153,21 @@
+@@ -150,6 +153,21 @@ std::vector<base::FilePath> FindImagesInFolder(const base::FilePath& folder) {
    return images;
  }
  
@@ -59,7 +60,7 @@ diff --git a/ash/ambient/managed/screensaver_images_policy_handler.cc b/ash/ambi
  }  // namespace
  
  // static
-@@ -170,11 +188,18 @@
+@@ -170,11 +188,18 @@ void ScreensaverImagesPolicyHandler::FindFolderImages() {
      return;
    }
    finding_folder_images_ = true;

@@ -2,9 +2,10 @@ From: dresden196 <50474030+dresden196@users.noreply.github.com>
 Subject: [PATCH] NickelOS: no wl_touch.shape, so SDL games survive a touch
 
 diff --git a/components/exo/wayland/wayland_touch_delegate.cc b/components/exo/wayland/wayland_touch_delegate.cc
+index 14ad8f2dedc61..d03205b20cb36 100644
 --- a/components/exo/wayland/wayland_touch_delegate.cc
 +++ b/components/exo/wayland/wayland_touch_delegate.cc
-@@ -59,11 +59,10 @@
+@@ -59,11 +59,10 @@ void WaylandTouchDelegate::OnTouchMotion(base::TimeTicks time_stamp,
                         wl_fixed_from_double(location.y()));
  }
  void WaylandTouchDelegate::OnTouchShape(int id, float major, float minor) {

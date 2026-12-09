@@ -16,9 +16,10 @@ has no copy of it).
 
 ---
 diff --git a/chrome/browser/resources/ash/settings/BUILD.gn b/chrome/browser/resources/ash/settings/BUILD.gn
+index 16481a5e4332c..b66518dcad1a6 100644
 --- a/chrome/browser/resources/ash/settings/BUILD.gn
 +++ b/chrome/browser/resources/ash/settings/BUILD.gn
-@@ -203,6 +203,7 @@
+@@ -203,6 +203,7 @@ build_webui("build") {
      "os_about_page/consumer_auto_update_toggle_dialog.ts",
      "os_about_page/detailed_build_info_subpage.ts",
      "os_about_page/nickel_computer_name.ts",
@@ -28,6 +29,7 @@ diff --git a/chrome/browser/resources/ash/settings/BUILD.gn b/chrome/browser/res
      "os_apps_page/android_apps_subpage.ts",
 diff --git a/chrome/browser/resources/ash/settings/os_about_page/nickel_help_subpage.html b/chrome/browser/resources/ash/settings/os_about_page/nickel_help_subpage.html
 new file mode 100644
+index 0000000000000..52ae7d16d298a
 --- /dev/null
 +++ b/chrome/browser/resources/ash/settings/os_about_page/nickel_help_subpage.html
 @@ -0,0 +1,26 @@
@@ -59,6 +61,7 @@ new file mode 100644
 +</cr-link-row>
 diff --git a/chrome/browser/resources/ash/settings/os_about_page/nickel_help_subpage.ts b/chrome/browser/resources/ash/settings/os_about_page/nickel_help_subpage.ts
 new file mode 100644
+index 0000000000000..4022cb5ee3f97
 --- /dev/null
 +++ b/chrome/browser/resources/ash/settings/os_about_page/nickel_help_subpage.ts
 @@ -0,0 +1,65 @@
@@ -128,6 +131,7 @@ new file mode 100644
 +
 +customElements.define(NickelHelpSubpageElement.is, NickelHelpSubpageElement);
 diff --git a/chrome/browser/resources/ash/settings/os_about_page/os_about_page.html b/chrome/browser/resources/ash/settings/os_about_page/os_about_page.html
+index ee3880f932034..48f9ed4ffd475 100644
 --- a/chrome/browser/resources/ash/settings/os_about_page/os_about_page.html
 +++ b/chrome/browser/resources/ash/settings/os_about_page/os_about_page.html
 @@ -368,6 +368,13 @@
@@ -145,9 +149,10 @@ diff --git a/chrome/browser/resources/ash/settings/os_about_page/os_about_page.h
        <os-settings-subpage page-title="$i18n{aboutDetailedBuildInfo}">
          <settings-detailed-build-info-subpage
 diff --git a/chrome/browser/resources/ash/settings/os_about_page/os_about_page.ts b/chrome/browser/resources/ash/settings/os_about_page/os_about_page.ts
+index ec6a3cf37160e..5a65b9cb6860c 100644
 --- a/chrome/browser/resources/ash/settings/os_about_page/os_about_page.ts
 +++ b/chrome/browser/resources/ash/settings/os_about_page/os_about_page.ts
-@@ -22,6 +22,7 @@
+@@ -22,6 +22,7 @@ import '../os_settings_icons.html.js';
  import '../os_reset_page/os_powerwash_dialog.js';
  import './update_warning_dialog.js';
  import './nickel_computer_name.js';
@@ -156,9 +161,10 @@ diff --git a/chrome/browser/resources/ash/settings/os_about_page/os_about_page.t
  import 'chrome://resources/ash/common/cr_elements/policy/cr_policy_indicator.js';
  
 diff --git a/chrome/browser/resources/ash/settings/os_settings_menu/os_settings_menu.ts b/chrome/browser/resources/ash/settings/os_settings_menu/os_settings_menu.ts
+index 056794e4caeec..aeb171f29ef81 100644
 --- a/chrome/browser/resources/ash/settings/os_settings_menu/os_settings_menu.ts
 +++ b/chrome/browser/resources/ash/settings/os_settings_menu/os_settings_menu.ts
-@@ -54,6 +54,9 @@
+@@ -54,6 +54,9 @@ import type {Route} from '../os_settings_routes.js';
  
  import {getTemplate} from './os_settings_menu.html.js';
  
@@ -168,7 +174,7 @@ diff --git a/chrome/browser/resources/ash/settings/os_settings_menu/os_settings_
  const {Section} = routesMojom;
  
  interface MenuItemData {
-@@ -326,6 +329,11 @@
+@@ -326,6 +329,11 @@ export class OsSettingsMenuElement extends OsSettingsMenuElementBase {
     * whose path matches the bluetooth menu item path.
     */
    private setSelectedItemPathForRoute_(route: Route): void {
@@ -180,7 +186,7 @@ diff --git a/chrome/browser/resources/ash/settings/os_settings_menu/os_settings_
      const sectionAncestorRoute = route.getSectionAncestor();
      if (sectionAncestorRoute) {
        const menuItems =
-@@ -430,6 +438,14 @@
+@@ -430,6 +438,14 @@ export class OsSettingsMenuElement extends OsSettingsMenuElementBase {
          label: this.i18n('aboutOsPageTitle'),
          sublabel: this.i18n('aboutChromeOsMenuItemDescription'),
        },
@@ -196,9 +202,10 @@ diff --git a/chrome/browser/resources/ash/settings/os_settings_menu/os_settings_
  
      return menuItems.filter(({section}) => this.pageAvailability[section]);
 diff --git a/chrome/browser/resources/ash/settings/os_settings_routes.ts b/chrome/browser/resources/ash/settings/os_settings_routes.ts
+index 960a753f6851d..9e8fff3a7f5f1 100644
 --- a/chrome/browser/resources/ash/settings/os_settings_routes.ts
 +++ b/chrome/browser/resources/ash/settings/os_settings_routes.ts
-@@ -197,6 +197,8 @@
+@@ -197,6 +197,8 @@ export interface OsSettingsRoutes extends MinimumRoutes {
    MULTIDEVICE_FEATURES: Route;
    NEARBY_SHARE: Route;
    NETWORK_DETAIL: Route;
@@ -207,7 +214,7 @@ diff --git a/chrome/browser/resources/ash/settings/os_settings_routes.ts b/chrom
    OFFICE: Route;
    ONE_DRIVE: Route;
    OS_ACCESSIBILITY: Route;
-@@ -505,6 +507,9 @@
+@@ -502,6 +504,9 @@ export function createRoutes(): OsSettingsRoutes {
    r.ABOUT_DETAILED_BUILD_INFO = createSubpage(
        r.ABOUT, routesMojom.DETAILED_BUILD_INFO_SUBPAGE_PATH,
        Subpage.kDetailedBuildInfo);
@@ -217,18 +224,32 @@ diff --git a/chrome/browser/resources/ash/settings/os_settings_routes.ts b/chrom
  
    // Internal pages (under About section).
    r.INTERNAL_STORYBOOK = createSubpage(
+diff --git a/chrome/browser/ui/webui/ash/settings/pages/about/BUILD.gn b/chrome/browser/ui/webui/ash/settings/pages/about/BUILD.gn
+index c2e95bf921ebb..1520c1a94aa58 100644
+--- a/chrome/browser/ui/webui/ash/settings/pages/about/BUILD.gn
++++ b/chrome/browser/ui/webui/ash/settings/pages/about/BUILD.gn
+@@ -10,6 +10,8 @@ static_library("about") {
+     "about_section.h",
+     "nickel_computer_name_handler.cc",
+     "nickel_computer_name_handler.h",
++    "nickel_help_handler.cc",
++    "nickel_help_handler.h",
+   ]
+ 
+   public_deps = [
 diff --git a/chrome/browser/ui/webui/ash/settings/pages/about/about_section.cc b/chrome/browser/ui/webui/ash/settings/pages/about/about_section.cc
+index f255975a7dbea..53a9497a2b21e 100644
 --- a/chrome/browser/ui/webui/ash/settings/pages/about/about_section.cc
 +++ b/chrome/browser/ui/webui/ash/settings/pages/about/about_section.cc
-@@ -28,6 +28,7 @@
- #include "chrome/browser/enterprise/browser_management/management_service_factory.h"
+@@ -27,6 +27,7 @@
+ #include "chrome/browser/ash/policy/core/browser_policy_connector_ash.h"
  #include "chrome/browser/obsolete_system/obsolete_system.h"
  #include "chrome/browser/ui/webui/ash/settings/pages/about/nickel_computer_name_handler.h"
 +#include "chrome/browser/ui/webui/ash/settings/pages/about/nickel_help_handler.h"
  #include "chrome/browser/ui/webui/ash/settings/search/search_tag_registry.h"
  #include "chrome/browser/ui/webui/management/management_ui.h"
  #include "chrome/browser/ui/webui/settings/about_handler.h"
-@@ -380,6 +381,22 @@
+@@ -379,6 +380,22 @@ void AboutSection::AddLoadTimeData(content::WebUIDataSource* html_source) {
         IDS_SETTINGS_NICKEL_COMPUTER_NAME_DIALOG_BODY},
        {"nickelComputerNameInvalid", IDS_SETTINGS_NICKEL_COMPUTER_NAME_INVALID},
        {"nickelComputerNameFailed", IDS_SETTINGS_NICKEL_COMPUTER_NAME_FAILED},
@@ -251,7 +272,7 @@ diff --git a/chrome/browser/ui/webui/ash/settings/pages/about/about_section.cc b
    };
    html_source->AddLocalizedStrings(kLocalizedStrings);
  
-@@ -502,6 +519,7 @@
+@@ -500,6 +517,7 @@ void AboutSection::AddHandlers(content::WebUI* web_ui) {
    web_ui->AddMessageHandler(
        std::make_unique<::settings::AboutHandler>(profile()));
    web_ui->AddMessageHandler(std::make_unique<NickelComputerNameHandler>());
@@ -259,20 +280,9 @@ diff --git a/chrome/browser/ui/webui/ash/settings/pages/about/about_section.cc b
  
    crostini_subsection_.AddHandlers(web_ui);
  }
-diff --git a/chrome/browser/ui/webui/ash/settings/pages/about/BUILD.gn b/chrome/browser/ui/webui/ash/settings/pages/about/BUILD.gn
---- a/chrome/browser/ui/webui/ash/settings/pages/about/BUILD.gn
-+++ b/chrome/browser/ui/webui/ash/settings/pages/about/BUILD.gn
-@@ -10,6 +10,8 @@
-     "about_section.h",
-     "nickel_computer_name_handler.cc",
-     "nickel_computer_name_handler.h",
-+    "nickel_help_handler.cc",
-+    "nickel_help_handler.h",
-   ]
- 
-   public_deps = [
 diff --git a/chrome/browser/ui/webui/ash/settings/pages/about/nickel_help_handler.cc b/chrome/browser/ui/webui/ash/settings/pages/about/nickel_help_handler.cc
 new file mode 100644
+index 0000000000000..a6650af43619c
 --- /dev/null
 +++ b/chrome/browser/ui/webui/ash/settings/pages/about/nickel_help_handler.cc
 @@ -0,0 +1,79 @@
@@ -357,6 +367,7 @@ new file mode 100644
 +}  // namespace ash::settings
 diff --git a/chrome/browser/ui/webui/ash/settings/pages/about/nickel_help_handler.h b/chrome/browser/ui/webui/ash/settings/pages/about/nickel_help_handler.h
 new file mode 100644
+index 0000000000000..4bfbe315f14e8
 --- /dev/null
 +++ b/chrome/browser/ui/webui/ash/settings/pages/about/nickel_help_handler.h
 @@ -0,0 +1,33 @@
@@ -394,9 +405,10 @@ new file mode 100644
 +
 +#endif  // CHROME_BROWSER_UI_WEBUI_ASH_SETTINGS_PAGES_ABOUT_NICKEL_HELP_HANDLER_H_
 diff --git a/ui/chromeos/ui_chromeos_strings.grd b/ui/chromeos/ui_chromeos_strings.grd
+index 545ab48388b4b..4c87f04b9d861 100644
 --- a/ui/chromeos/ui_chromeos_strings.grd
 +++ b/ui/chromeos/ui_chromeos_strings.grd
-@@ -2117,6 +2117,43 @@
+@@ -2120,6 +2120,43 @@
        <message name="IDS_SETTINGS_NICKEL_COMPUTER_NAME_FAILED" desc="NickelOS: in the dialog that changes the computer's name, when the name could not be changed and no reason is known.">
          The name couldn't be changed. Try again.
        </message>

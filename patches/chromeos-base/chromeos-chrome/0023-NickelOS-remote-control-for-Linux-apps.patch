@@ -15,10 +15,10 @@ through the RemoteDesktop portal, whose NickelOS backend asks Chrome:
   false once the user has stopped it.
 
 diff --git a/chrome/app/generated_resources.grd b/chrome/app/generated_resources.grd
-index f8535695034d5..d862b3a3e01f2 100644
+index 49ae288c45123..0ab2280a805e1 100644
 --- a/chrome/app/generated_resources.grd
 +++ b/chrome/app/generated_resources.grd
-@@ -13756,6 +13756,15 @@ Check your passwords anytime in <ph name="GOOGLE_PASSWORD_MANAGER">$1<ex>Google
+@@ -12860,6 +12860,15 @@ Check your passwords anytime in <ph name="GOOGLE_PASSWORD_MANAGER">$1<ex>Google
        <message name="IDS_MEDIA_SCREEN_AND_AUDIO_CAPTURE_CONFIRMATION_TEXT" desc="Text for the prompt shown when screen and audio capturing is requrested by an app.">
          Do you want <ph name="APP_NAME">$1<ex>html5rocks.com</ex></ph> to share your screen and audio output?
        </message>
@@ -35,7 +35,7 @@ index f8535695034d5..d862b3a3e01f2 100644
          <ph name="APP_NAME">$1<ex>html5rocks.com</ex></ph> is sharing your screen.
        </message>
 diff --git a/chrome/browser/ash/dbus/vm/BUILD.gn b/chrome/browser/ash/dbus/vm/BUILD.gn
-index e655745a6afc8..71f59d8125818 100644
+index 03afde2031c14..882f691113991 100644
 --- a/chrome/browser/ash/dbus/vm/BUILD.gn
 +++ b/chrome/browser/ash/dbus/vm/BUILD.gn
 @@ -6,6 +6,8 @@ assert(is_chromeos)
@@ -327,7 +327,7 @@ index 0000000000000..1d60f52405548
 +
 +#endif  // CHROME_BROWSER_ASH_DBUS_VM_NICKEL_REMOTE_DESKTOP_H_
 diff --git a/chrome/browser/ash/dbus/vm/vm_applications_service_provider.cc b/chrome/browser/ash/dbus/vm/vm_applications_service_provider.cc
-index 221a0ed3f0ca4..36999f8da014d 100644
+index c123fe2e85912..3620a99db3531 100644
 --- a/chrome/browser/ash/dbus/vm/vm_applications_service_provider.cc
 +++ b/chrome/browser/ash/dbus/vm/vm_applications_service_provider.cc
 @@ -19,6 +19,7 @@
@@ -338,7 +338,7 @@ index 221a0ed3f0ca4..36999f8da014d 100644
  #include "chrome/browser/ash/dbus/vm/nickel_screen_cast.h"
  #include "chrome/browser/ash/exo/chrome_security_delegate.h"
  #include "chrome/browser/ash/guest_os/guest_id.h"
-@@ -140,6 +141,9 @@ constexpr char kNickelOpenPathMethod[] = "NickelOpenPath";
+@@ -143,6 +144,9 @@ constexpr char kNickelOpenPathMethod[] = "NickelOpenPath";
  constexpr char kNickelScreenCastChooseMethod[] = "NickelScreenCastChoose";
  constexpr char kNickelScreenCastStartMethod[] = "NickelScreenCastStart";
  constexpr char kNickelScreenCastStopMethod[] = "NickelScreenCastStop";
@@ -348,7 +348,7 @@ index 221a0ed3f0ca4..36999f8da014d 100644
  
  }  // namespace
  
-@@ -212,6 +216,22 @@ void VmApplicationsServiceProvider::Start(
+@@ -215,6 +219,22 @@ void VmApplicationsServiceProvider::Start(
                            weak_ptr_factory_.GetWeakPtr()),
        base::BindOnce(&VmApplicationsServiceProvider::OnExported,
                       weak_ptr_factory_.GetWeakPtr()));
@@ -371,7 +371,7 @@ index 221a0ed3f0ca4..36999f8da014d 100644
  }
  
  void VmApplicationsServiceProvider::OnExported(
-@@ -389,6 +409,79 @@ void VmApplicationsServiceProvider::NickelScreenCastStop(
+@@ -406,6 +426,79 @@ void VmApplicationsServiceProvider::NickelScreenCastStop(
    std::move(response_sender).Run(dbus::Response::FromMethodCall(method_call));
  }
  

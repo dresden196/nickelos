@@ -122,7 +122,10 @@ openrc_mask=$(printf '/etc/init.d/%s ' mount-ro save-termencoding seedrng binfmt
 	netmount killprocs termencoding swclock numlock loopback dmesg sysctl consolefont root mtab sysfs \
 	save-keymaps localmount osclock keymaps hostname savecache modules devfs fsck cgroups swap procfs \
 	agetty hwclock runsvdir s6-svscan)
-grep -vE '^\s*(#|$)' "$HERE/gentoo/held-back.txt" > "$G/root/nickel-unify-held.txt"
+grep -vE '^\s*(#|$)' "$HERE/gentoo/held-back.txt" | awk '{print $1}' > "$G/root/nickel-unify-held.txt"
+# Marked "any": every version from Gentoo's repositories masked on the device,
+# not only newer ones (below).
+grep -vE '^\s*(#|$)' "$HERE/gentoo/held-back.txt" | awk '$2 == "any" {print $1}' > "$work/held-any.txt"
 # Never merged either: the image's packages newer than Gentoo's.
 grep -v '^$' "$work/swap.newer" > "$G/root/nickel-unify-newer.txt" || true
 # Gentoo's files win where another package of the image ships the same file
@@ -283,6 +286,14 @@ mkdir -p "$R/etc/portage/package.mask"
 	echo "# scripts/unified/gentoo/held-back.txt, where each one's reason is)."
 	while read -r cp; do
 		case $cp in virtual/*) echo "$cp::gentoo"; continue ;; esac
+		# A kernel module of the image: Gentoo's (GURU's) of the very same
+		# version still differs in USE flags, and -uDN rebuilt it from source
+		# on the device (evdi on 16883.27.6), where a module can't be built.
+		if grep -qx "$cp" "$work/held-any.txt"; then
+			echo "$cp::gentoo"
+			echo "$cp::guru"
+			continue
+		fi
 		for d in "$R"/var/db/pkg/"$cp"-[0-9]*; do
 			if [ -d "$d" ]; then echo ">${d#"$R"/var/db/pkg/}"; fi
 		done

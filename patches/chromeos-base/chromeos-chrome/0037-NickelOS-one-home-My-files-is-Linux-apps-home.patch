@@ -105,7 +105,7 @@ index 17151e8eb1dd2..743d237a4142f 100644
    }
    UMA_HISTOGRAM_BOOLEAN("Apps.AppList.FileSearchProvider.TimedOut", timed_out);
 diff --git a/chrome/browser/ash/crostini/crostini_util.cc b/chrome/browser/ash/crostini/crostini_util.cc
-index 65ec840a2e3cf..585d5c3b29750 100644
+index fbec6a2207fbf..983b467163d72 100644
 --- a/chrome/browser/ash/crostini/crostini_util.cc
 +++ b/chrome/browser/ash/crostini/crostini_util.cc
 @@ -4,6 +4,10 @@
@@ -238,15 +238,22 @@ index ab19589e70b0a..3150812400cee 100644
  // numeric values should never be reused.
  enum class CrostiniAppLaunchAppType {
 diff --git a/chrome/browser/ash/dbus/vm/vm_applications_service_provider.cc b/chrome/browser/ash/dbus/vm/vm_applications_service_provider.cc
-index 701073364867a..0d0c68ee7be3f 100644
+index 21d81a2e83cf0..df486585c2917 100644
 --- a/chrome/browser/ash/dbus/vm/vm_applications_service_provider.cc
 +++ b/chrome/browser/ash/dbus/vm/vm_applications_service_provider.cc
-@@ -100,9 +100,13 @@ void SendNickelFileSelected(const std::string& token,
+@@ -103,9 +103,20 @@ void SendNickelFileSelected(const std::string& token,
                                 "FileSelected");
    dbus::MessageWriter writer(&method_call);
    writer.AppendString(token);
 +  // As the app knows them: in its home, not Chrome's My files (one home).
-+  Profile* profile = ProfileManager::GetPrimaryUserProfile();
++  const session_manager::Session* primary_session =
++      session_manager::SessionManager::Get()->GetPrimarySession();
++  Profile* profile =
++      primary_session
++          ? Profile::FromBrowserContext(
++                BrowserContextHelper::Get()->GetBrowserContextByAccountId(
++                    primary_session->account_id()))
++          : nullptr;
    std::vector<std::string> uris;
    for (const base::FilePath& path : paths) {
 -    uris.push_back(net::FilePathToFileURL(path).spec());
@@ -256,7 +263,7 @@ index 701073364867a..0d0c68ee7be3f 100644
    }
    writer.AppendArrayOfStrings(uris);
    proxy->CallMethodWithErrorResponse(
-@@ -331,12 +335,8 @@ void VmApplicationsServiceProvider::NickelOpenPath(
+@@ -348,12 +359,8 @@ void VmApplicationsServiceProvider::NickelOpenPath(
              method_call, DBUS_ERROR_INVALID_ARGS, "Not an absolute path"));
      return;
    }
@@ -271,7 +278,7 @@ index 701073364867a..0d0c68ee7be3f 100644
    if (how == "show") {
      platform_util::ShowItemInFolder(profile, path);
    } else {
-@@ -650,10 +650,13 @@ void VmApplicationsServiceProvider::SelectFile(
+@@ -682,10 +689,13 @@ void VmApplicationsServiceProvider::SelectFile(
                                          base::FilePath()));
      }
      // Translate to path in host and DLP component type if possible. NickelOS
@@ -287,10 +294,10 @@ index 701073364867a..0d0c68ee7be3f 100644
      default_path =
          !paths.empty() ? std::move(paths[0]) : std::move(file_infos[0].path);
 diff --git a/chrome/browser/ash/exo/chrome_security_delegate.cc b/chrome/browser/ash/exo/chrome_security_delegate.cc
-index 863e53f4307d2..f4006fc8f75b8 100644
+index a09fc6b51d80c..30abbe251cd9d 100644
 --- a/chrome/browser/ash/exo/chrome_security_delegate.cc
 +++ b/chrome/browser/ash/exo/chrome_security_delegate.cc
-@@ -222,9 +222,11 @@ void ShareAndTranslateHostToVM(
+@@ -221,9 +221,11 @@ void ShareAndTranslateHostToVM(
        // NickelOS: no VM. Only the default Wayland server's clients get here
        // (ChromeSecurityDelegate knows no VM for them), and on NickelOS those
        // are Linux apps running on the device itself, as the session user,
@@ -306,22 +313,28 @@ index 863e53f4307d2..f4006fc8f75b8 100644
      file_urls.push_back(std::move(file_url));
      if (share_required && !share_path->IsPathShared(vm_name, info.path)) {
 diff --git a/chrome/browser/ash/extensions/file_manager/search_by_pattern.cc b/chrome/browser/ash/extensions/file_manager/search_by_pattern.cc
-index aee0fd5da9dad..e2e41323d5b0a 100644
+index f900070128461..25fad869539ef 100644
 --- a/chrome/browser/ash/extensions/file_manager/search_by_pattern.cc
 +++ b/chrome/browser/ash/extensions/file_manager/search_by_pattern.cc
-@@ -4,7 +4,11 @@
+@@ -4,6 +4,9 @@
  
  #include "chrome/browser/ash/extensions/file_manager/search_by_pattern.h"
  
 +#include <fnmatch.h>
 +#include <sys/stat.h>
 +
+ #include <algorithm>
+ #include <string>
+ #include <string_view>
+@@ -11,6 +14,7 @@
+ #include <vector>
+ 
  #include "base/files/file_enumerator.h"
 +#include "base/files/file_util.h"
- #include "base/strings/strcat.h"
  #include "base/strings/string_util.h"
  #include "chrome/browser/ash/fileapi/recent_disk_source.h"
-@@ -50,40 +54,62 @@ std::vector<std::pair<base::FilePath, bool>> SearchByPattern(
+ #include "third_party/abseil-cpp/absl/strings/ascii.h"
+@@ -49,40 +53,62 @@ std::vector<std::pair<base::FilePath, bool>> SearchByPattern(
    std::vector<std::pair<base::FilePath, bool>> prefix_matches;
    std::vector<std::pair<base::FilePath, bool>> other_matches;
  

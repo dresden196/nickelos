@@ -2,7 +2,7 @@ From: dresden196 <50474030+dresden196@users.noreply.github.com>
 Subject: [PATCH] NickelOS: KDE server decoration, ChromeOS frames for GTK 3 apps
 
 diff --git a/components/exo/wayland/BUILD.gn b/components/exo/wayland/BUILD.gn
-index 2585448..1a82cc0 100644
+index 2585448a895f8..1a82cc040d5b7 100644
 --- a/components/exo/wayland/BUILD.gn
 +++ b/components/exo/wayland/BUILD.gn
 @@ -139,6 +139,8 @@ source_set("wayland") {
@@ -24,7 +24,7 @@ index 2585448..1a82cc0 100644
      "//third_party/wayland-protocols:secure_output_protocol",
 diff --git a/components/exo/wayland/nickel_server_decoration.cc b/components/exo/wayland/nickel_server_decoration.cc
 new file mode 100644
-index 0000000..063490e
+index 0000000000000..063490e717e85
 --- /dev/null
 +++ b/components/exo/wayland/nickel_server_decoration.cc
 @@ -0,0 +1,127 @@
@@ -157,7 +157,7 @@ index 0000000..063490e
 +}  // namespace exo::wayland
 diff --git a/components/exo/wayland/nickel_server_decoration.h b/components/exo/wayland/nickel_server_decoration.h
 new file mode 100644
-index 0000000..3d41d0e
+index 0000000000000..3d41d0ea2a9fd
 --- /dev/null
 +++ b/components/exo/wayland/nickel_server_decoration.h
 @@ -0,0 +1,29 @@
@@ -191,7 +191,7 @@ index 0000000..3d41d0e
 +
 +#endif  // COMPONENTS_EXO_WAYLAND_NICKEL_SERVER_DECORATION_H_
 diff --git a/components/exo/wayland/server.cc b/components/exo/wayland/server.cc
-index dfaf4bd..4cc4c72 100644
+index dfaf4bd98b221..4cc4c72742fd3 100644
 --- a/components/exo/wayland/server.cc
 +++ b/components/exo/wayland/server.cc
 @@ -24,6 +24,7 @@
@@ -232,17 +232,17 @@ index dfaf4bd..4cc4c72 100644
    zcr_text_input_extension_data_ =
        std::make_unique<WaylandTextInputExtension>();
 diff --git a/third_party/wayland-protocols/BUILD.gn b/third_party/wayland-protocols/BUILD.gn
-index cebba11..a7a94b7 100644
+index 2876c1f85af29..2f12c7e7db79f 100644
 --- a/third_party/wayland-protocols/BUILD.gn
 +++ b/third_party/wayland-protocols/BUILD.gn
-@@ -107,6 +107,12 @@ wayland_protocol("org_kde_kwin_idle") {
-   sources = [ "kde/src/protocols/idle.xml" ]
+@@ -111,6 +111,12 @@ wayland_protocol("org_kde_kwin_idle") {
+   sources = [ "kde/src/src/protocols/idle.xml" ]
  }
  
 +# NickelOS: for GTK 3's window frames (components/exo/wayland/
 +# nickel_server_decoration.h).
 +wayland_protocol("org_kde_kwin_server_decoration") {
-+  sources = [ "kde/src/protocols/server-decoration.xml" ]
++  sources = [ "kde/src/src/protocols/server-decoration.xml" ]
 +}
 +
  wayland_protocol("pointer_constraints_protocol") {

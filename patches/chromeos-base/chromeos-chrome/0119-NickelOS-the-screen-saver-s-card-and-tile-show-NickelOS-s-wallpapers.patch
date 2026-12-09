@@ -14,9 +14,10 @@ user's own pictures.
 
 ---
 diff --git a/ash/webui/personalization_app/resources/js/ambient/ambient_preview_base.ts b/ash/webui/personalization_app/resources/js/ambient/ambient_preview_base.ts
+index ebdc5b2883995..50f12af6e752c 100644
 --- a/ash/webui/personalization_app/resources/js/ambient/ambient_preview_base.ts
 +++ b/ash/webui/personalization_app/resources/js/ambient/ambient_preview_base.ts
-@@ -205,6 +205,14 @@
+@@ -205,6 +205,14 @@ export class AmbientPreviewBase extends WithPersonalizationStore {
      return classes.join(' ');
    }
  
@@ -32,6 +33,7 @@ diff --git a/ash/webui/personalization_app/resources/js/ambient/ambient_preview_
      // NickelOS: a local account's own pictures have no album picture: the
      // slideshow theme's.
 diff --git a/ash/webui/personalization_app/resources/js/ambient/ambient_preview_large_element.html b/ash/webui/personalization_app/resources/js/ambient/ambient_preview_large_element.html
+index cc646ef23dccd..585bd1f8e3a9c 100644
 --- a/ash/webui/personalization_app/resources/js/ambient/ambient_preview_large_element.html
 +++ b/ash/webui/personalization_app/resources/js/ambient/ambient_preview_large_element.html
 @@ -169,6 +169,10 @@
@@ -55,9 +57,10 @@ diff --git a/ash/webui/personalization_app/resources/js/ambient/ambient_preview_
          <div id="messageContainer">
            <ambient-zero-state-svg></ambient-zero-state-svg>
 diff --git a/ash/webui/personalization_app/resources/js/ambient/ambient_preview_large_element.ts b/ash/webui/personalization_app/resources/js/ambient/ambient_preview_large_element.ts
+index e5864c9f15d5a..f0771fb6f869e 100644
 --- a/ash/webui/personalization_app/resources/js/ambient/ambient_preview_large_element.ts
 +++ b/ash/webui/personalization_app/resources/js/ambient/ambient_preview_large_element.ts
-@@ -40,7 +40,8 @@
+@@ -40,7 +40,8 @@ export class AmbientPreviewLargeElement extends AmbientPreviewBase {
      return {
        thumbnailImages: {
          type: Array,
@@ -67,7 +70,7 @@ diff --git a/ash/webui/personalization_app/resources/js/ambient/ambient_preview_
        },
      };
    }
-@@ -49,6 +50,14 @@
+@@ -49,6 +50,14 @@ export class AmbientPreviewLargeElement extends AmbientPreviewBase {
  
    /** Returns the array of thumbnail images. */
    private computeThumbnailImages_(): Url[] {
@@ -82,7 +85,7 @@ diff --git a/ash/webui/personalization_app/resources/js/ambient/ambient_preview_
      if (isNonEmptyArray(this.previewImages_)) {
        const maxLength = Math.min(
            this.previewImages_.length,
-@@ -87,7 +96,10 @@
+@@ -87,7 +96,10 @@ export class AmbientPreviewLargeElement extends AmbientPreviewBase {
    }
  
    private getThumbnailContainerClass_(): string {
@@ -95,6 +98,7 @@ diff --git a/ash/webui/personalization_app/resources/js/ambient/ambient_preview_
  }
  
 diff --git a/ash/webui/personalization_app/resources/js/ambient/ambient_preview_small_element.html b/ash/webui/personalization_app/resources/js/ambient/ambient_preview_small_element.html
+index f45c316c142be..5f70afa42483e 100644
 --- a/ash/webui/personalization_app/resources/js/ambient/ambient_preview_small_element.html
 +++ b/ash/webui/personalization_app/resources/js/ambient/ambient_preview_small_element.html
 @@ -80,7 +80,7 @@
@@ -107,9 +111,10 @@ diff --git a/ash/webui/personalization_app/resources/js/ambient/ambient_preview_
        <h2 id="zeroStateTextContainer"
            class="preview-text-container zero-state-info-subpage"
 diff --git a/ash/webui/personalization_app/resources/js/ambient/ambient_theme_item_element.ts b/ash/webui/personalization_app/resources/js/ambient/ambient_theme_item_element.ts
+index 05e3caf4f81fb..f8d5d7e536abc 100644
 --- a/ash/webui/personalization_app/resources/js/ambient/ambient_theme_item_element.ts
 +++ b/ash/webui/personalization_app/resources/js/ambient/ambient_theme_item_element.ts
-@@ -13,6 +13,7 @@
+@@ -13,6 +13,7 @@ import 'chrome://resources/ash/common/cr_elements/cr_shared_vars.css.js';
  import {assertNotReached} from 'chrome://resources/js/assert.js';
  
  import {AmbientTheme} from '../../personalization_app.mojom-webui.js';
@@ -117,7 +122,7 @@ diff --git a/ash/webui/personalization_app/resources/js/ambient/ambient_theme_it
  import {WithPersonalizationStore} from '../personalization_store.js';
  import {isSelectionEvent} from '../utils.js';
  
-@@ -82,6 +83,12 @@
+@@ -82,6 +83,12 @@ export class AmbientThemeItemElement extends WithPersonalizationStore {
    /** Return the display image for ambient theme option. */
    private computeImgSrc_(ambientTheme: AmbientThemeItemElement['ambientTheme']):
        string {

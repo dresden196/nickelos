@@ -79,6 +79,11 @@ LIBDIR_NICKEL="lib64/nickel-mesa"
 src_configure() {
 	tc-getPROG PKG_CONFIG pkg-config
 	cros_optimize_package_for_speed
+	# glibc 2.43 (R159's toolchain) gives strchr() and its kin a const result
+	# for a const string (C23), and this Mesa assigns that to a char * here
+	# and there (radv_debug.c), which its incompatible-pointer-types error
+	# refuses. Only the const is lost; the code stays as it was.
+	append-cflags -Wno-error=incompatible-pointer-types-discards-qualifiers
 	# The libraries find each other in their own directory first.
 	append-ldflags "-Wl,-rpath,${EPREFIX}/usr/${LIBDIR_NICKEL}" "-Wl,--disable-new-dtags"
 

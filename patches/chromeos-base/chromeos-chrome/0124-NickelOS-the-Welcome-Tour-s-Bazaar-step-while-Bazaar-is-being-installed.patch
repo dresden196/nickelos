@@ -15,10 +15,10 @@ minutes. The welcome dialog also counts the tour's steps right: eight
 since the Android apps step (Chrome 0073), not seven.
 
 diff --git a/ash/ash_strings.grd b/ash/ash_strings.grd
-index dcaf830..f17fbd1 100644
+index 10bb403d7f14f..c2c103eb5d5d0 100644
 --- a/ash/ash_strings.grd
 +++ b/ash/ash_strings.grd
-@@ -7603,7 +7603,7 @@ To shut down the device, press and hold the power button on the device again.
+@@ -7552,7 +7552,7 @@ To shut down the device, press and hold the power button on the device again.
          No thanks
        </message>
        <message name="IDS_ASH_WELCOME_TOUR_DIALOG_DESCRIPTION_TEXT" desc="Text shown in the body of the dialog as part of the System UI Welcome Tour.">
@@ -27,7 +27,7 @@ index dcaf830..f17fbd1 100644
        </message>
        <message name="IDS_ASH_WELCOME_TOUR_DIALOG_TITLE_TEXT" desc="Text shown as the Welcome Tour dialog title.">
          Hi there. Welcome to your <ph name="PRODUCT_NAME">$1<ex>NickelOS device</ex></ph>.
-@@ -7632,6 +7632,12 @@ To shut down the device, press and hold the power button on the device again.
+@@ -7581,6 +7581,12 @@ To shut down the device, press and hold the power button on the device again.
        <message name="IDS_ASH_WELCOME_TOUR_NICKEL_BAZAAR_BUBBLE_BODY_TEXT" desc="NickelOS: text shown in the body of a help bubble anchored to Bazaar, the app store, as part of the Welcome Tour.">
          Get more apps in Bazaar: Linux apps from Flathub, installed as Flatpaks. They show up in Launcher like any other app.
        </message>
@@ -41,7 +41,7 @@ index dcaf830..f17fbd1 100644
          Tour step <ph name="STEP">$1<ex>1</ex></ph> of <ph name="TOTAL_STEPS">$2<ex>8</ex></ph>. Waydroid runs Android apps, each in a window of its own. Set it up in Settings, under Apps, then Android apps. After that, opening an APK file installs the app, and Android’s apps show up in Launcher.
        </message>
 diff --git a/ash/user_education/welcome_tour/welcome_tour_controller.cc b/ash/user_education/welcome_tour/welcome_tour_controller.cc
-index 9f3c2d4..a7e56c7 100644
+index 9f3c2d437a38e..a7e56c7762283 100644
 --- a/ash/user_education/welcome_tour/welcome_tour_controller.cc
 +++ b/ash/user_education/welcome_tour/welcome_tour_controller.cc
 @@ -409,31 +409,50 @@ WelcomeTourController::GetTutorialDescription() const {

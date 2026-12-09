@@ -125,7 +125,7 @@ index 7baa374f1376f..5233f7b7d6011 100644
  
  <template is="dom-if" if="[[showNickelCloudDialog_]]" restamp>
 diff --git a/chrome/browser/ui/webui/ash/settings/pages/files/files_section.cc b/chrome/browser/ui/webui/ash/settings/pages/files/files_section.cc
-index 77894121dafa5..6d8d0bef7371e 100644
+index ba8632fd878d4..b5a4433da270b 100644
 --- a/chrome/browser/ui/webui/ash/settings/pages/files/files_section.cc
 +++ b/chrome/browser/ui/webui/ash/settings/pages/files/files_section.cc
 @@ -63,60 +63,20 @@ base::span<const SearchConcept> GetDefaultSearchConcepts() {
@@ -204,7 +204,7 @@ index 77894121dafa5..6d8d0bef7371e 100644
      : OsSettingsSection(profile, search_tag_registry) {
    SearchTagRegistry::ScopedTagUpdater updater = registry()->StartUpdate();
    updater.AddSearchTags(GetDefaultSearchConcepts());
--  if (chromeos::IsEligibleAndEnabledUploadOfficeToCloud(profile)) {
+-  if (IsEligibleAndEnabledUploadOfficeToCloud(profile)) {
 -    updater.AddSearchTags(GetFilesMicrosoft365SearchConcepts());
 -    updater.AddSearchTags(GetFilesOneDriveSearchConcepts());
 -  }
@@ -232,7 +232,7 @@ index 77894121dafa5..6d8d0bef7371e 100644
 -
 -  html_source->AddBoolean(
 -      "showOfficeSettings",
--      chromeos::cloud_upload::IsMicrosoftOfficeCloudUploadAllowed(profile()));
+-      ash::cloud_upload::IsMicrosoftOfficeCloudUploadAllowed(profile()));
 +  // NickelOS: no OneDrive or Microsoft 365 pages (cloud storage, OneDrive
 +  // included, is nickel-cloud's).
 +  html_source->AddBoolean("showOneDriveSettings", false);
@@ -241,10 +241,10 @@ index 77894121dafa5..6d8d0bef7371e 100644
    const user_manager::User* user =
        BrowserContextHelper::Get()->GetUserByBrowserContext(profile());
 diff --git a/ui/chromeos/ui_chromeos_strings.grd b/ui/chromeos/ui_chromeos_strings.grd
-index cd07c14eee79a..82a9a2a6389c0 100644
+index 50f6512f509f4..213966612484f 100644
 --- a/ui/chromeos/ui_chromeos_strings.grd
 +++ b/ui/chromeos/ui_chromeos_strings.grd
-@@ -2033,6 +2033,21 @@
+@@ -2036,6 +2036,21 @@
          With Fast Startup, Windows doesn't fully shut down, and changes made here can be lost or damage files when Windows starts again. Turn off Fast Startup in Windows, or hold Shift while you shut Windows down, before you make changes.
        </message>
        <!-- NickelOS: Settings > System preferences > Files, cloud storage (rclone). -->

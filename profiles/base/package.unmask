@@ -1,0 +1,4 @@
+# R159 masks the legacy Intel VA-API driver (i965) so that no Chromebook board
+# enables it by mistake (b/526815021). NickelOS enables it on purpose
+# (make.defaults: Intel graphics before Broadwell), while the ebuild is there.
+=x11-libs/libva-intel-driver-2.4.1*

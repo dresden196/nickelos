@@ -148,11 +148,11 @@ index 3ddc872728b79..fe502a2920fd0 100644
  
  }  // namespace ash
 diff --git a/chrome/browser/resources/chromeos/login/screens/common/os_install.html b/chrome/browser/resources/chromeos/login/screens/common/os_install.html
-index 3c8bf6d3f25cd..d2b3df975dd43 100644
+index 1e8d417f94b60..e5e84ca7bcb3b 100644
 --- a/chrome/browser/resources/chromeos/login/screens/common/os_install.html
 +++ b/chrome/browser/resources/chromeos/login/screens/common/os_install.html
-@@ -42,6 +42,12 @@ found in the LICENSE file.
-   :host-context(.jelly-enabled) .intro-footer {
+@@ -36,6 +36,12 @@ found in the LICENSE file.
+   .intro-footer {
      color: var(--oobe-header-text-color);
    }
 +  cr-radio-button.disk {
@@ -164,7 +164,7 @@ index 3c8bf6d3f25cd..d2b3df975dd43 100644
  </style>
  
  <oobe-adaptive-dialog id="osInstallDialogIntro"
-@@ -79,10 +85,43 @@ found in the LICENSE file.
+@@ -73,10 +79,43 @@ found in the LICENSE file.
    </div>
  </oobe-adaptive-dialog>
  
@@ -209,7 +209,7 @@ index 3c8bf6d3f25cd..d2b3df975dd43 100644
        inner-h-t-m-l="[[i18nAdvancedDynamic(
          locale, 'osInstallDialogConfirmBody')]]">
 diff --git a/chrome/browser/resources/chromeos/login/screens/common/os_install.ts b/chrome/browser/resources/chromeos/login/screens/common/os_install.ts
-index cb06cb5406eb7..1957f9e0d978f 100644
+index e5a193f378b37..05da4709e139f 100644
 --- a/chrome/browser/resources/chromeos/login/screens/common/os_install.ts
 +++ b/chrome/browser/resources/chromeos/login/screens/common/os_install.ts
 @@ -6,10 +6,13 @@
@@ -226,7 +226,7 @@ index cb06cb5406eb7..1957f9e0d978f 100644
  import '../../components/buttons/oobe_text_button.js';
  import '../../components/common_styles/oobe_common_styles.css.js';
  import '../../components/common_styles/oobe_dialog_host_styles.css.js';
-@@ -32,12 +35,23 @@ import {getTemplate} from './os_install.html.js';
+@@ -31,12 +34,23 @@ import {getTemplate} from './os_install.html.js';
  
  enum OsInstallScreenSteps {
    INTRO = 'intro',
@@ -250,7 +250,7 @@ index cb06cb5406eb7..1957f9e0d978f 100644
  
  const OsInstallScreenElementBase = OobeDialogHostMixin(
      LoginScreenMixin(MultiStepMixin(OobeI18nMixin(PolymerElement))));
-@@ -60,17 +74,47 @@ export class OsInstall extends OsInstallScreenElementBase {
+@@ -59,17 +73,47 @@ export class OsInstall extends OsInstallScreenElementBase {
          type: String,
          value: '',
        },
@@ -299,7 +299,7 @@ index cb06cb5406eb7..1957f9e0d978f 100644
    }
  
    // eslint-disable-next-line @typescript-eslint/naming-convention
-@@ -101,7 +145,50 @@ export class OsInstall extends OsInstallScreenElementBase {
+@@ -100,7 +144,50 @@ export class OsInstall extends OsInstallScreenElementBase {
      this.userActed('os-install-exit');
    }
  
@@ -350,7 +350,7 @@ index cb06cb5406eb7..1957f9e0d978f 100644
      const confirmationDialog = this.shadowRoot?.querySelector<OobeModalDialog>(
          '#osInstallDialogConfirm');
      if (confirmationDialog instanceof OobeModalDialog) {
-@@ -121,7 +208,7 @@ export class OsInstall extends OsInstallScreenElementBase {
+@@ -120,7 +207,7 @@ export class OsInstall extends OsInstallScreenElementBase {
      if (confirmationDialog instanceof OobeModalDialog) {
        confirmationDialog.hideDialog();
      }
@@ -359,7 +359,7 @@ index cb06cb5406eb7..1957f9e0d978f 100644
    }
  
    private onErrorSendFeedbackButtonPressed(): void {
-@@ -138,12 +225,11 @@ export class OsInstall extends OsInstallScreenElementBase {
+@@ -137,12 +224,11 @@ export class OsInstall extends OsInstallScreenElementBase {
      if (confirmationDialog instanceof OobeModalDialog) {
        confirmationDialog.hideDialog();
      }

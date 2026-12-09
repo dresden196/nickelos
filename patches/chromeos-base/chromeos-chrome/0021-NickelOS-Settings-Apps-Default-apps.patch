@@ -14,10 +14,10 @@ for a sample file of each kind in Downloads) and sets the default with
 UpdateDefaultTask; the card is the nickel-default-apps element.
 
 diff --git a/chrome/app/os_settings_strings.grdp b/chrome/app/os_settings_strings.grdp
-index edeb8447bebe8..28099ae334a31 100644
+index 7d0b4432c6edf..7dcb7d4b5a6a2 100644
 --- a/chrome/app/os_settings_strings.grdp
 +++ b/chrome/app/os_settings_strings.grdp
-@@ -7080,6 +7080,33 @@ Press &amp; hold keyboard keys to see accent marks and special characters. This
+@@ -4015,6 +4015,33 @@
    <message name="IDS_APP_MANAGEMENT_APP_DETAILS_TYPE_AND_SOURCE_NICKEL_HOST" desc="NickelOS: the type of a Linux app installed on the device itself, and what installed it.">
      Linux app, installed with <ph name="INSTALLER">$1<ex>Flatpak</ex></ph>
    </message>
@@ -52,7 +52,7 @@ index edeb8447bebe8..28099ae334a31 100644
      <ph name="APP_TYPE">$1<ex>ChromeOS System App</ex></ph> preinstalled on your <ph name="DEVICE_TYPE">$2<ex>Chromebook</ex></ph>
    </message>
 diff --git a/chrome/browser/resources/ash/settings/BUILD.gn b/chrome/browser/resources/ash/settings/BUILD.gn
-index 918e503c4de6f..a121a357534d2 100644
+index e5c8be08e06fc..3f3b8cd0ca702 100644
 --- a/chrome/browser/resources/ash/settings/BUILD.gn
 +++ b/chrome/browser/resources/ash/settings/BUILD.gn
 @@ -239,6 +239,7 @@ build_webui("build") {
@@ -98,7 +98,7 @@ index 0000000000000..d948522d78b19
 +</settings-card>
 diff --git a/chrome/browser/resources/ash/settings/os_apps_page/nickel_default_apps.ts b/chrome/browser/resources/ash/settings/os_apps_page/nickel_default_apps.ts
 new file mode 100644
-index 0000000000000..de931a913e60b
+index 0000000000000..143b94aef3e0c
 --- /dev/null
 +++ b/chrome/browser/resources/ash/settings/os_apps_page/nickel_default_apps.ts
 @@ -0,0 +1,105 @@
@@ -220,7 +220,7 @@ index 821894e626e11..3a77d9e354bca 100644
  
    <!-- APP NOTIFICATIONS -->
 diff --git a/chrome/browser/resources/ash/settings/os_apps_page/os_apps_page.ts b/chrome/browser/resources/ash/settings/os_apps_page/os_apps_page.ts
-index 84080c665fc1c..6e12c8ff07d41 100644
+index 113243914fa7c..4a8a1ac2d5855 100644
 --- a/chrome/browser/resources/ash/settings/os_apps_page/os_apps_page.ts
 +++ b/chrome/browser/resources/ash/settings/os_apps_page/os_apps_page.ts
 @@ -23,6 +23,7 @@ import './app_management_page/app_management_cros_shared_vars.css.js';
@@ -229,8 +229,8 @@ index 84080c665fc1c..6e12c8ff07d41 100644
  import './app_parental_controls/app_verify_pin_dialog.js';
 +import './nickel_default_apps.js';
  
- import {PrefsMixin} from '/shared/settings/prefs/prefs_mixin.js';
  import type {CrToggleElement} from 'chrome://resources/ash/common/cr_elements/cr_toggle/cr_toggle.js';
+ import {I18nMixin} from 'chrome://resources/ash/common/cr_elements/i18n_mixin.js';
 diff --git a/chrome/browser/ui/webui/ash/settings/pages/apps/BUILD.gn b/chrome/browser/ui/webui/ash/settings/pages/apps/BUILD.gn
 index 3f80e55e01fef..9b01f11401e2c 100644
 --- a/chrome/browser/ui/webui/ash/settings/pages/apps/BUILD.gn
@@ -284,7 +284,7 @@ index 4549579c064fe..1b93d1ade20a5 100644
    }
 diff --git a/chrome/browser/ui/webui/ash/settings/pages/apps/nickel_default_apps_handler.cc b/chrome/browser/ui/webui/ash/settings/pages/apps/nickel_default_apps_handler.cc
 new file mode 100644
-index 0000000000000..5435d02127ed5
+index 0000000000000..831fea60b7a76
 --- /dev/null
 +++ b/chrome/browser/ui/webui/ash/settings/pages/apps/nickel_default_apps_handler.cc
 @@ -0,0 +1,159 @@
@@ -295,8 +295,8 @@ index 0000000000000..5435d02127ed5
 +#include "chrome/browser/ui/webui/ash/settings/pages/apps/nickel_default_apps_handler.h"
 +
 +#include <optional>
-+#include <set>
 +#include <utility>
++#include <string_view>
 +#include <vector>
 +
 +#include "base/functional/bind.h"
@@ -339,10 +339,10 @@ index 0000000000000..5435d02127ed5
 +    {"text", ".txt", "text/plain", ".txt .md .log", "text/plain text/markdown"},
 +};
 +
-+std::set<std::string> SplitSet(const char* list) {
-+  std::vector<std::string> items = base::SplitString(
-+      list, " ", base::TRIM_WHITESPACE, base::SPLIT_WANT_NONEMPTY);
-+  return std::set<std::string>(items.begin(), items.end());
++// Views into the constant lists above, which outlive them.
++std::vector<std::string_view> SplitViews(const char* list) {
++  return base::SplitStringPiece(list, " ", base::TRIM_WHITESPACE,
++                                base::SPLIT_WANT_NONEMPTY);
 +}
 +
 +}  // namespace
@@ -438,7 +438,7 @@ index 0000000000000..5435d02127ed5
 +  for (const Kind& kind : kKinds) {
 +    if (kind_id == kind.id && task) {
 +      file_manager::file_tasks::UpdateDefaultTask(
-+          profile_, *task, SplitSet(kind.suffixes), SplitSet(kind.mime_types));
++          profile_, *task, SplitViews(kind.suffixes), SplitViews(kind.mime_types));
 +      ResolveJavascriptCallback(callback_id, base::Value(true));
 +      return;
 +    }

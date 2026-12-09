@@ -1,0 +1,24 @@
+From: dresden196 <50474030+dresden196@users.noreply.github.com>
+Subject: [PATCH] libhwsec-foundation: HKDF without an empty info
+
+An empty brillo::Blob gives a null data() pointer, which OpenSSL 3.5
+refuses ("passed a null parameter"): every new account failed to derive
+its credential secret on NickelOS, which runs on Gentoo's OpenSSL. R159
+already skips an empty salt; an empty info is none too (RFC 5869).
+---
+--- a/libhwsec-foundation/crypto/hkdf.cc
++++ b/libhwsec-foundation/crypto/hkdf.cc
+@@ -77,8 +77,11 @@
+     LOG(ERROR) << "Failed to set HKDF salt: " << GetOpenSSLErrors();
+     return false;
+   }
+-  if (info && EVP_PKEY_CTX_add1_hkdf_info(context.get(), info->data(),
+-                                          info->size()) <= 0) {
++  // NickelOS: an empty info is none too (RFC 5869: a zero-length one), and
++  // OpenSSL 3.5.1+ rejects its null data() the same way.
++  if (info && !info->empty() &&
++      EVP_PKEY_CTX_add1_hkdf_info(context.get(), info->data(),
++                                  info->size()) <= 0) {
+     LOG(ERROR) << "Failed to set HKDF info: " << GetOpenSSLErrors();
+     return false;
+   }

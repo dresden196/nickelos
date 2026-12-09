@@ -17,10 +17,10 @@ Strings: "Linux app", "Linux app, installed with <installer>". The page's
 per-type switches gain kNickelHost (metrics counted with Borealis's).
 
 diff --git a/chrome/app/os_settings_strings.grdp b/chrome/app/os_settings_strings.grdp
-index c36fd7fc00077..edeb8447bebe8 100644
+index d29253ad65386..7d0b4432c6edf 100644
 --- a/chrome/app/os_settings_strings.grdp
 +++ b/chrome/app/os_settings_strings.grdp
-@@ -7074,6 +7074,12 @@ Press &amp; hold keyboard keys to see accent marks and special characters. This
+@@ -4009,6 +4009,12 @@
    <message name="IDS_APP_MANAGEMENT_APP_DETAILS_TYPE_AND_SOURCE_COMBINED" desc="Full text for installation source and app type line">
      <ph name="APP_TYPE">$1<ex>Web App</ex></ph> installed from <ph name="BEGIN_LINK">&lt;a href="#"&gt;</ph><ph name="INSTALL_SOURCE">$2<ex>Google Play Store</ex></ph><ph name="END_LINK">&lt;/a&gt;</ph>
    </message>
@@ -164,7 +164,7 @@ index 31bbb4d26ba48..1a3216dcee49d 100644
  
  }  // namespace apps
 diff --git a/chrome/browser/resources/ash/settings/BUILD.gn b/chrome/browser/resources/ash/settings/BUILD.gn
-index 33a660ea55dda..918e503c4de6f 100644
+index c8c809a4744e2..e5c8be08e06fc 100644
 --- a/chrome/browser/resources/ash/settings/BUILD.gn
 +++ b/chrome/browser/resources/ash/settings/BUILD.gn
 @@ -212,6 +212,7 @@ build_webui("build") {
@@ -190,7 +190,7 @@ index 8f27fbefe70ef..ef17677027bf2 100644
    </template>
  </app-management-dom-switch>
 diff --git a/chrome/browser/resources/ash/settings/os_apps_page/app_management_page/app_detail_view.ts b/chrome/browser/resources/ash/settings/os_apps_page/app_management_page/app_detail_view.ts
-index 16e75fd7665f5..5ed38e0b58aed 100644
+index 571c1275f4fa7..eb10d6777d63c 100644
 --- a/chrome/browser/resources/ash/settings/os_apps_page/app_management_page/app_detail_view.ts
 +++ b/chrome/browser/resources/ash/settings/os_apps_page/app_management_page/app_detail_view.ts
 @@ -7,6 +7,7 @@ import './pwa_detail_view.js';

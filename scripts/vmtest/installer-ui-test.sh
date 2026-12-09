@@ -15,7 +15,7 @@ export NICKEL_VMTEST_DIR=/srv/nickel/vmtest-b NICKEL_VMTEST_SSHPORT=9224
 D=$NICKEL_VMTEST_DIR
 IMG=${1:-$(readlink -f /srv/nickel/src/src/build/images/nickel/latest)/chromiumos_test_image.bin}
 vm() { nickel-vmssh "$@" </dev/null; }
-wait_ssh() { sleep 20; for i in $(seq 1 120); do timeout 15 nickel-vmssh true </dev/null 2>/dev/null && return 0; sleep 4; done; echo "SSH NEVER CAME UP"; exit 1; }
+. "$(dirname "$0")/vm-boot.sh"; WAIT_SSH_FIRST=20 WAIT_SSH_TRIES=120
 wait_log() { for i in $(seq 1 "${3:-60}"); do vm "grep -q '$2' $1" && return 0; sleep 3; done; echo "TIMEOUT waiting for: $2"; return 1; }
 shot() { nickel-vmctl click 1270 300; sleep 6; nickel-vmctl shot "$D/flow/installer-$1.png"; }
 start_vm() {

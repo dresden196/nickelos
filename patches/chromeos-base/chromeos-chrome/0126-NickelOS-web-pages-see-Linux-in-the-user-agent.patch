@@ -21,7 +21,7 @@ read from the user agent, is used by no ChromeOS page. navigator.platform
 already said "Linux x86_64".
 
 diff --git a/components/embedder_support/user_agent_utils.cc b/components/embedder_support/user_agent_utils.cc
-index bf4a896..b7fda1c 100644
+index 833293873f5e8..77bd07256fef7 100644
 --- a/components/embedder_support/user_agent_utils.cc
 +++ b/components/embedder_support/user_agent_utils.cc
 @@ -276,7 +276,7 @@ std::string GetUserAgentPlatform() {

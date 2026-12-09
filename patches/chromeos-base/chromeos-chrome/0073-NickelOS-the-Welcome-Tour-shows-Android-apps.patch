@@ -48,10 +48,10 @@ index f20392089ea5a..373d6a122c19b 100644
  // Uniquely identifies the `HoldingSpaceTray`.
  DECLARE_EXPORTED_ELEMENT_IDENTIFIER_VALUE(ASH_EXPORT,
 diff --git a/ash/ash_strings.grd b/ash/ash_strings.grd
-index 0cedd7e12cdef..7ceccbad00635 100644
+index adca9138a12fd..10bb403d7f14f 100644
 --- a/ash/ash_strings.grd
 +++ b/ash/ash_strings.grd
-@@ -7632,6 +7632,12 @@ To shut down the device, press and hold the power button on the device again.
+@@ -7581,6 +7581,12 @@ To shut down the device, press and hold the power button on the device again.
        <message name="IDS_ASH_WELCOME_TOUR_NICKEL_BAZAAR_BUBBLE_BODY_TEXT" desc="NickelOS: text shown in the body of a help bubble anchored to Bazaar, the app store, as part of the Welcome Tour.">
          Get more apps in Bazaar: Linux apps from Flathub, installed as Flatpaks. They show up in Launcher like any other app.
        </message>

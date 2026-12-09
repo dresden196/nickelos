@@ -44,7 +44,7 @@ index d58f20f7411ad..fc0ed1274cb3d 100644
  }
  
 diff --git a/chrome/browser/ash/exo/chrome_security_delegate.cc b/chrome/browser/ash/exo/chrome_security_delegate.cc
-index 729f3c4dc68ff..863e53f4307d2 100644
+index 1aeda4d895b12..a09fc6b51d80c 100644
 --- a/chrome/browser/ash/exo/chrome_security_delegate.cc
 +++ b/chrome/browser/ash/exo/chrome_security_delegate.cc
 @@ -8,6 +8,7 @@
@@ -55,7 +55,7 @@ index 729f3c4dc68ff..863e53f4307d2 100644
  #include "base/command_line.h"
  #include "base/feature_list.h"
  #include "base/memory/ref_counted_memory.h"
-@@ -38,6 +39,7 @@
+@@ -37,6 +38,7 @@
  #include "ui/base/clipboard/file_info.h"
  #include "ui/base/data_transfer_policy/data_transfer_endpoint.h"
  #include "ui/gl/gl_switches.h"
@@ -63,7 +63,7 @@ index 729f3c4dc68ff..863e53f4307d2 100644
  
  namespace ash {
  
-@@ -301,7 +303,32 @@ bool ChromeSecurityDelegate::CanSelfActivate(aura::Window* window) const {
+@@ -300,7 +302,32 @@ bool ChromeSecurityDelegate::CanSelfActivate(aura::Window* window) const {
    //
    // Unfortunately, several clients don't have their own SecurityDelegate yet,
    // so we will continue to use the old exo::Permissions stuff until they do.

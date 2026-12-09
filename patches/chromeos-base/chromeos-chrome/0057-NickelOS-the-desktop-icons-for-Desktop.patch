@@ -30,10 +30,10 @@ desktop folder and does what needs the profile: opening, Show in Files,
 Move to trash and copying or moving through Files' I/O tasks.
 
 diff --git a/ash/BUILD.gn b/ash/BUILD.gn
-index 4ad2e07c24b58..9397a3f88badb 100644
+index 3005f9e5cd810..e77b458038877 100644
 --- a/ash/BUILD.gn
 +++ b/ash/BUILD.gn
-@@ -1042,6 +1042,10 @@ component("ash") {
+@@ -1035,6 +1035,10 @@ component("ash") {
      "multi_user/multi_user_window_manager_observer.h",
      "multi_user/user_switch_animator.cc",
      "multi_user/user_switch_animator.h",
@@ -45,7 +45,7 @@ index 4ad2e07c24b58..9397a3f88badb 100644
      "policy/policy_recommendation_restorer.h",
      "power/hid_battery_util.cc",
 diff --git a/ash/ash_prefs.cc b/ash/ash_prefs.cc
-index e01b97002d60a..a8278f12604ac 100644
+index 0458648bb5676..39a94b7d48b2c 100644
 --- a/ash/ash_prefs.cc
 +++ b/ash/ash_prefs.cc
 @@ -37,6 +37,7 @@
@@ -65,10 +65,10 @@ index e01b97002d60a..a8278f12604ac 100644
    OnboardingNudgeController::RegisterProfilePrefs(registry);
    PaletteTray::RegisterProfilePrefs(registry);
 diff --git a/ash/ash_strings.grd b/ash/ash_strings.grd
-index 2e86b9877db7d..70e16eef5fcc5 100644
+index 54a72c423a59d..f8b31f779f44c 100644
 --- a/ash/ash_strings.grd
 +++ b/ash/ash_strings.grd
-@@ -10161,6 +10161,43 @@ To shut down the device, press and hold the power button on the device again.
+@@ -10092,6 +10092,43 @@ To shut down the device, press and hold the power button on the device again.
        <message name="IDS_UPDATE_REQUIRED_EOL_SEE_DETAILS" desc="The button text of the notification dialog which can be clicked to view return instructions from the admin on the settings page.">
          See Details
        </message>
@@ -1846,7 +1846,7 @@ index 0000000000000..3134c37595659
 +
 +#endif  // ASH_NICKEL_DESKTOP_NICKEL_DESKTOP_VIEW_H_
 diff --git a/ash/public/cpp/BUILD.gn b/ash/public/cpp/BUILD.gn
-index cb8b367b417a8..646d54620efe6 100644
+index 52a30c76306ca..32850cf8b7e7e 100644
 --- a/ash/public/cpp/BUILD.gn
 +++ b/ash/public/cpp/BUILD.gn
 @@ -218,6 +218,8 @@ component("cpp") {
@@ -1967,7 +1967,7 @@ index 0000000000000..e1376712b8f8b
 +
 +#endif  // ASH_PUBLIC_CPP_NICKEL_DESKTOP_CLIENT_H_
 diff --git a/ash/shell.cc b/ash/shell.cc
-index 3cf928e63d7d4..c05235fb5b8d1 100644
+index abae42a3af5ac..9f5dfa84ce434 100644
 --- a/ash/shell.cc
 +++ b/ash/shell.cc
 @@ -110,6 +110,7 @@
@@ -1978,7 +1978,7 @@ index 3cf928e63d7d4..c05235fb5b8d1 100644
  #include "ash/policy/policy_recommendation_restorer.h"
  #include "ash/projector/projector_controller_impl.h"
  #include "ash/public/cpp/accelerator_keycode_lookup_cache.h"
-@@ -810,6 +811,10 @@ Shell::~Shell() {
+@@ -806,6 +807,10 @@ Shell::~Shell() {
    // Observes `SessionController` and must be destroyed before it.
    privacy_hub_controller_.reset();
  
@@ -1989,7 +1989,7 @@ index 3cf928e63d7d4..c05235fb5b8d1 100644
    for (auto& observer : shell_observers_) {
      observer.OnShellDestroying();
    }
-@@ -1567,6 +1572,9 @@ void Shell::Init(
+@@ -1569,6 +1574,9 @@ void Shell::Init(ShellInitParams init_params) {
    // `HoldingSpaceController` must be instantiated before the shelf.
    holding_space_controller_ = std::make_unique<HoldingSpaceController>();
  
@@ -2000,10 +2000,10 @@ index 3cf928e63d7d4..c05235fb5b8d1 100644
  
    if (features::IsVideoConferenceEnabled()) {
 diff --git a/ash/shell.h b/ash/shell.h
-index 38357dcf7fb4f..b7bc62984eb0d 100644
+index 70907faa37788..b0382e9417607 100644
 --- a/ash/shell.h
 +++ b/ash/shell.h
-@@ -168,6 +168,7 @@ class GeolocationController;
+@@ -164,6 +164,7 @@ class GeolocationController;
  class GlanceablesController;
  class ColorEnhancementController;
  class HoldingSpaceController;
@@ -2011,7 +2011,7 @@ index 38357dcf7fb4f..b7bc62984eb0d 100644
  class HotspotIconAnimation;
  class HotspotInfoCache;
  class HumanPresenceOrientationController;
-@@ -1096,6 +1097,8 @@ class ASH_EXPORT Shell : public SessionObserver,
+@@ -1085,6 +1086,8 @@ class ASH_EXPORT Shell : public SessionObserver,
    std::unique_ptr<BootingAnimationController> booting_animation_controller_;
    std::unique_ptr<GlanceablesController> glanceables_controller_;
    std::unique_ptr<HoldingSpaceController> holding_space_controller_;
@@ -2021,10 +2021,10 @@ index 38357dcf7fb4f..b7bc62984eb0d 100644
    std::unique_ptr<SnapGroupController> snap_group_controller_;
    std::unique_ptr<SnoopingProtectionController> snooping_protection_controller_;
 diff --git a/chrome/browser/ui/ash/main_extra_parts/BUILD.gn b/chrome/browser/ui/ash/main_extra_parts/BUILD.gn
-index 8e9c72593d7ac..15a2a501c6615 100644
+index 5a925f91cd6f5..458079b26d9c0 100644
 --- a/chrome/browser/ui/ash/main_extra_parts/BUILD.gn
 +++ b/chrome/browser/ui/ash/main_extra_parts/BUILD.gn
-@@ -58,6 +58,7 @@ static_library("main_extra_parts") {
+@@ -56,6 +56,7 @@ static_library("main_extra_parts") {
      "//chrome/browser/ui/ash/capture_mode",
      "//chrome/browser/ui/ash/cast_config",
      "//chrome/browser/ui/ash/desks",
@@ -2033,7 +2033,7 @@ index 8e9c72593d7ac..15a2a501c6615 100644
      "//chrome/browser/ui/ash/in_session_auth",
      "//chrome/browser/ui/ash/input_method",
 diff --git a/chrome/browser/ui/ash/main_extra_parts/chrome_browser_main_extra_parts_ash.cc b/chrome/browser/ui/ash/main_extra_parts/chrome_browser_main_extra_parts_ash.cc
-index fa00a7e6a7b91..cacd9c538d087 100644
+index a44349f7fee9c..b1368a7da5549 100644
 --- a/chrome/browser/ui/ash/main_extra_parts/chrome_browser_main_extra_parts_ash.cc
 +++ b/chrome/browser/ui/ash/main_extra_parts/chrome_browser_main_extra_parts_ash.cc
 @@ -70,6 +70,7 @@
@@ -2044,7 +2044,7 @@ index fa00a7e6a7b91..cacd9c538d087 100644
  #include "chrome/browser/ui/ash/graduation/graduation_manager_impl.h"
  #include "chrome/browser/ui/ash/in_session_auth/in_session_auth_dialog_client.h"
  #include "chrome/browser/ui/ash/in_session_auth/in_session_auth_token_provider_impl.h"
-@@ -408,6 +409,7 @@ void ChromeBrowserMainExtraPartsAsh::PreProfileInit() {
+@@ -442,6 +443,7 @@ void ChromeBrowserMainExtraPartsAsh::PreProfileInit() {
        ash::ProjectorController::Get());
  
    desks_client_ = std::make_unique<DesksClient>();
@@ -2052,7 +2052,7 @@ index fa00a7e6a7b91..cacd9c538d087 100644
  
    attestation_cleanup_manager_ =
        std::make_unique<enterprise_connectors::AshAttestationCleanupManager>();
-@@ -603,6 +605,7 @@ void ChromeBrowserMainExtraPartsAsh::PostMainMessageLoopRun() {
+@@ -620,6 +622,7 @@ void ChromeBrowserMainExtraPartsAsh::PostMainMessageLoopRun() {
    campaigns_manager_client_.reset();
  
    desks_client_.reset();
@@ -2061,10 +2061,10 @@ index fa00a7e6a7b91..cacd9c538d087 100644
    projector_client_.reset();
    projector_app_client_.reset();
 diff --git a/chrome/browser/ui/ash/main_extra_parts/chrome_browser_main_extra_parts_ash.h b/chrome/browser/ui/ash/main_extra_parts/chrome_browser_main_extra_parts_ash.h
-index bcbe06c6940a4..afc9d26531c11 100644
+index 6dbea7bb5919b..cff489e7dd10f 100644
 --- a/chrome/browser/ui/ash/main_extra_parts/chrome_browser_main_extra_parts_ash.h
 +++ b/chrome/browser/ui/ash/main_extra_parts/chrome_browser_main_extra_parts_ash.h
-@@ -77,6 +77,7 @@ class CampaignsManagerSession;
+@@ -76,6 +76,7 @@ class CampaignsManagerSession;
  class CastConfigControllerMediaRouter;
  class ChromeNewWindowClient;
  class DesksClient;
@@ -2072,7 +2072,7 @@ index bcbe06c6940a4..afc9d26531c11 100644
  class ExoParts;
  class ImeControllerClientImpl;
  class InSessionAuthDialogClient;
-@@ -193,6 +194,8 @@ class ChromeBrowserMainExtraPartsAsh : public ChromeBrowserMainExtraParts {
+@@ -192,6 +193,8 @@ class ChromeBrowserMainExtraPartsAsh : public ChromeBrowserMainExtraParts {
    std::unique_ptr<internal::ChromeShelfControllerInitializer>
        chrome_shelf_controller_initializer_;
    std::unique_ptr<DesksClient> desks_client_;
@@ -2083,7 +2083,7 @@ index bcbe06c6940a4..afc9d26531c11 100644
    std::unique_ptr<ash::PeripheralsAppDelegateImpl> peripherals_app_delegate_;
 diff --git a/chrome/browser/ui/ash/nickel_desktop/BUILD.gn b/chrome/browser/ui/ash/nickel_desktop/BUILD.gn
 new file mode 100644
-index 0000000000000..673e3ac64f832
+index 0000000000000..c3f563bd1810a
 --- /dev/null
 +++ b/chrome/browser/ui/ash/nickel_desktop/BUILD.gn
 @@ -0,0 +1,25 @@
@@ -2100,13 +2100,13 @@ index 0000000000000..673e3ac64f832
 +    "nickel_desktop_client_impl.h",
 +  ]
 +
-+  public_deps = [ "//chrome/browser:browser_public_dependencies" ]
-+
 +  deps = [
 +    "//ash/public/cpp",
 +    "//base",
++    "//chrome/browser:primitives",
 +    "//chrome/browser/ash/file_manager",
 +    "//chrome/browser/profiles:profile",
++    "//chrome/browser/profiles:profile_manager",
 +    "//components/user_manager",
 +    "//storage/browser",
 +    "//url",

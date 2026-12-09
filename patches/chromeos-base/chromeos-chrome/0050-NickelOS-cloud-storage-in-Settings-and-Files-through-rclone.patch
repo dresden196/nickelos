@@ -24,10 +24,10 @@ talks to (file_manager::NickelCloudClient, a private connection to
   calls on.
 
 diff --git a/chrome/browser/ash/extensions/file_manager/private_api_mount.cc b/chrome/browser/ash/extensions/file_manager/private_api_mount.cc
-index 985185874ae3d..37ff9a2afe8f1 100644
+index 7216b1d2c30ed..8f80f06aa10f3 100644
 --- a/chrome/browser/ash/extensions/file_manager/private_api_mount.cc
 +++ b/chrome/browser/ash/extensions/file_manager/private_api_mount.cc
-@@ -254,6 +254,10 @@ ExtensionFunction::ResponseAction FileManagerPrivateRemoveMountFunction::Run() {
+@@ -252,6 +252,10 @@ ExtensionFunction::ResponseAction FileManagerPrivateRemoveMountFunction::Run() {
            volume->mount_path());
        return RespondNow(NoArguments());
  
@@ -53,7 +53,7 @@ index 6a1aeec2ca814..58d75eda9f82e 100644
        volume_metadata->volume_type = fmp::VolumeType::kSystemInternal;
        break;
 diff --git a/chrome/browser/ash/file_manager/BUILD.gn b/chrome/browser/ash/file_manager/BUILD.gn
-index 25f251234f330..ade2d530106b3 100644
+index f90a9b7d42f01..77906259a5ba0 100644
 --- a/chrome/browser/ash/file_manager/BUILD.gn
 +++ b/chrome/browser/ash/file_manager/BUILD.gn
 @@ -93,6 +93,8 @@ static_library("file_manager") {
@@ -416,10 +416,10 @@ index 0000000000000..b5d252553f652
 +
 +#endif  // CHROME_BROWSER_ASH_FILE_MANAGER_NICKEL_CLOUD_CLIENT_H_
 diff --git a/chrome/browser/ash/file_manager/path_util.cc b/chrome/browser/ash/file_manager/path_util.cc
-index ed2ea576eed8b..3ea0723226768 100644
+index 0a2651a94139b..a426df118b469 100644
 --- a/chrome/browser/ash/file_manager/path_util.cc
 +++ b/chrome/browser/ash/file_manager/path_util.cc
-@@ -1289,6 +1289,7 @@ std::optional<FilePath> GetDisplayablePath(Profile* profile, FilePath path) {
+@@ -1469,6 +1469,7 @@ std::optional<FilePath> GetDisplayablePath(Profile* profile, FilePath path) {
      case VOLUME_TYPE_DOCUMENTS_PROVIDER:
      case VOLUME_TYPE_MTP:
      case VOLUME_TYPE_SMB:
@@ -489,10 +489,10 @@ index 5d47538b887c2..d4aac99b16ac5 100644
        base::FilePath path,
        VolumeType volume_type,
 diff --git a/chrome/browser/ash/file_manager/volume_manager.cc b/chrome/browser/ash/file_manager/volume_manager.cc
-index 3540ce5b99e21..9fd83ebdf9ac6 100644
+index f128479f0ceb1..c9f67dce36688 100644
 --- a/chrome/browser/ash/file_manager/volume_manager.cc
 +++ b/chrome/browser/ash/file_manager/volume_manager.cc
-@@ -53,6 +53,7 @@
+@@ -54,6 +54,7 @@
  #include "components/storage_monitor/storage_monitor.h"
  #include "content/public/browser/browser_task_traits.h"
  #include "content/public/browser/browser_thread.h"
@@ -500,7 +500,7 @@ index 3540ce5b99e21..9fd83ebdf9ac6 100644
  #include "crypto/sha2.h"
  #include "services/device/public/mojom/mtp_storage_info.mojom.h"
  #include "storage/browser/file_system/external_mount_points.h"
-@@ -444,6 +445,11 @@ void VolumeManager::Initialize() {
+@@ -445,6 +446,11 @@ void VolumeManager::Initialize() {
      trash_auto_cleanup_ =
          trash::TrashAutoCleanup::Create(&local_state_.get(), profile_);
    }
@@ -512,7 +512,7 @@ index 3540ce5b99e21..9fd83ebdf9ac6 100644
  }
  
  void VolumeManager::Shutdown() {
-@@ -469,6 +475,10 @@ void VolumeManager::Shutdown() {
+@@ -470,6 +476,10 @@ void VolumeManager::Shutdown() {
  
    drive_observation_.Reset();
    smb_observer_.reset();
@@ -523,7 +523,7 @@ index 3540ce5b99e21..9fd83ebdf9ac6 100644
  
    if (file_system_provider_service_) {
      file_system_provider_service_->RemoveObserver(this);
-@@ -1260,6 +1270,68 @@ void VolumeManager::MountNickelDrive(const std::string& device_path,
+@@ -1261,6 +1271,68 @@ void VolumeManager::MountNickelDrive(const std::string& device_path,
        base::DoNothing());
  }
  
@@ -665,7 +665,7 @@ index cdbb864f8fefc..2f9e69aabfbbb 100644
      case file_manager::VOLUME_TYPE_MOUNTED_ARCHIVE_FILE:
      case file_manager::VOLUME_TYPE_GUEST_OS:
 diff --git a/chrome/browser/resources/ash/settings/BUILD.gn b/chrome/browser/resources/ash/settings/BUILD.gn
-index d10cbb07755dc..bfcbcee5e2955 100644
+index 6fca7a670f13e..f1520cd2804cd 100644
 --- a/chrome/browser/resources/ash/settings/BUILD.gn
 +++ b/chrome/browser/resources/ash/settings/BUILD.gn
 @@ -260,6 +260,7 @@ build_webui("build") {
@@ -769,7 +769,7 @@ index 41e863b98e073..7baa374f1376f 100644
    <add-smb-share-dialog on-close="closeAddSmbDialog_"
        last-url="[[prefs.network_file_shares.most_recently_used_url.value]]"
 diff --git a/chrome/browser/resources/ash/settings/os_files_page/files_settings_card.ts b/chrome/browser/resources/ash/settings/os_files_page/files_settings_card.ts
-index 82f12d059c643..50737ed930897 100644
+index 3797192d9e649..e7af58715fdc6 100644
 --- a/chrome/browser/resources/ash/settings/os_files_page/files_settings_card.ts
 +++ b/chrome/browser/resources/ash/settings/os_files_page/files_settings_card.ts
 @@ -7,6 +7,9 @@
@@ -782,13 +782,12 @@ index 82f12d059c643..50737ed930897 100644
  import 'chrome://resources/ash/common/cr_elements/cr_link_row/cr_link_row.js';
  import 'chrome://resources/ash/common/cr_elements/localized_link/localized_link.js';
  import 'chrome://resources/ash/common/smb_shares/add_smb_share_dialog.js';
-@@ -14,11 +17,15 @@ import '../controls/controlled_button.js';
+@@ -14,10 +17,14 @@ import '../controls/controlled_button.js';
  import '../controls/settings_toggle_button.js';
  import '../os_settings_page/settings_card.js';
  import '../settings_shared.css.js';
 +import './nickel_cloud_dialog.js';
  
- import {PrefsMixin} from '/shared/settings/prefs/prefs_mixin.js';
 +import type {CrDialogElement} from 'chrome://resources/ash/common/cr_elements/cr_dialog/cr_dialog.js';
  import {I18nMixin} from 'chrome://resources/ash/common/cr_elements/i18n_mixin.js';
  import {SmbBrowserProxyImpl} from 'chrome://resources/ash/common/smb_shares/smb_browser_proxy.js';
@@ -798,8 +797,8 @@ index 82f12d059c643..50737ed930897 100644
  import {loadTimeData} from 'chrome://resources/js/load_time_data.js';
  import {PolymerElement} from 'chrome://resources/polymer/v3_0/polymer/polymer_bundled.min.js';
  
-@@ -32,6 +39,27 @@ import {getTemplate} from './files_settings_card.html.js';
- import {OneDriveBrowserProxy} from './one_drive_browser_proxy.js';
+@@ -33,6 +40,27 @@ import {Router, routes} from '../router.js';
+ import {getTemplate} from './files_settings_card.html.js';
  import {OneDriveConnectionState} from './one_drive_subpage.js';
  
 +/** NickelOS: a cloud storage account, as nickel-cloud reports it. */
@@ -826,7 +825,7 @@ index 82f12d059c643..50737ed930897 100644
  const FilesSettingsCardElementBase =
      RouteOriginMixin(I18nMixin(DeepLinkingMixin(PrefsMixin(PolymerElement))));
  
-@@ -93,6 +121,35 @@ export class FilesSettingsCardElement extends FilesSettingsCardElementBase {
+@@ -94,6 +122,35 @@ export class FilesSettingsCardElement extends FilesSettingsCardElementBase {
          type: Boolean,
          value: false,
        },
@@ -862,7 +861,7 @@ index 82f12d059c643..50737ed930897 100644
      };
    }
  
-@@ -118,6 +175,12 @@ export class FilesSettingsCardElement extends FilesSettingsCardElementBase {
+@@ -119,6 +176,12 @@ export class FilesSettingsCardElement extends FilesSettingsCardElementBase {
    declare private shouldShowAddSmbDialog_: boolean;
    declare private shouldShowOneDriveSettings_: boolean;
    declare private shouldShowOfficeSettings_: boolean;
@@ -875,9 +874,9 @@ index 82f12d059c643..50737ed930897 100644
  
    // RouteOriginMixin override
    override route = routes.SYSTEM_PREFERENCES;
-@@ -139,6 +202,19 @@ export class FilesSettingsCardElement extends FilesSettingsCardElementBase {
-       this.oneDriveBrowserProxy_.observer.onODFSMountOrUnmount.addListener(
-           this.updateOneDriveEmail_.bind(this));
+@@ -140,6 +203,19 @@ export class FilesSettingsCardElement extends FilesSettingsCardElementBase {
+       this.oneDriveBrowserProxy_.callbackRouter.onODFSMountOrUnmount
+           .addListener(this.updateOneDriveEmail_.bind(this));
      }
 +
 +    this.nickelCloudListener_ = addWebUiListener(
@@ -895,7 +894,7 @@ index 82f12d059c643..50737ed930897 100644
    }
  
    override ready(): void {
-@@ -250,6 +326,86 @@ export class FilesSettingsCardElement extends FilesSettingsCardElementBase {
+@@ -251,6 +327,86 @@ export class FilesSettingsCardElement extends FilesSettingsCardElementBase {
      // Do not show SMB button on the Files page if an SMB mounts.
      this.shouldShowAddSmbButton_ = false;
    }
@@ -1526,7 +1525,7 @@ index 04ee3d2a4a5ab..7421ec6a433be 100644
        <g id="color-correction" viewBox="0 0 20 20"><path d="M1.19209e-07 14.0833V10.375L7.125 3.25L6 2.14583L7.0625 1.08333L8.5625 2.58333L10.8542 0.291665C11.0069 0.138887 11.1875 0.0624986 11.3958 0.0624986C11.6181 0.0624986 11.8056 0.138887 11.9583 0.291665L13.7708 2.125C13.9236 2.27778 14 2.46528 14 2.6875C14 2.89583 13.9236 3.07639 13.7708 3.22917L11.5 5.5L13 7.02083L11.9375 8.08333L10.8125 6.95833L3.70833 14.0833H1.19209e-07ZM1.5 12.5833H3.08333L9.75 5.91667L8.1875 4.33333L1.5 11V12.5833ZM10.3333 4.5625L12.2083 2.66667L11.4167 1.85417L9.52083 3.72917L10.3333 4.5625ZM10.3333 4.5625L9.52083 3.72917L10.3333 4.5625Z"></g>
        <g id="connected-devices" viewBox="0 0 20 20"><path d="M6.306 16.405h-2.37c-.553 0-1.014-.184-1.383-.553A1.919 1.919 0 0 1 2 14.469V5.936c0-.54.184-.994.553-1.363A1.884 1.884 0 0 1 3.936 4h12.326v1.936H3.936v8.533h2.37v1.936Zm1.422 0v-1.56a2.32 2.32 0 0 1-.79-.85 2.607 2.607 0 0 1-.257-1.146c0-.408.093-.79.277-1.145.184-.356.441-.646.77-.87v-1.58h2.845v1.56c.316.238.56.534.73.89.185.342.277.717.277 1.126 0 .395-.085.777-.257 1.145a2.038 2.038 0 0 1-.75.85v1.58H7.728Zm1.403-2.726c.25 0 .454-.079.612-.237A.836.836 0 0 0 10 12.83a.773.773 0 0 0-.257-.593.795.795 0 0 0-.612-.257.836.836 0 0 0-.612.257.773.773 0 0 0-.257.593c0 .237.085.44.257.612a.872.872 0 0 0 .612.237Zm7.862 2.726h-3.516a.993.993 0 0 1-.731-.296 1.057 1.057 0 0 1-.277-.751V8.879c0-.303.092-.553.277-.75a.993.993 0 0 1 .73-.297h3.517a.93.93 0 0 1 .71.296c.198.198.297.448.297.751v6.479c0 .303-.099.553-.296.75a.929.929 0 0 1-.711.297Zm-2.944-1.58h2.37V9.412h-2.37v5.413Z"/></g>
 diff --git a/chrome/browser/ui/webui/ash/settings/pages/files/BUILD.gn b/chrome/browser/ui/webui/ash/settings/pages/files/BUILD.gn
-index f7c41af5a8e15..a1ae5a80d5d76 100644
+index b72a6b8645833..b8c75a05aff48 100644
 --- a/chrome/browser/ui/webui/ash/settings/pages/files/BUILD.gn
 +++ b/chrome/browser/ui/webui/ash/settings/pages/files/BUILD.gn
 @@ -12,6 +12,8 @@ static_library("files") {
@@ -1547,11 +1546,11 @@ index f7c41af5a8e15..a1ae5a80d5d76 100644
    ]
  }
 diff --git a/chrome/browser/ui/webui/ash/settings/pages/files/files_section.cc b/chrome/browser/ui/webui/ash/settings/pages/files/files_section.cc
-index 3382daad62998..77894121dafa5 100644
+index 5613e4444774f..ba8632fd878d4 100644
 --- a/chrome/browser/ui/webui/ash/settings/pages/files/files_section.cc
 +++ b/chrome/browser/ui/webui/ash/settings/pages/files/files_section.cc
 @@ -15,6 +15,7 @@
- #include "chrome/browser/chromeos/upload_office_to_cloud/upload_office_to_cloud.h"
+ #include "chrome/browser/ash/drive/file_system_util.h"
  #include "chrome/browser/policy/profile_policy_connector.h"
  #include "chrome/browser/ui/webui/ash/cloud_upload/cloud_upload_util.h"
 +#include "chrome/browser/ui/webui/ash/settings/pages/files/nickel_cloud_handler.h"
@@ -1843,10 +1842,10 @@ index 5ac5e7c01209a..7ef57a5f243fa 100644
  // Device type. Available if this is removable volume.
  enum DeviceType { usb, sd, optical, mobile, unknown };
 diff --git a/ui/chromeos/ui_chromeos_strings.grd b/ui/chromeos/ui_chromeos_strings.grd
-index 0586fa8a9587e..cd07c14eee79a 100644
+index 0c848993c6920..50f6512f509f4 100644
 --- a/ui/chromeos/ui_chromeos_strings.grd
 +++ b/ui/chromeos/ui_chromeos_strings.grd
-@@ -2032,6 +2032,118 @@
+@@ -2035,6 +2035,118 @@
        <message name="IDS_SETTINGS_NICKEL_DRIVE_DIALOG_BODY" desc="NickelOS: in the dialog that asks before the user may change files on the drive that holds Windows: the risk of Windows' Fast Startup and how to avoid it.">
          With Fast Startup, Windows doesn't fully shut down, and changes made here can be lost or damage files when Windows starts again. Turn off Fast Startup in Windows, or hold Shift while you shut Windows down, before you make changes.
        </message>

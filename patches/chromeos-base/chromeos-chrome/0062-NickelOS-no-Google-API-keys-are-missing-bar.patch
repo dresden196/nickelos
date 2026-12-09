@@ -8,7 +8,7 @@ accounts, no Google sign-in or sync), so the bar only alarms people about
 how the OS is made. It is not shown on ChromeOS builds.
 
 diff --git a/chrome/browser/ui/startup/infobar_utils.cc b/chrome/browser/ui/startup/infobar_utils.cc
-index 598e361a29886..f2c123082f6fc 100644
+index 94d977bdfcc44..d700338e0e0cc 100644
 --- a/chrome/browser/ui/startup/infobar_utils.cc
 +++ b/chrome/browser/ui/startup/infobar_utils.cc
 @@ -253,6 +253,9 @@ void AddInfoBarsIfNecessary(BrowserWindowInterface* browser,

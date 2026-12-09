@@ -1,7 +1,7 @@
 title: Sound, camera and screen sharing
 nav: Sound and camera
 order: 60
-summary: How sound gets from a Linux app to your speakers on NickelOS (PipeWire, pipewire-pulse, WirePlumber and CRAS), microphones, webcams through PipeWire and the Camera portal, and screen sharing and remote control.
+summary: How sound gets from a Linux app to your speakers on NickelOS (PipeWire, WirePlumber and CRAS), microphones, webcams, and screen sharing.
 ---
 # Sound, camera and screen sharing
 

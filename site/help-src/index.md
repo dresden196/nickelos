@@ -1,7 +1,7 @@
 title: The NickelOS guide
 nav: Start here
 order: 0
-summary: How NickelOS works: installing it, Linux apps on ChromeOS's desktop, Gentoo underneath, your account, sound, graphics, games, files, updates, and where to look when something breaks.
+summary: How NickelOS works: installing it, Linux apps on ChromeOS's desktop, Gentoo underneath, games, files, updates, and where to look when something breaks.
 ---
 # The NickelOS guide
 

@@ -20,7 +20,7 @@ asks for the camera; with no Camera portal the request failed without a
 prompt and the challenge never finished.
 
 diff --git a/chrome/browser/ash/dbus/vm/BUILD.gn b/chrome/browser/ash/dbus/vm/BUILD.gn
-index d8e65de94e662..2b14d855ca391 100644
+index d2c74d9792d60..0e6958c9d403d 100644
 --- a/chrome/browser/ash/dbus/vm/BUILD.gn
 +++ b/chrome/browser/ash/dbus/vm/BUILD.gn
 @@ -6,6 +6,8 @@ assert(is_chromeos)
@@ -260,7 +260,7 @@ index 0000000000000..a94896822e98e
 +
 +#endif  // CHROME_BROWSER_ASH_DBUS_VM_NICKEL_ACCESS_H_
 diff --git a/chrome/browser/ash/dbus/vm/vm_applications_service_provider.cc b/chrome/browser/ash/dbus/vm/vm_applications_service_provider.cc
-index 4a68c6b145113..4612d0e82bf76 100644
+index 22ec92fbc11d1..809abc5a481c1 100644
 --- a/chrome/browser/ash/dbus/vm/vm_applications_service_provider.cc
 +++ b/chrome/browser/ash/dbus/vm/vm_applications_service_provider.cc
 @@ -21,6 +21,7 @@
@@ -271,7 +271,7 @@ index 4a68c6b145113..4612d0e82bf76 100644
  #include "chrome/browser/ash/dbus/vm/nickel_global_shortcuts.h"
  #include "chrome/browser/ash/dbus/vm/nickel_notifications.h"
  #include "chrome/browser/ash/dbus/vm/nickel_tray.h"
-@@ -164,6 +165,8 @@ constexpr char kNickelTrayItemRemovedMethod[] = "NickelTrayItemRemoved";
+@@ -174,6 +175,8 @@ constexpr char kNickelTrayItemRemovedMethod[] = "NickelTrayItemRemoved";
  // NickelOS: called by the GlobalShortcuts portal's backend
  // (NickelGlobalShortcuts).
  constexpr char kNickelShortcutsBindMethod[] = "NickelShortcutsBind";
@@ -280,7 +280,7 @@ index 4a68c6b145113..4612d0e82bf76 100644
  // NickelOS: called by nickel-x11-keys, which presses shortcut keys in
  // Xwayland for X11 apps (NickelX11Keys).
  constexpr char kNickelX11KeysConnectMethod[] = "NickelX11KeysConnect";
-@@ -288,6 +291,12 @@ void VmApplicationsServiceProvider::Start(
+@@ -298,6 +301,12 @@ void VmApplicationsServiceProvider::Start(
                            weak_ptr_factory_.GetWeakPtr()),
        base::BindOnce(&VmApplicationsServiceProvider::OnExported,
                       weak_ptr_factory_.GetWeakPtr()));
@@ -293,7 +293,7 @@ index 4a68c6b145113..4612d0e82bf76 100644
    exported_object->ExportMethod(
        vm_tools::apps::kVmApplicationsServiceInterface,
        kNickelX11KeysConnectMethod,
-@@ -663,6 +672,46 @@ void VmApplicationsServiceProvider::NickelShortcutsBind(
+@@ -687,6 +696,46 @@ void VmApplicationsServiceProvider::NickelShortcutsBind(
            method_call, std::move(response_sender)));
  }
  
@@ -354,10 +354,10 @@ index 2ccf66064358d..ecfa339da2e5c 100644
        dbus::MethodCall* method_call,
        dbus::ExportedObject::ResponseSender response_sender);
 diff --git a/ui/chromeos/ui_chromeos_strings.grd b/ui/chromeos/ui_chromeos_strings.grd
-index 6dd1ea3db1a48..17488278e81d5 100644
+index 4285f1ca4396b..da41a2002904d 100644
 --- a/ui/chromeos/ui_chromeos_strings.grd
 +++ b/ui/chromeos/ui_chromeos_strings.grd
-@@ -2184,6 +2184,30 @@
+@@ -2187,6 +2187,30 @@
        <message name="IDS_NICKEL_SETUP_MINIMAL_DESCRIPTION" desc="NickelOS: on the setup screen after a new account first signs in, what the Minimal choice does.">
          The launcher searches only this device. Pick a search engine in the browser when you want one.
        </message>

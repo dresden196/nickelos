@@ -12,10 +12,10 @@ Chrome, with no software compositing, quit before the login screen
 only return two fixed numbers.
 
 diff --git a/sandbox/policy/linux/bpf_gpu_policy_linux.cc b/sandbox/policy/linux/bpf_gpu_policy_linux.cc
-index eb74abbdcb6d2..72c512c98a1df 100644
+index ad6480b403f92..12c7f0cda56c4 100644
 --- a/sandbox/policy/linux/bpf_gpu_policy_linux.cc
 +++ b/sandbox/policy/linux/bpf_gpu_policy_linux.cc
-@@ -50,6 +50,16 @@ ResultExpr GpuProcessPolicy::EvaluateSyscall(int sysno) const {
+@@ -52,6 +52,16 @@ ResultExpr GpuProcessPolicy::EvaluateSyscall(int sysno) const {
    switch (sysno) {
      case __NR_kcmp:
        return Error(ENOSYS);

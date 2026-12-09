@@ -1,8 +1,8 @@
 diff --git a/chrome/browser/apps/app_service/publishers/BUILD.gn b/chrome/browser/apps/app_service/publishers/BUILD.gn
-index fe2e5d9fabfbc..abc7aabefe475 100644
+index 86eb5251cfab5..b6413bec4e7b1 100644
 --- a/chrome/browser/apps/app_service/publishers/BUILD.gn
 +++ b/chrome/browser/apps/app_service/publishers/BUILD.gn
-@@ -102,6 +102,7 @@ source_set("publishers") {
+@@ -103,6 +103,7 @@ source_set("publishers") {
        "//chrome/browser/ui/ash/multi_user",
        "//chrome/browser/ui/ash/session",
        "//chrome/browser/ui/ash/shelf",
@@ -203,10 +203,10 @@ index 1a3216dcee49d..dc1b934001d1b 100644
  
    // Whether nickel-appd can remove the app (it gave a package id: a
 diff --git a/chrome/browser/ash/dbus/vm/BUILD.gn b/chrome/browser/ash/dbus/vm/BUILD.gn
-index 46ba03daab5d4..50c4e721f46cf 100644
+index 5da87145ecf53..524938625fb4f 100644
 --- a/chrome/browser/ash/dbus/vm/BUILD.gn
 +++ b/chrome/browser/ash/dbus/vm/BUILD.gn
-@@ -74,6 +74,22 @@ static_library("vm") {
+@@ -72,6 +72,22 @@ static_library("vm") {
      "//ui/display/types",
      "//ui/message_center",
    ]
@@ -465,7 +465,7 @@ index 0000000000000..d5807d0cf1c62
 +
 +#endif  // CHROME_BROWSER_ASH_DBUS_VM_NICKEL_TRAY_H_
 diff --git a/chrome/browser/ash/dbus/vm/vm_applications_service_provider.cc b/chrome/browser/ash/dbus/vm/vm_applications_service_provider.cc
-index 0d0c68ee7be3f..d9b08150f691b 100644
+index df486585c2917..52fd14c2f9c86 100644
 --- a/chrome/browser/ash/dbus/vm/vm_applications_service_provider.cc
 +++ b/chrome/browser/ash/dbus/vm/vm_applications_service_provider.cc
 @@ -5,6 +5,7 @@
@@ -491,7 +491,7 @@ index 0d0c68ee7be3f..d9b08150f691b 100644
  #include "chrome/browser/ash/dbus/vm/nickel_remote_desktop.h"
  #include "chrome/browser/ash/dbus/vm/nickel_screen_cast.h"
  #include "chrome/browser/ash/exo/chrome_security_delegate.h"
-@@ -152,6 +155,10 @@ constexpr char kNickelRemoteDesktopInputMethod[] = "NickelRemoteDesktopInput";
+@@ -162,6 +165,10 @@ constexpr char kNickelRemoteDesktopInputMethod[] = "NickelRemoteDesktopInput";
  // NickelOS: called by the portal backend's notifications (NickelNotifications).
  constexpr char kNickelNotifyMethod[] = "NickelNotify";
  constexpr char kNickelNotifyCloseMethod[] = "NickelNotifyClose";
@@ -502,7 +502,7 @@ index 0d0c68ee7be3f..d9b08150f691b 100644
  
  }  // namespace
  
-@@ -253,6 +260,19 @@ void VmApplicationsServiceProvider::Start(
+@@ -263,6 +270,19 @@ void VmApplicationsServiceProvider::Start(
                            weak_ptr_factory_.GetWeakPtr()),
        base::BindOnce(&VmApplicationsServiceProvider::OnExported,
                       weak_ptr_factory_.GetWeakPtr()));
@@ -522,7 +522,7 @@ index 0d0c68ee7be3f..d9b08150f691b 100644
  }
  
  void VmApplicationsServiceProvider::OnExported(
-@@ -537,6 +557,43 @@ void VmApplicationsServiceProvider::NickelNotifyClose(
+@@ -561,6 +581,43 @@ void VmApplicationsServiceProvider::NickelNotifyClose(
    std::move(response_sender).Run(dbus::Response::FromMethodCall(method_call));
  }
  
@@ -583,7 +583,7 @@ index 2374f6c38712e..c5a316efcb799 100644
    // Exposed in the header so unit tests can call it.
    static void ParseSelectFileDialogFileTypes(
 diff --git a/chrome/browser/ui/ash/shelf/BUILD.gn b/chrome/browser/ui/ash/shelf/BUILD.gn
-index 153ad51917da8..6cced95ad403c 100644
+index bacec0c2983eb..1a117eadcc369 100644
 --- a/chrome/browser/ui/ash/shelf/BUILD.gn
 +++ b/chrome/browser/ui/ash/shelf/BUILD.gn
 @@ -10,6 +10,8 @@ static_library("shelf") {
@@ -595,7 +595,7 @@ index 153ad51917da8..6cced95ad403c 100644
      "app_window_base.cc",
      "app_window_base.h",
      "app_window_shelf_controller.cc",
-@@ -91,6 +93,7 @@ static_library("shelf") {
+@@ -90,6 +92,7 @@ static_library("shelf") {
      "//chrome/browser/ash/arc/fileapi",
      "//chrome/browser/ash/arc/pip",
      "//chrome/browser/ash/arc/session",
@@ -604,10 +604,10 @@ index 153ad51917da8..6cced95ad403c 100644
      "//chrome/browser/ash/eche_app",
      "//chrome/browser/ash/extensions",
 diff --git a/chrome/browser/ui/ash/shelf/chrome_shelf_controller.cc b/chrome/browser/ui/ash/shelf/chrome_shelf_controller.cc
-index 91b6aaf2a7bc0..4e4711990eddd 100644
+index f4a093153a969..81d84622b443d 100644
 --- a/chrome/browser/ui/ash/shelf/chrome_shelf_controller.cc
 +++ b/chrome/browser/ui/ash/shelf/chrome_shelf_controller.cc
-@@ -69,6 +69,7 @@
+@@ -68,6 +68,7 @@
  #include "chrome/browser/ui/ash/shelf/chrome_shelf_controller_util.h"
  #include "chrome/browser/ui/ash/shelf/chrome_shelf_item_factory.h"
  #include "chrome/browser/ui/ash/shelf/chrome_shelf_prefs.h"
@@ -615,15 +615,15 @@ index 91b6aaf2a7bc0..4e4711990eddd 100644
  #include "chrome/browser/ui/ash/shelf/shelf_controller_helper.h"
  #include "chrome/browser/ui/ash/shelf/shelf_extension_app_updater.h"
  #include "chrome/browser/ui/ash/shelf/shelf_spinner_controller.h"
-@@ -312,6 +313,7 @@ ChromeShelfController::ChromeShelfController(Profile* profile,
+@@ -310,6 +311,7 @@ ChromeShelfController::ChromeShelfController(Profile* profile,
    AttachProfile(profile);
-   DCHECK_EQ(profile, profile_);
+   CHECK_EQ(profile, profile_, base::NotFatalUntil::M162);
    model_->AddObserver(this);
 +  ash::NickelTray::Get()->AddObserver(this);
  
    shelf_spinner_controller_ = std::make_unique<ShelfSpinnerController>(this);
  
-@@ -347,6 +349,7 @@ ChromeShelfController::~ChromeShelfController() {
+@@ -345,6 +347,7 @@ ChromeShelfController::~ChromeShelfController() {
    model_->DestroyItemDelegates();
  
    model_->RemoveObserver(this);
@@ -631,7 +631,7 @@ index 91b6aaf2a7bc0..4e4711990eddd 100644
  
    g_instance = nullptr;
  }
-@@ -374,6 +377,10 @@ void ChromeShelfController::Init() {
+@@ -372,6 +375,10 @@ void ChromeShelfController::Init() {
    if (browser_status_monitor_) {
      browser_status_monitor_->Initialize();
    }
@@ -642,7 +642,7 @@ index 91b6aaf2a7bc0..4e4711990eddd 100644
    ReportInitShelfIconList(model_);
  }
  
-@@ -429,6 +436,13 @@ void ChromeShelfController::SetItemTitle(const ash::ShelfID& id,
+@@ -427,6 +434,13 @@ void ChromeShelfController::SetItemTitle(const ash::ShelfID& id,
  void ChromeShelfController::ReplaceWithAppShortcutOrRemove(
      const ash::ShelfID& id) {
    CHECK(!id.IsNull());
@@ -656,7 +656,7 @@ index 91b6aaf2a7bc0..4e4711990eddd 100644
    if (IsPinned(id)) {
      // Create a new shortcut delegate.
      SetItemStatus(id, ash::STATUS_CLOSED);
-@@ -439,6 +453,30 @@ void ChromeShelfController::ReplaceWithAppShortcutOrRemove(
+@@ -437,6 +451,30 @@ void ChromeShelfController::ReplaceWithAppShortcutOrRemove(
    }
  }
  

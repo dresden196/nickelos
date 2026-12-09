@@ -30,10 +30,10 @@ Only the English text changes. A changed message gets a new ID, so other
 locales show the new English text until NickelOS has its own translations.
 
 diff --git a/ash/app_list/app_list_controller_impl.cc b/ash/app_list/app_list_controller_impl.cc
-index 010d79ea56376..8b35e7d70436f 100644
+index f24ec0c045be4..309c926748766 100644
 --- a/ash/app_list/app_list_controller_impl.cc
 +++ b/ash/app_list/app_list_controller_impl.cc
-@@ -1959,7 +1959,8 @@ void AppListControllerImpl::MaybeShowSunfishLauncherNudge(
+@@ -1945,7 +1945,8 @@ void AppListControllerImpl::MaybeShowSunfishLauncherNudge(
    AnchoredNudgeData nudge_data = AnchoredNudgeData(
        capture_mode::kSunfishLauncherNudgeId,
        NudgeCatalogName::kSunfishLauncherNudge,
@@ -44,10 +44,10 @@ index 010d79ea56376..8b35e7d70436f 100644
        launcher_button);
  
 diff --git a/ash/ash_strings.grd b/ash/ash_strings.grd
-index ade14de643928..2e86b9877db7d 100644
+index 40240539f7f7d..54a72c423a59d 100644
 --- a/ash/ash_strings.grd
 +++ b/ash/ash_strings.grd
-@@ -638,10 +638,10 @@ Style notes:
+@@ -626,10 +626,10 @@ Style notes:
          Connect with a code
        </message>
        <message name="IDS_ASH_STATUS_TRAY_CAST_ZERO_STATE_TITLE" desc="The main label for the system tray Cast view when no Chromecast devices are available.">
@@ -60,7 +60,7 @@ index ade14de643928..2e86b9877db7d 100644
        </message>
        <message name="IDS_ASH_STATUS_TRAY_DARK_THEME" desc="The label used as the header in the dark theme popup. [CHAR_LIMIT=19">
          Dark theme
-@@ -1103,7 +1103,7 @@ Style notes:
+@@ -1085,7 +1085,7 @@ Style notes:
          <ph name="MANAGER">$1<ex>google.com</ex></ph> requires you to roll back your <ph name="DEVICE_TYPE">$2<ex>Chromebook</ex></ph>. Your device will reset and all data will be deleted.
        </message>
        <message name="IDS_UPDATE_NOTIFICATION_MESSAGE_SLOW_BOOT" desc="The additional body of the notification to notify the user that the next reboot is slow.">
@@ -69,7 +69,7 @@ index ade14de643928..2e86b9877db7d 100644
        </message>
        <message name="IDS_DIALOG_TITLE_SLOW_BOOT" desc="The title of the Slow Boot Shutdown Confirmation Dialog.">
          Restart may take awhile
-@@ -3547,7 +3547,7 @@ No devices connected.
+@@ -3523,7 +3523,7 @@ No devices connected.
        </message>
  
        <message name="IDS_ASH_STATUS_TRAY_AUDIO_NBS_MESSAGE" desc="label used to warn that NBS is in use">
@@ -78,7 +78,7 @@ index ade14de643928..2e86b9877db7d 100644
        </message>
  
        <message name="IDS_ASH_STATUS_TRAY_AUDIO_INPUT_AGC_INFO" desc="label used for the information of who is controlling mic input gain. [ICU Syntax]">
-@@ -4949,10 +4949,10 @@ No devices connected.
+@@ -4925,10 +4925,10 @@ No devices connected.
          This device may contain apps that haven't been verified by Google.
        </message>
        <message name="IDS_ASH_LOGIN_POD_TPM_LOCKED_ISSUE_WARNING" desc="Message shown as part of the TPM locked warning bubble when TPM is locked.">
@@ -91,7 +91,7 @@ index ade14de643928..2e86b9877db7d 100644
        </message>
        <message name="IDS_ASH_LOGIN_POD_PIN_LOCKED_WARNING" desc="Message shown when pin is soft locked due to multiple wrong attempts.">
          Too many PIN attempts. Wait <ph name="TIME_LEFT">$1<ex>15 minutes, 10 seconds</ex></ph> and try PIN again, or enter password to sign in immediately.
-@@ -5029,7 +5029,7 @@ No devices connected.
+@@ -5005,7 +5005,7 @@ No devices connected.
          Connect your <ph name="NAME">$1<ex>Pixel Buds</ex></ph>
        </message>
        <message name="IDS_FAST_PAIR_DISCOVERY_NOTIFICATION_MESSAGE" desc="Notification message shown when there is a device discovered with Fast Pair.">
@@ -100,7 +100,7 @@ index ade14de643928..2e86b9877db7d 100644
        </message>
        <message name="IDS_FAST_PAIR_DISCOVERY_NOTIFICATION_EMAIL_MESSAGE" desc="Notification message shown when there is a device discovered with Fast Pair that includes the user's email address.">
          Your <ph name="NAME">$1<ex>Pixel Buds</ex></ph> will appear on devices linked with <ph name="EMAIL">$2<ex>alisha123@gmail.com</ex></ph>
-@@ -5066,10 +5066,10 @@ No devices connected.
+@@ -5042,10 +5042,10 @@ No devices connected.
          <ph name="ORIGIN_NAME">$1<ex>example.com</ex></ph> would like to confirm it's you
        </message>
        <message name="IDS_ASH_IN_SESSION_AUTH_SETTINGS_PROMPT" desc="Text shown in the settings auth dialog.">
@@ -113,7 +113,7 @@ index ade14de643928..2e86b9877db7d 100644
        </message>
        <message name="IDS_ASH_IN_SESSION_AUTH_PASSWORD_PLACEHOLDER" desc="Text to display as placeholder in the password input field.">
          Password
-@@ -5254,7 +5254,7 @@ No devices connected.
+@@ -5230,7 +5230,7 @@ No devices connected.
          Your devices work even better together
        </message>
        <message name="IDS_ASH_MULTI_DEVICE_SETUP_NOTIFIER_TEXT_WITHOUT_PHONE_HUB" desc="The text does not mention Phone Hub that shows in the notifier of multidevice setup.">
@@ -122,7 +122,7 @@ index ade14de643928..2e86b9877db7d 100644
        </message>
        <message name="IDS_ASH_MULTI_DEVICE_SETUP_NEW_USER_POTENTIAL_HOST_EXISTS_MESSAGE" desc="Message shown as part of the notification shown to a user that has not completed the MultiDevice setup when their Chrome device recognizes that they have a phone on their account that the Chrome device can connect to. Clicking it opens a prompt to guide them through setting up.">
          Connect your <ph name="DEVICE_NAME">$1<ex>Chromebook</ex></ph> with your phone
-@@ -5339,7 +5339,7 @@ No devices connected.
+@@ -5303,7 +5303,7 @@ No devices connected.
        </if>
        <if expr="not _google_chrome">
          <message name="IDS_ASH_MESSAGE_CENTER_SYSTEM_APP_NAME" desc="The source of a system-generated notification, as displayed to the user.">
@@ -131,7 +131,7 @@ index ade14de643928..2e86b9877db7d 100644
          </message>
        </if>
        <message name="IDS_ASH_MESSAGE_CENTER_ACCELERATOR_NO_NOTIFICATIONS" desc="The toast message displayed when Alt+Shift+N is pressed but there are no notifications.">
-@@ -5607,7 +5607,7 @@ No devices connected.
+@@ -5571,7 +5571,7 @@ No devices connected.
          Your detachable keyboard needs a critical update
        </message>
        <message name="IDS_ASH_DETACHABLE_BASE_NOTIFICATION_UPDATE_NEEDED_MESSAGE" desc="Body for the notification shown to the user when the detachable base (keyboard) connected to the device has to be updated. This notification is shown if the keyboard is usable without the update.">
@@ -140,7 +140,7 @@ index ade14de643928..2e86b9877db7d 100644
        </message>
  
        <!-- For privacy indicators notification -->
-@@ -5700,13 +5700,13 @@ No devices connected.
+@@ -5664,13 +5664,13 @@ No devices connected.
          Turn on precise location access?
        </message>
        <message name="IDS_PRIVACY_HUB_GEOLOCATION_OFF_NOTIFICATION_MESSAGE" desc="Message for a notification shown to the users when an app tries to use the geolocation while the geolocation is off.">
@@ -157,16 +157,16 @@ index ade14de643928..2e86b9877db7d 100644
        </message>
        <message name="IDS_PRIVACY_HUB_TURN_ON_GEOLOCATION_ACTION_BUTTON" desc="Label for an action button that enables the geolocation.">
          Turn on location access
-@@ -6453,7 +6453,7 @@ No devices connected.
+@@ -6405,7 +6405,7 @@ No devices connected.
          Peripheral not supported
        </message>
        <message name="IDS_ASH_PCIE_PERIPHERAL_NOTIFICATION_DEVICE_BLOCKED_BODY" desc="Notification body text that explains to the user that their peripheral is not supported because it is not part of the approved peripherals list.">
 -        Only approved Thunderbolt devices are compatible with your Chromebook
 +        Only approved Thunderbolt devices are compatible with your NickelOS device
        </message>
-       <message name="IDS_ASH_PCIE_PERIPHERAL_NOTIFICATION_BILLBOARD_DEVICE" desc="Notification body text that explains to the user that the connected peripheral type (e.g. Thunderbolt peripheral) is not supported.">
-         The connected peripheral type is not supported
-@@ -6603,28 +6603,28 @@ No devices connected.
+ 
+       <!-- Shortcut Customization App -->
+@@ -6552,28 +6552,28 @@ No devices connected.
  
        <!-- Smart Lock strings shown on the lock screen -->
        <message name="IDS_SMART_LOCK_LABEL_LOOKING_FOR_PHONE" desc="Label for the Smart Lock spinner icon on user's lock screen while Chromebook is looking for paired phone.">
@@ -201,7 +201,7 @@ index ade14de643928..2e86b9877db7d 100644
        </message>
        <message name="IDS_AUTH_FACTOR_LABEL_PASSWORD_REQUIRED" desc="Label on user's lock screen prompting user to enter password after other sign in authentication methods fail.">
          Enter password for more security
-@@ -7345,10 +7345,10 @@ New install
+@@ -7294,10 +7294,10 @@ New install
          This network doesn't support streaming apps from your phone. Try using your phone's hotspot. <ph name="LEARN_MORE">$1<ex>Learn more</ex></ph>
        </message>
        <message name="IDS_ASH_ECHE_APP_STREAMING_ERROR_DIALOG_DIFFERENT_NETWORK_TEXT" desc="The main description in the dialog that appears when devices are on different networks">
@@ -214,7 +214,7 @@ index ade14de643928..2e86b9877db7d 100644
        </message>
        <message name="IDS_ASH_ECHE_APP_STREMING_ERROR_DIALOG_TURN_ON_HOTSPOT" desc="The button in the dialog that appears when there is a connection error trying to stream app to turn on hotspot">
          Turn on hotspot
-@@ -7662,7 +7662,7 @@ To shut down the device, press and hold the power button on the device again.
+@@ -7611,7 +7611,7 @@ To shut down the device, press and hold the power button on the device again.
          Go to Settings
        </message>
        <message name="IDS_ASH_ACCESSIBILITY_PREFS_CONFLICT_RESOLUTION_DIALOG_DESCRIPTION" desc="Dialog description.">
@@ -223,7 +223,7 @@ index ade14de643928..2e86b9877db7d 100644
        </message>
        <message name="IDS_ASH_ACCESSIBILITY_PREFS_CONFLICT_RESOLUTION_DIALOG_TITLE" desc="Label of the title for the informed restore dialog.">
          Synced accessibility settings
-@@ -8034,10 +8034,10 @@ To shut down the device, press and hold the power button on the device again.
+@@ -7983,10 +7983,10 @@ To shut down the device, press and hold the power button on the device again.
          Open your previous windows and apps
        </message>
        <message name="IDS_ASH_INFORMED_RESTORE_DIALOG_CRASH_DESCRIPTION" desc="Label of the description for the informed restore dialog, if the previous session ended with a crash. Gives a little more information than the title.">
@@ -236,7 +236,7 @@ index ade14de643928..2e86b9877db7d 100644
        </message>
        <message name="IDS_ASH_INFORMED_RESTORE_DIALOG_NO_THANKS_BUTTON" desc="Label of the no thanks button for the informed restore dialog, which users can click if they choose not to restore.">
          No thanks
-@@ -8153,7 +8153,7 @@ To shut down the device, press and hold the power button on the device again.
+@@ -8102,7 +8102,7 @@ To shut down the device, press and hold the power button on the device again.
          Frequently opened
        </message>
        <message name="IDS_ASH_BIRCH_RELEASE_NOTES_TITLE" desc="Title for the suggestion chip that links to release notes">
@@ -245,7 +245,7 @@ index ade14de643928..2e86b9877db7d 100644
        </message>
        <message name="IDS_ASH_BIRCH_RELEASE_NOTES_SUBTITLE" desc="Subtitle for the suggestion chip that links to release notes">
          See what's new
-@@ -8539,10 +8539,10 @@ To shut down the device, press and hold the power button on the device again.
+@@ -8488,10 +8488,10 @@ To shut down the device, press and hold the power button on the device again.
          Use location. Allow apps and services with location permission to use this device’s location. Google may collect location data periodically and use this data in an anonymous way to improve location accuracy and location-based services. <ph name="BEGIN_LINK1">&lt;a href="#" id="learn-more-link-location-service" aria-label="</ph>Learn more about location<ph name="BEGIN_LINK1_END">"&gt;</ph>Learn More<ph name="END_LINK1">&lt;/a&gt;<ex>&lt;/a&gt;</ex></ph>
        </message>
        <message name="IDS_ARC_CROS_OPT_IN_LOCATION_SETTING" desc="Message in the opt-in dialog for Android apps for the user to turn on Google location services.">
@@ -258,7 +258,7 @@ index ade14de643928..2e86b9877db7d 100644
        </message>
        <message name="IDS_ARC_OPT_IN_PAI" desc="Message in the opt-in dialog for Play auto install.">
          Install updates &#38; apps. By continuing, you agree that this device may also automatically download and install updates and apps from Google, your carrier, and your device's manufacturer, possibly using cellular data. Some of these apps may offer in-app purchases. <ph name="BEGIN_LINK1">&lt;a href="#" id="learn-more-link-pai" aria-label="</ph>Learn more about play auto install<ph name="BEGIN_LINK1_END">"&gt;</ph>Learn More<ph name="END_LINK1">&lt;/a&gt;<ex>&lt;/a&gt;</ex></ph>
-@@ -8628,7 +8628,7 @@ To shut down the device, press and hold the power button on the device again.
+@@ -8577,7 +8577,7 @@ To shut down the device, press and hold the power button on the device again.
          Couldn't connect to Google Play. Check your network connection and try again. Error code: <ph name="ERROR_CODE">$1<ex>7</ex></ph>.
        </message>
        <message name="IDS_ARC_SIGN_IN_BAD_AUTHENTICATION_ERROR" desc="Android sign-in error because of bad authentification">
@@ -267,7 +267,7 @@ index ade14de643928..2e86b9877db7d 100644
        </message>
        <message name="IDS_ARC_SIGN_IN_GMS_CHECKIN_ERROR" desc="Android sign-in error because of GMS services are unavailable">
          Couldn't connect with Google services. Check your network connection and try again. Error code: <ph name="ERROR_CODE">$1<ex>7</ex></ph>.
-@@ -8646,7 +8646,7 @@ To shut down the device, press and hold the power button on the device again.
+@@ -8595,7 +8595,7 @@ To shut down the device, press and hold the power button on the device again.
          Provisioning flow was interrupted. Please try again or contact your device owner or administrator. Error code: <ph name="ERROR_CODE">$1<ex>7</ex></ph>.
        </message>
        <message name="IDS_ARC_SIGN_IN_CLOUD_PROVISION_FLOW_NETWORK_ERROR" desc="Android permament sign-in error because of cloud provision flow failed">
@@ -276,7 +276,7 @@ index ade14de643928..2e86b9877db7d 100644
        </message>
        <message name="IDS_ARC_SIGN_IN_CLOUD_PROVISION_FLOW_PERMANENT_ERROR" desc="Android permament sign-in error because of cloud provision flow failed">
          Something went wrong. Please contact your device owner or administrator. Error code: <ph name="ERROR_CODE">$1<ex>7</ex></ph>.
-@@ -8673,7 +8673,7 @@ To shut down the device, press and hold the power button on the device again.
+@@ -8622,7 +8622,7 @@ To shut down the device, press and hold the power button on the device again.
          Something went wrong. Error code: <ph name="ERROR_CODE">$1<ex>7</ex></ph>.
        </message>
        <message name="IDS_ARC_SERVER_COMMUNICATION_ERROR" desc="Android sign-in error because of server communication error">
@@ -285,7 +285,7 @@ index ade14de643928..2e86b9877db7d 100644
        </message>
        <message name="IDS_ARC_ANDROID_MANAGEMENT_REQUIRED_ERROR" desc="Error message shown when Android management is required for an unmanaged ChromeOS user.">
          Your organization has not enabled Google Play Store for your account. Contact your administrator for more information.
-@@ -8853,7 +8853,7 @@ To shut down the device, press and hold the power button on the device again.
+@@ -8790,7 +8790,7 @@ To shut down the device, press and hold the power button on the device again.
          Success.
        </message>
        <message name="IDS_BRUSCHETTA_RESULT_DLC_INSTALL_ERROR" desc="Bruschetta (codename) result for error installing DLC.">
@@ -294,7 +294,7 @@ index ade14de643928..2e86b9877db7d 100644
        </message>
        <message name="IDS_BRUSCHETTA_RESULT_START_VM_FAILED" desc="Bruschetta (codename) result for when VM fails to start.">
          Starting VM failed.
-@@ -9028,10 +9028,10 @@ To shut down the device, press and hold the power button on the device again.
+@@ -8965,10 +8965,10 @@ To shut down the device, press and hold the power button on the device again.
        </if>
        <if expr="not reven">
          <message name="IDS_CROSTINI_INSTALLER_NEED_UPDATE_TITLE" desc="Title shown in the Crostini installer dialog when the VM fails to install because the device must be updated">
@@ -307,7 +307,7 @@ index ade14de643928..2e86b9877db7d 100644
          </message>
        </if>
        <message name="IDS_CROSTINI_INSTALLER_CREATE_DISK_IMAGE_ERROR" desc="Text shown in the Crostini installer dialog when the failing to create the disk image">
-@@ -9914,7 +9914,7 @@ To shut down the device, press and hold the power button on the device again.
+@@ -9845,7 +9845,7 @@ To shut down the device, press and hold the power button on the device again.
          If you move away from your device, your screen will lock automatically. When you're in front of your device, your screen will stay awake longer. If lock screen is disabled, your device will sleep instead of lock.
        </message>
        <message name="IDS_SMART_PRIVACY_PROTECTION_CONTENT" desc="Description of the privacy protection features implementation. This message is followed by a 'Learn more' link.">
@@ -316,7 +316,7 @@ index ade14de643928..2e86b9877db7d 100644
        </message>
        <message name="IDS_SMART_PRIVACY_PROTECTION_TURN_ON_BUTTON" desc="Label on a button to turn on the smart privacy protection feature and continue.">
          Turn on
-@@ -10014,7 +10014,7 @@ To shut down the device, press and hold the power button on the device again.
+@@ -9945,7 +9945,7 @@ To shut down the device, press and hold the power button on the device again.
          </then>
          <else>
            <message name="IDS_TERMS_OF_SERVICE_SCREEN_SUBHEADING" desc="Subheading at the top of the Terms of Service screen. MANAGER can be a domain or an email address.">
@@ -341,7 +341,7 @@ index 0d64ddb2a8d1d..089eca93ed6df 100644
  
  std::string GetDeviceBluetoothName(const std::string& bluetooth_address) {
 diff --git a/ash/login/resources/ash_login_strings.grd b/ash/login/resources/ash_login_strings.grd
-index a19d87a2fe8a8..a64e80abc5d81 100644
+index 379cf10753db1..d7c25f11c8ddf 100644
 --- a/ash/login/resources/ash_login_strings.grd
 +++ b/ash/login/resources/ash_login_strings.grd
 @@ -180,7 +180,7 @@
@@ -472,7 +472,7 @@ index a19d87a2fe8a8..a64e80abc5d81 100644
        </message>
  
        <!-- Strings for the Fjord variant of OOBE -->
-@@ -2420,7 +2420,7 @@
+@@ -2426,7 +2426,7 @@
          Access your Google Drive files when you’re offline
        </message>
        <message name="IDS_OOBE_DRIVE_PINNING_SUBTITLE" desc="Description of the drive pinning screen.">
@@ -481,7 +481,7 @@ index a19d87a2fe8a8..a64e80abc5d81 100644
        </message>
        <message name="IDS_OOBE_DRIVE_PINNING_TOGGLE_TITLE" desc="Title of the toggle button of the drive pinning screen.">
          File sync
-@@ -2509,7 +2509,7 @@
+@@ -2515,7 +2515,7 @@
          From here on out, no waiting required
        </message>
        <message name="IDS_UPDATE_SLIDE_UPDATE_TEXT" desc="Text of educative slide.">
@@ -490,7 +490,7 @@ index a19d87a2fe8a8..a64e80abc5d81 100644
        </message>
        <message name="IDS_UPDATE_SLIDE_UPDATE_ADDITIONAL_SETTINGS_TEXT" desc="Text of educative slide.">
          After this, software updates will happen in the background. You can review update preferences in Settings.
-@@ -2518,25 +2518,25 @@
+@@ -2524,25 +2524,25 @@
          Built-in virus protection
        </message>
        <message name="IDS_UPDATE_SLIDE_ANTIVIRUS_TEXT" desc="Text of educative slide.">
@@ -584,10 +584,10 @@ index 82208d955c46b..b72d0ed8ce291 100644
  
    auto dialog = views::Builder<SystemDialogDelegateView>()
 diff --git a/ash/webui/recorder_app_ui/BUILD.gn b/ash/webui/recorder_app_ui/BUILD.gn
-index 5e7e1b79aa0f0..318e752d7aefe 100644
+index 7640111d9afa1..c2c5a978c5482 100644
 --- a/ash/webui/recorder_app_ui/BUILD.gn
 +++ b/ash/webui/recorder_app_ui/BUILD.gn
-@@ -37,6 +37,7 @@ static_library("recorder_app_ui") {
+@@ -36,6 +36,7 @@ static_library("recorder_app_ui") {
      "//google_apis",
      "//mojo/public/cpp/bindings",
      "//services/on_device_model/public/cpp:buildflags",
@@ -596,7 +596,7 @@ index 5e7e1b79aa0f0..318e752d7aefe 100644
      "//ui/webui",
    ]
 diff --git a/ash/webui/recorder_app_ui/recorder_app_ui.cc b/ash/webui/recorder_app_ui/recorder_app_ui.cc
-index b8bdeaf403eed..20dbd367bc6e2 100644
+index ddb8273309b37..299b3b8361b9c 100644
 --- a/ash/webui/recorder_app_ui/recorder_app_ui.cc
 +++ b/ash/webui/recorder_app_ui/recorder_app_ui.cc
 @@ -11,7 +11,6 @@
@@ -636,7 +636,7 @@ index b8bdeaf403eed..20dbd367bc6e2 100644
  std::string_view SodaInstallerErrorCodeToString(
      speech::SodaInstaller::ErrorCode error) {
    switch (error) {
-@@ -135,8 +133,8 @@ int GetResourceIdFromStringName(const std::string& name) {
+@@ -150,8 +148,8 @@ int GetResourceIdFromStringName(const std::string& name) {
  }
  
  std::string GetDeviceTypeString() {
@@ -713,10 +713,10 @@ index ad268d3f5122f..e60197cd0a64d 100644
    <message name="IDS_CONNECT_TO_ONEDRIVE_SIGNIN_FLOW_BODY_TEXT" desc="Explanation text for a dialog which allows the user to connect Files app and Microsoft OneDrive storage via sign in flow.">
      Microsoft 365 uses OneDrive to open and edit Word, Excel, and PowerPoint files. These files will be found in the Files app side navigation labeled “Microsoft OneDrive.” You'll need to sign in with your Microsoft account. <ph name="LINK_BEGIN">&lt;a href="https://support.google.com/chromebook?p=edit_office_files" target="_blank"&gt;</ph>Learn more<ph name="LINK_END">&lt;/a&gt;</ph>
 diff --git a/chrome/app/chromium_strings.grd b/chrome/app/chromium_strings.grd
-index d6961bbe7d92a..b1d986ea47112 100644
+index e83eff66fcde7..5da1318fc3f6a 100644
 --- a/chrome/app/chromium_strings.grd
 +++ b/chrome/app/chromium_strings.grd
-@@ -524,10 +524,10 @@ New bookmarks can’t be saved in your account until you delete some. If you sig
+@@ -536,10 +536,10 @@ New bookmarks can’t be saved in your account until you delete some. If you sig
        </if>
        <if expr="is_chromeos">
          <message name="IDS_ABOUT_CROS_VERSION_LICENSE" desc="Additional text displayed beneath the Chromium open source URLs for ChromeOS.">
@@ -729,7 +729,7 @@ index d6961bbe7d92a..b1d986ea47112 100644
          </message>
          <message name="IDS_ABOUT_SAFETY_INFORMATION" desc="The safety label in the About box." translateable="false">
            Not used in Chromium. Placeholder to keep resource maps in sync.
-@@ -1177,7 +1177,7 @@ Chromium is unable to recover your settings.
+@@ -1197,7 +1197,7 @@ Chromium is unable to recover your settings.
            About &amp;Chromium
          </message>
          <message name="IDS_RELAUNCH_TO_UPDATE" desc="The text label of the relaunch to update ChromeOS menu item">
@@ -738,7 +738,7 @@ index d6961bbe7d92a..b1d986ea47112 100644
          </message>
        </if>
  
-@@ -1568,22 +1568,22 @@ Chromium is unable to recover your settings.
+@@ -1585,22 +1585,22 @@ Chromium is unable to recover your settings.
        <!-- Sync/sign-in error messages -->
        <if expr="is_chromeos">
          <message name="IDS_SIGNIN_ERROR_SECONDARY_ACCOUNT_DISPLAY_SOURCE" desc="Context title shown in the notification header of sign-in error notification for ChromiumOS Secondary Accounts.">
@@ -767,7 +767,7 @@ index d6961bbe7d92a..b1d986ea47112 100644
          </message>
          <message name="IDS_SYNC_PASSPHRASE_ERROR_BUBBLE_VIEW_MESSAGE_2" desc="Message in the sync error bubble view when the user needs to enter their sync passphrase.">
            To use and save Chromium data in your Google Account, enter your passphrase
-@@ -1877,10 +1877,10 @@ Chromium is unable to recover your settings.
+@@ -1904,10 +1904,10 @@ Chromium is unable to recover your settings.
        </if>
        <if expr="is_chromeos">
          <message name="IDS_UPDATE_RECOMMENDED_DIALOG_TITLE" desc="The window title for the Update Recommended dialog.">
@@ -780,7 +780,7 @@ index d6961bbe7d92a..b1d986ea47112 100644
          </message>
          <message name="IDS_RELAUNCH_AND_UPDATE" desc="The button in the Update Recommended dialog which updates and restarts ChromeOS.">
            Restart
-@@ -2499,10 +2499,10 @@ Chromium is unable to recover your settings.
+@@ -2646,10 +2646,10 @@ Chromium is unable to recover your settings.
        <!-- OOBE -->
        <if expr="is_chromeos">
          <message name="IDS_INSTALLING_UPDATE" desc="Label shown on the updates installation screen during OOBE">
@@ -794,10 +794,10 @@ index d6961bbe7d92a..b1d986ea47112 100644
        </if>
  
 diff --git a/chrome/app/generated_resources.grd b/chrome/app/generated_resources.grd
-index d862b3a3e01f2..91121f6982345 100644
+index 0ab2280a805e1..16a30ddd2407a 100644
 --- a/chrome/app/generated_resources.grd
 +++ b/chrome/app/generated_resources.grd
-@@ -5204,7 +5204,7 @@ are declared in tools/grit/grit_args.gni.
+@@ -5003,7 +5003,7 @@ are declared in tools/grit/grit_args.gni.
          </if>
          <if expr="not reven">
            <message name="IDS_UTILITY_PROCESS_IMAGE_WRITER_NAME" desc="The name of the utility process used for writing ChromeOS system images.">
@@ -806,7 +806,7 @@ index d862b3a3e01f2..91121f6982345 100644
            </message>
          </if>
        </if>
-@@ -5675,7 +5675,7 @@ are declared in tools/grit/grit_args.gni.
+@@ -5468,7 +5468,7 @@ are declared in tools/grit/grit_args.gni.
            Read information about your browser, OS, and device
          </message>
          <message name="IDS_EXTENSION_PROMPT_WARNING_ENTERPRISE_REMOTE_APPS" desc="Permission string for access to the Remote Apps Enterprise API.">
@@ -815,7 +815,7 @@ index d862b3a3e01f2..91121f6982345 100644
          </message>
          <if expr="reven">
            <message name="IDS_EXTENSION_PROMPT_WARNING_CHROMEOS_ATTACHED_DEVICE_INFO" desc="Permission string for accessing information of attached devices.">
-@@ -5714,25 +5714,25 @@ are declared in tools/grit/grit_args.gni.
+@@ -5507,25 +5507,25 @@ are declared in tools/grit/grit_args.gni.
              Read Bluetooth peripherals information and data
            </message>
            <message name="IDS_EXTENSION_PROMPT_WARNING_CHROMEOS_DIAGNOSTICS" desc="Permission string for chrome.os.diagnostcs API.">
@@ -847,7 +847,7 @@ index d862b3a3e01f2..91121f6982345 100644
            </message>
            <message name="IDS_EXTENSION_PROMPT_WARNING_OMNIBOX_DIRECT_INPUT" desc="Permission string for omnibox labs.">
              Read and save keyboard input from the address bar
-@@ -15667,10 +15667,10 @@ Please help our engineers fix this problem. Tell us what happened right before y
+@@ -14331,10 +14331,10 @@ Please help our engineers fix this problem. Tell us what happened right before y
  
        <if expr="is_chromeos">
          <message name="IDS_SYNC_DASHBOARD_DISABLED_BUBBLE_VIEW_TITLE" desc="Title in the notification shown when sync has been reset from the Google Dashboard.">
@@ -860,7 +860,7 @@ index d862b3a3e01f2..91121f6982345 100644
          </message>
          <message name="IDS_SYNC_PASSPHRASE_ERROR_BUBBLE_VIEW_MESSAGE" desc="Message in the sync error bubble view when the user needs to enter their sync passphrase.">
            To start sync, enter your passphrase
-@@ -20202,13 +20202,13 @@ Please help our engineers fix this problem. Tell us what happened right before y
+@@ -18697,13 +18697,13 @@ Please help our engineers fix this problem. Tell us what happened right before y
      <!-- Chrome Apps Deprecation -->
      <if expr="is_chromeos">
        <message name="IDS_USER_INSTALLED_CHROME_APP_DEPRECATION_NOTIFICATION_MESSAGE" desc="Message of the notification displayed while launching a user-installed app.">
@@ -877,10 +877,10 @@ index d862b3a3e01f2..91121f6982345 100644
        <message name="IDS_USER_INSTALLED_CHROME_APP_DEPRECATION_BLOCKED_LAUNCH_DIALOG_CLOSE_BUTTON" desc="The text of the button to dismiss the dialog displayed when a Chrome App launch is blocked.">
          Got it
 diff --git a/chrome/app/os_settings_strings.grdp b/chrome/app/os_settings_strings.grdp
-index 10721ee2c709c..10776f08f4b68 100644
+index 280238750e96a..d0d0ad4a0be10 100644
 --- a/chrome/app/os_settings_strings.grdp
 +++ b/chrome/app/os_settings_strings.grdp
-@@ -119,7 +119,7 @@
+@@ -118,7 +118,7 @@
      Powerwash for added security
    </message>
    <message name="IDS_SETTINGS_ABOUT_TPM_FIRMWARE_UPDATE_DESCRIPTION" desc="Descriptive text shown alongside the line item on the about page that allows the user to trigger a device hardware reset and request installation of a TPM firmware update.">
@@ -889,7 +889,7 @@ index 10721ee2c709c..10776f08f4b68 100644
    </message>
    <message name="IDS_SETTINGS_ABOUT_PAGE_CHANGE_CHANNEL" desc="Button label for channel switch.">
      Change channel
-@@ -200,7 +200,7 @@
+@@ -199,7 +199,7 @@
      Automatic updates provide you with the latest features. Explore highlights from recent updates.
    </message>
    <message name="IDS_SETTINGS_UPGRADE_TRY_AGAIN" desc="Status label: Update check error (ChromiumOS/ChromeOS)">
@@ -898,7 +898,7 @@ index 10721ee2c709c..10776f08f4b68 100644
    </message>
    <message name="IDS_SETTINGS_UPGRADE_DOWNLOAD_ERROR" desc="Status label: Update check download error(ChromiumOS/ChromeOS)">
      Couldn't download the update. Please try again later.
-@@ -286,16 +286,16 @@
+@@ -285,16 +285,16 @@
  
   <!-- ChromeOS End Of Life Incentive -->
    <message name="IDS_SETTINGS_END_OF_LIFE_INCENTIVE_OFFER_TITLE" desc="The title of the end of life incentive which informs the user of an offer with a dollar amount they can get save when upgrading to a new Chromebook.">
@@ -919,7 +919,7 @@ index 10721ee2c709c..10776f08f4b68 100644
    </message>
    <message name="IDS_SETTINGS_END_OF_LIFE_INCENTIVE_OFFER_BUTTON" desc="The button label for the end of life incentive offer which will take the user to a URL to shop for a new device.">
      Shop Now
-@@ -329,10 +329,10 @@
+@@ -328,10 +328,10 @@
    </if>
    <if expr="not reven">
      <message name="IDS_OS_SETTINGS_SYNC_FEATURE_LABEL" desc="Label describing the OS sync feature.">
@@ -932,7 +932,7 @@ index 10721ee2c709c..10776f08f4b68 100644
      </message>
    </if>
    <message name="IDS_OS_SETTINGS_SYNC_APPS_CHECKBOX_LABEL" desc="Label for the checkbox which enables syncing of apps across devices.">
-@@ -470,7 +470,7 @@
+@@ -466,7 +466,7 @@
      Change device language
    </message>
    <message name="IDS_OS_SETTINGS_LANGUAGES_CHANGE_DEVICE_LANGUAGE_DIALOG_DESCRIPTION" desc="Description for the dialog to change device language.">
@@ -941,7 +941,7 @@ index 10721ee2c709c..10776f08f4b68 100644
    </message>
    <message name="IDS_OS_SETTINGS_LANGUAGES_SELECTED_DEVICE_LANGUAGE_INSTRUCTION" desc="Instruction read by screen reader when users can unselect a language.">
      <ph name="LANGUAGE">$1<ex>English</ex></ph> selected. Press Search plus Space to unselect.
-@@ -1152,10 +1152,10 @@
+@@ -660,10 +660,10 @@
      File sync
    </message>
    <message name="IDS_SETTINGS_GOOGLE_DRIVE_FILE_SYNC_SUBTITLE_WITHOUT_STORAGE" desc="Subtitle for the everything offline feature in Settings: Files: Google Drive.">
@@ -954,7 +954,7 @@ index 10721ee2c709c..10776f08f4b68 100644
    </message>
    <message name="IDS_SETTINGS_GOOGLE_DRIVE_OFFLINE_STORAGE_TITLE" desc="Title for the Offline Storage row where users can clear their offline storage in Settings: Files: Google Drive.">
      Offline storage
-@@ -1170,7 +1170,7 @@
+@@ -678,7 +678,7 @@
      Turn off file sync?
    </message>
    <message name="IDS_SETTINGS_GOOGLE_DRIVE_FILE_SYNC_TURN_OFF_BODY_TEXT" desc="Body text for the confirmation dialog that spawns when attempting to turn off bulk pinning in Settings: Files: Google Drive.">
@@ -963,7 +963,7 @@ index 10721ee2c709c..10776f08f4b68 100644
    </message>
    <message name="IDS_SETTINGS_GOOGLE_DRIVE_FILE_SYNC_LISTING_FILES_TITLE_TEXT" desc="Title text for the dialog that spawns when a user tries to turn on bulk pinning whilst we're still listing files in Settings: Files: Google Drive.">
      Scanning is taking longer than expected
-@@ -1185,7 +1185,7 @@
+@@ -693,7 +693,7 @@
      Remove Google Drive access?
    </message>
    <message name="IDS_SETTINGS_GOOGLE_DRIVE_REMOVE_ACCESS_DIALOG_BODY" desc="Body text of the dialog that appears when the Remove Drive access button is pressed in Settings: Files: Google Drive">
@@ -972,7 +972,7 @@ index 10721ee2c709c..10776f08f4b68 100644
    </message>
    <message name="IDS_SETTINGS_GOOGLE_DRIVE_REMOVE_BUTTON_TEXT" desc="Action button text of the dialog that appears when the Remove Drive access button is pressed in Settings: Files: Google Drive">
      Remove
-@@ -1200,7 +1200,7 @@
+@@ -708,7 +708,7 @@
      You are currently offline
    </message>
    <message name="IDS_SETTINGS_GOOGLE_DRIVE_FILE_SYNC_OFFLINE_ERROR_BODY_TEXT" desc="Body text for the confirmation dialog that spawns when attempting to turn on bulk pinning but the device is offline in Settings: Files: Google Drive.">
@@ -981,7 +981,7 @@ index 10721ee2c709c..10776f08f4b68 100644
    </message>
    <message name="IDS_SETTINGS_GOOGLE_DRIVE_BULK_PINNING_NOT_ENOUGH_SPACE_TITLE_TEXT" desc="Title text for the confirmation dialog that spawns when attempting to turn on bulk pinning but the user doesn't have enough free space in Settings: Files: Google Drive.">
      Not enough storage space
-@@ -1260,7 +1260,7 @@
+@@ -768,7 +768,7 @@
      <ph name="ORIGIN_NAME">$1<ex>Chrome</ex></ph> would like to confirm it's you
    </message>
    <message name="IDS_SETTINGS_IN_SESSION_AUTH_ORIGIN_NAME_PROMPT_LOCATION" desc="Location in text shown in the auth dialog to indicate we are currently authenticating for ChromeOS settings">
@@ -990,25 +990,7 @@ index 10721ee2c709c..10776f08f4b68 100644
    </message>
    <message name="IDS_SETTINGS_DOWNLOADS_SHARE_ADDED_NOT_FOUND_MESSAGE" desc="The message shown when mounting a new SMB share fails because the share cannot be found.">
      Error mounting share. The specified share was not found on the network.
-@@ -1349,7 +1349,7 @@
-     Face control
-   </message>
-   <message name="IDS_OS_SETTINGS_ACCESSIBILITY_FACEGAZE_DESCRIPTION" desc="The description for the checkbox that enables controlling the mouse cursor and keyboard with face movements.">
--    Use head movements and facial expressions to control your Chromebook. <ph name="LINK_BEGIN">&lt;a&gt;</ph>Learn more<ph name="LINK_END">&lt;/a&gt;</ph>
-+    Use head movements and facial expressions to control your device. <ph name="LINK_BEGIN">&lt;a&gt;</ph>Learn more<ph name="LINK_END">&lt;/a&gt;</ph>
-   </message>
-   <message name="IDS_OS_SETTINGS_ACCESSIBILITY_FACEGAZE_PREVIOUS" desc="Label for previous button.">
-     Previous
-@@ -2593,7 +2593,7 @@ Press an assigned switch or key to remove assignment.
-     Switch Access setup guide
-   </message>
-   <message name="IDS_SETTINGS_SWITCH_ACCESS_SETUP_INTRO_BODY" desc="The message displayed on the first page of the Switch Access setup guide, instructing the user to confirm that their external switch is appropriately connected to the chromebook. Switch Access is an alternative input method designed for users with limited mobility, where the user has as little as one switch (for example, a button) to control the computer.">
--    To get started, please make sure your USB or Bluetooth switch is connected to your Chromebook. You can also use keyboard keys.
-+    To get started, please make sure your USB or Bluetooth switch is connected to your NickelOS device. You can also use keyboard keys.
-   </message>
-   <message name="IDS_SETTINGS_SWITCH_ACCESS_SETUP_ASSIGN_SELECT_TITLE" desc="The title for the page of the Switch Access setup guide where the user assigns a switch to perform the action select, which selects the element onscreen currently surrounded by the focus ring. Switch Access is an alternative input method designed for users with limited mobility, where the user has as little as one switch (for example, a button) to control the computer.">
-     Assign switch for “Select”
-@@ -2924,7 +2924,7 @@ Press an assigned switch or key to remove assignment.
+@@ -937,7 +937,7 @@
      Manage USB devices
    </message>
    <message name="IDS_SETTINGS_GUEST_OS_SHARED_USB_DEVICES_DESCRIPTION" desc="Description for managing shared USB devices.">
@@ -1017,7 +999,7 @@ index 10721ee2c709c..10776f08f4b68 100644
    </message>
    <message name="IDS_SETTINGS_GUEST_OS_SHARED_USB_DEVICES_EXTRA_DESCRIPTION" desc="Extra description for managing shared USB devices.">
      Only supported devices are shown. USB devices will no longer be available to native apps until disconnected.
-@@ -3160,7 +3160,7 @@ Press an assigned switch or key to remove assignment.
+@@ -1173,7 +1173,7 @@
      Reserve size
    </message>
    <message name="IDS_SETTINGS_CROSTINI_ARC_ADB_POWERWASH_REQUIRED_SUBLABEL" desc="Sublabel notifying user of powerwash requirement before enabling ARC ADB sideloading.">
@@ -1026,7 +1008,7 @@ index 10721ee2c709c..10776f08f4b68 100644
    </message>
    <message name="IDS_SETTINGS_CROSTINI_ARC_ADB_CONFIRMATION_MESSAGE_ENABLE" desc="Describes what will happen if the user enables ADB Sideloading.">
      To enable ADB debugging, a restart of this <ph name="DEVICE_TYPE">$1<ex>Chromebook</ex></ph> is required. Disabling it requires a reset to factory settings.
-@@ -3249,7 +3249,7 @@ Press an assigned switch or key to remove assignment.
+@@ -1262,7 +1262,7 @@
      Remove Google Play and Android apps?
    </message>
    <message name="IDS_SETTINGS_APPS_ARC_VM_SHARED_USB_DEVICES_DESCRIPTION" desc="Description for managing shared USB devices. Do not translate 'ARCVM'.">
@@ -1035,7 +1017,7 @@ index 10721ee2c709c..10776f08f4b68 100644
    </message>
    <message name="IDS_OS_SETTINGS_OPEN_GOOGLE_PLAY" desc="Label for launching Google Play Store.">
      Open Google Play
-@@ -3581,7 +3581,7 @@ Press an assigned switch or key to remove assignment.
+@@ -1423,7 +1423,7 @@
      Forget
    </message>
    <message name="IDS_SETTINGS_FORGET_DEVICE_DIALOG_LABEL" desc="Bluetooth device details page > Forget device dialog: Label for dialog that forgets the device.">
@@ -1044,16 +1026,7 @@ index 10721ee2c709c..10776f08f4b68 100644
    </message>
    <message name="IDS_SETTINGS_FORGET_DEVICE_DIALOG_TITLE" desc="Bluetooth device details page > Forget device dialog: Title for dialog that forgets the device." meaning="'Forget this device' means the device will be unpaired and removed from the account">
      Forget this device?
-@@ -3731,7 +3731,7 @@ Press an assigned switch or key to remove assignment.
-     Focused voice
-   </message>
-   <message name="IDS_SETTINGS_AUDIO_INPUT_BEAMFORMING_DESCRIPTION" desc="In Device Settings, the description of the beamforming effect under the input section in audio settings subpage.">
--    Beamforming mic so the person using the Chromebook sounds clear.
-+    Beamforming mic so the person using the device sounds clear.
-   </message>
-   <message name="IDS_SETTINGS_AUDIO_DEVICE_FRONT_MIC_LABEL" desc="In Device Settings, the label used for the front microphone.">
-     Front microphone
-@@ -4179,7 +4179,7 @@ Press an assigned switch or key to remove assignment.
+@@ -1588,7 +1588,7 @@
      Don’t see your printer?
    </message>
    <message name="IDS_SETTINGS_PRINTING_CUPS_HELP_SECTION_DESCRIPTION" desc="In CUPS printing settings subpage, this description helps users when trying to connect to a local printer.">
@@ -1062,7 +1035,7 @@ index 10721ee2c709c..10776f08f4b68 100644
    </message>
    <message name="IDS_SETTINGS_PRINTING_CUPS_SHOW_MORE" desc="Text for the button to show more printers when there are more printers than currently displayed to the user.">
      Show more
-@@ -4311,7 +4311,7 @@ Press an assigned switch or key to remove assignment.
+@@ -1720,7 +1720,7 @@
      Unable to add printer. Please check your printer's configuration and try again.
    </message>
    <message name="IDS_SETTINGS_PRINTING_CUPS_PRINTER_ADDED_PRINTER_PRINTER_UNREACHABLE_MESSAGE" desc="The message shown when the printer that is to be added is unreachable for configuration.">
@@ -1071,7 +1044,7 @@ index 10721ee2c709c..10776f08f4b68 100644
    </message>
    <message name="IDS_SETTINGS_PRINTING_CUPS_PRINTER_ADDED_PRINTER_PPD_TOO_LARGE_MESSAGE" desc="The message shown when the PPD provided while trying to add new printer is too large.">
      Can&#x2019;t load large PPD. Maximum size is 250 kB.
-@@ -4320,10 +4320,10 @@ Press an assigned switch or key to remove assignment.
+@@ -1729,10 +1729,10 @@
      File is the wrong format. Check the PPD file and try again.
    </message>
    <message name="IDS_SETTINGS_PRINTING_CUPS_PRINTER_ADDED_PRINTER_PPD_NOT_FOUND" desc="The message shown when the PPD provided while trying to add a new printer cannot be found.">
@@ -1084,7 +1057,7 @@ index 10721ee2c709c..10776f08f4b68 100644
    </message>
    <message name="IDS_SETTINGS_PRINTING_CUPS_PRINTER_ADDED_NATIVE_PRINTERS_NOT_ALLOWED_MESSAGE" desc="The message shown when the user is prevented from configuring printers due to an enterprise policy.">
      Printer configuration is handled by the administrator.
-@@ -4640,7 +4640,7 @@ Press an assigned switch or key to remove assignment.
+@@ -2049,7 +2049,7 @@
      Show notification
    </message>
    <message name="IDS_SETTINGS_INTERNET_TETHER_NOTIFICATION_CONTROL_DESCRIPTION" desc="Description of a control allowing users to disable notifications for Instant Hotspot.">
@@ -1093,7 +1066,7 @@ index 10721ee2c709c..10776f08f4b68 100644
    </message>
    <message name="IDS_SETTINGS_INTERNET_NO_NETWORKS" desc="Entry when there are no preferred networks or no networks of a particular type.">
      None
-@@ -5938,7 +5938,7 @@ Press an assigned switch or key to remove assignment.
+@@ -3335,7 +3335,7 @@
      Restart your device
    </message>
    <message name="IDS_OS_SETTINGS_FACTORY_RESET_DESCRIPTION" desc="Description of the factory reset option on the ChromeOS settings page">
@@ -1102,7 +1075,7 @@ index 10721ee2c709c..10776f08f4b68 100644
    </message>
    <message name="IDS_SETTINGS_FACTORY_RESET_WARNING" desc="Warning text in the 'Factory Reset' window">
      A restart is required before your device can be reset with Powerwash. <ph name="LINK_BEGIN">&lt;a&gt;</ph>Learn more<ph name="LINK_END">&lt;/a&gt;</ph>
-@@ -5977,13 +5977,13 @@ Press an assigned switch or key to remove assignment.
+@@ -3374,13 +3374,13 @@
      Remove unwanted pop-ups, fix network issues, and more by restoring your settings to safe defaults.
    </message>
    <message name="IDS_OS_SETTINGS_SANITIZE_DESCRIPTION" desc="Description of the sanitize feature on the sanitize window.">
@@ -1117,8 +1090,8 @@ index 10721ee2c709c..10776f08f4b68 100644
 +    Help make NickelOS better by reporting the <ph name="BEGIN_LINK">&lt;a is="action-link" target="_blank"&gt;</ph>current settings<ph name="END_LINK">&lt;/a&gt;</ph>
    </message>
  
-   <!-- Device display (OS settings) -->
-@@ -6702,7 +6702,7 @@ Press &amp; hold keyboard keys to see accent marks and special characters. This
+   <!-- Smart Lock Page (OS settings) -->
+@@ -3643,7 +3643,7 @@
    <!-- TODO(jamescook): Use device type instead of "Chromebook", which may
          require changing ArcPlayTermsOfServiceConsent resource id handling. -->
    <message name="IDS_OS_SETTINGS_ANDROID_APPS_DISABLE_DIALOG_MESSAGE" desc="Describes what will happen if the user opts out of android apps.">
@@ -1127,16 +1100,7 @@ index 10721ee2c709c..10776f08f4b68 100644
      <ph name="LINE_BREAKS1">&lt;br&gt;&lt;br&gt;</ph>
      Content you've purchased through Google Play such as movies, TV shows, music, books, as well as purchases from other apps may also be deleted.
      <ph name="LINE_BREAKS2">&lt;br&gt;&lt;br&gt;</ph>
-@@ -6835,7 +6835,7 @@ Press &amp; hold keyboard keys to see accent marks and special characters. This
-     Get content recommendations
-   </message>
-   <message name="IDS_OS_SETTINGS_ENABLE_SUGGESTED_CONTENT_DESCRIPTION" desc="The description of the checkbox to enable/disable Suggested Content in ChromeOS settings. Suggested Content includes app search recommendations and website recommendations which can show up in places such as the launcher search and suggestion chips.">
--  See suggestions for new apps and web content in Launcher and search results. Sends statistics to improve suggestions only if you have chosen to send crash reports and diagnostics and usage data to ChromeOS.
-+  See suggestions for new apps and web content in Launcher and search results. Sends statistics to improve suggestions only if you have chosen to send crash reports and diagnostics and usage data to NickelOS.
-   </message>
-   <message name="IDS_SETTINGS_ENABLE_CONTENT_PROTECTION_ATTESTATION" desc="description label for verified access about premium contents">
-     Enable Verified Access
-@@ -7352,7 +7352,7 @@ Press &amp; hold keyboard keys to see accent marks and special characters. This
+@@ -4287,7 +4287,7 @@
      Web App
    </message>
    <message name="IDS_OS_SETTINGS_APP_DETAILS_TYPE_CROS_SYSTEM" desc="Text to explain that the type of an app is ChromeOS System app">
@@ -1145,7 +1109,7 @@ index 10721ee2c709c..10776f08f4b68 100644
    </message>
    <message name="IDS_OS_SETTINGS_APP_DETAILS_TYPE_ANDROID_INSTALL_REASON_POLICY" desc="Explanation text for the android app installation reason, describing the type of the app, and that it is installed by the administrator.">
      Android app installed by your device administrator.
-@@ -7377,10 +7377,10 @@ Press &amp; hold keyboard keys to see accent marks and special characters. This
+@@ -4312,10 +4312,10 @@
  
    <!-- Safety Hub -->
    <message name="IDS_SETTINGS_SAFETY_HUB_VERSION_CARD_HEADER_RESTART" desc="Safety Hub settings page (chrome://settings/safetyHub) gives users an overview over their safety status. The version card, which this text is a part of, informs the user whether their Chrome is up to date. This title of the card is shown when Chrome is not up to date but there is an update available and the user needs to restart their browser to finish the update. Shown above the subtitle 'Relaunch to finish update. Your tabs will reopen'.">
@@ -1172,7 +1136,7 @@ index ff4c6e61e0a93..fd431746b87b0 100644
        <message name="IDS_PRINT_PREVIEW_PRINTER_SETUP_INFO_MESSAGE_HEADING_NO_PRINTERS_TEXT" desc="In CrOS destination dialog, heading shown to users when destination list has no printers.">
          No printer available
 diff --git a/chrome/app/settings_chromium_strings.grdp b/chrome/app/settings_chromium_strings.grdp
-index 66b9cc089bf9d..fa49bda553f1a 100644
+index 155e9b4e4d556..5fe2c0767c841 100644
 --- a/chrome/app/settings_chromium_strings.grdp
 +++ b/chrome/app/settings_chromium_strings.grdp
 @@ -42,10 +42,10 @@
@@ -1189,10 +1153,10 @@ index 66b9cc089bf9d..fa49bda553f1a 100644
    </if>
  
 diff --git a/chrome/app/settings_strings.grdp b/chrome/app/settings_strings.grdp
-index 20ab26dea7b6f..bdd2035b13e19 100644
+index 3bea0f2645b82..31766afdf7b2a 100644
 --- a/chrome/app/settings_strings.grdp
 +++ b/chrome/app/settings_strings.grdp
-@@ -1341,7 +1341,7 @@
+@@ -1408,7 +1408,7 @@
        </if>
        <if expr="not reven">
          <message name="IDS_SETTINGS_LANGUAGES_OPEN_CHROME_OS_SETTINGS_LABEL" desc="Label for the section that allow users to open languages settings in ChromeOS.">
@@ -1201,7 +1165,7 @@ index 20ab26dea7b6f..bdd2035b13e19 100644
          </message>
        </if>
        <message name="IDS_SETTINGS_LANGUAGES_KEYBOARD_APPS" desc="Title for the list of keyboard apps installed via Play Store by the user.">
-@@ -1393,7 +1393,7 @@
+@@ -1460,7 +1460,7 @@
        </if>
        <if expr="not reven">
          <message name="IDS_SETTINGS_SECURE_DNS_OPEN_CHROME_OS_SETTINGS_LABEL" desc="Label for the section that allow users to open Secure DNS settings in ChromeOS.">
@@ -1210,7 +1174,7 @@ index 20ab26dea7b6f..bdd2035b13e19 100644
          </message>
        </if>
      </if>
-@@ -3695,7 +3695,7 @@
+@@ -3603,7 +3603,7 @@
      </if>
      <if expr="is_chromeos">
        <message name="IDS_SETTINGS_ACCOUNT_BODY_CHROMEOS" desc="Description of the section in the account settings page for managing data types on ChromeOS.">
@@ -1220,7 +1184,7 @@ index 20ab26dea7b6f..bdd2035b13e19 100644
      </if>
      <message name="IDS_SETTINGS_ACCOUNT_SYNC_DISABLED"  desc="Section in the account settings page informing the user when the toggles to save a specific data type to the user's Google Account are disabled as per an Enterprise policy.">
 diff --git a/chrome/app/shared_settings_strings.grdp b/chrome/app/shared_settings_strings.grdp
-index 35ef542fa88ef..d7884e5948521 100644
+index 4c702470059df..b4cc1f6d9d9b3 100644
 --- a/chrome/app/shared_settings_strings.grdp
 +++ b/chrome/app/shared_settings_strings.grdp
 @@ -187,7 +187,7 @@
@@ -1232,7 +1196,7 @@ index 35ef542fa88ef..d7884e5948521 100644
    </message>
    <message name="IDS_SETTINGS_NEARBY_SHARE_DATA_USAGE_OFFLINE_LABEL" desc="Label for the data usage setting where transfers will only take place offline for the Nearby Share feature.">
      Without internet
-@@ -428,7 +428,7 @@
+@@ -422,7 +422,7 @@
  
    <if expr="is_chromeos">
      <message name="IDS_BROWSER_SETTINGS_SYNC_FEATURE_LABEL" desc="Label describing the browser sync feature.">
@@ -1241,7 +1205,7 @@ index 35ef542fa88ef..d7884e5948521 100644
      </message>
      <message name="IDS_SETTINGS_COOKIES_CHECKBOX_LABEL" desc="Label for the checkbox which enables or disables syncing cookies between multiple browser instances.">
        Cookies
-@@ -440,7 +440,7 @@
+@@ -434,7 +434,7 @@
      Checking for updates
    </message>
    <message name="IDS_SETTINGS_UPDATE_TO_ROLLBACK_VERSION_DISALLOWED" desc="Status label: After a consumer rollback, updating to the previously installed version just rolledback from is disallowed (ChromiumOS/ChromeOS)">
@@ -1249,7 +1213,7 @@ index 35ef542fa88ef..d7884e5948521 100644
 +    You reverted to a previous version of NickelOS. To get updates, wait until the next version is available.
    </message>
  
-   <if expr="is_chromeos">
+   <message name="IDS_SETTINGS_THEME_CHECKBOX_LABEL" desc="Label for the checkbox which enables or disables syncing themes between multiple browser instances.">
 diff --git a/chrome/app/support_tool_strings.grdp b/chrome/app/support_tool_strings.grdp
 index 00aa5c6cebc5a..c54e0a41e95ef 100644
 --- a/chrome/app/support_tool_strings.grdp
@@ -1481,10 +1445,10 @@ index 55d9f28c17aef..ec3aa1c275aca 100644
    builder->Add("confirmPowerwashTitle", IDS_RESET_SCREEN_POPUP_POWERWASH_TITLE);
    builder->Add("confirmRollbackTitle", IDS_RESET_SCREEN_POPUP_ROLLBACK_TITLE);
 diff --git a/chrome/browser/ui/webui/ash/settings/pages/about/about_section.cc b/chrome/browser/ui/webui/ash/settings/pages/about/about_section.cc
-index ffdb1d2580998..a49e77b9b3a27 100644
+index 9bec6745013b4..e4cb9b1137da0 100644
 --- a/chrome/browser/ui/webui/ash/settings/pages/about/about_section.cc
 +++ b/chrome/browser/ui/webui/ash/settings/pages/about/about_section.cc
-@@ -100,6 +100,9 @@ base::span<const SearchConcept> GetAboutSearchConcepts() {
+@@ -99,6 +99,9 @@ base::span<const SearchConcept> GetAboutSearchConcepts() {
         mojom::SearchResultDefaultRank::kMedium,
         mojom::SearchResultType::kSetting,
         {.setting = mojom::Setting::kCheckForOsUpdate}},
@@ -1494,7 +1458,7 @@ index ffdb1d2580998..a49e77b9b3a27 100644
        {IDS_OS_SETTINGS_TAG_ABOUT_HELP,
         mojom::kAboutChromeOsSectionPath,
         mojom::SearchResultIcon::kHelp,
-@@ -114,6 +117,7 @@ base::span<const SearchConcept> GetAboutSearchConcepts() {
+@@ -113,6 +116,7 @@ base::span<const SearchConcept> GetAboutSearchConcepts() {
         {.setting = mojom::Setting::kSeeWhatsNew},
         {IDS_OS_SETTINGS_TAG_ABOUT_RELEASE_NOTES_ALT1,
          SearchConcept::kAltTagEnd}},
@@ -1502,11 +1466,42 @@ index ffdb1d2580998..a49e77b9b3a27 100644
    });
    return tags;
  }
+diff --git a/chromeos/ash/experiences/settings_ui/resources/ash_settings_strings.grd b/chromeos/ash/experiences/settings_ui/resources/ash_settings_strings.grd
+index 058d8b50a95d3..afb9c57a22afb 100644
+--- a/chromeos/ash/experiences/settings_ui/resources/ash_settings_strings.grd
++++ b/chromeos/ash/experiences/settings_ui/resources/ash_settings_strings.grd
+@@ -446,7 +446,7 @@
+         Focused voice
+       </message>
+       <message name="IDS_SETTINGS_AUDIO_INPUT_BEAMFORMING_DESCRIPTION" desc="In Device Settings, the description of the beamforming effect under the input section in audio settings subpage.">
+-        Beamforming mic so the person using the Chromebook sounds clear.
++        Beamforming mic so the person using the device sounds clear.
+       </message>
+       <message name="IDS_SETTINGS_AUDIO_DEVICE_FRONT_MIC_LABEL" desc="In Device Settings, the label used for the front microphone.">
+         Front microphone
+@@ -1759,7 +1759,7 @@
+         Face control
+       </message>
+       <message name="IDS_OS_SETTINGS_ACCESSIBILITY_FACEGAZE_DESCRIPTION" desc="The description for the checkbox that enables controlling the mouse cursor and keyboard with face movements.">
+-        Use head movements and facial expressions to control your Chromebook. <ph name="LINK_BEGIN">&lt;a&gt;</ph>Learn more<ph name="LINK_END">&lt;/a&gt;</ph>
++        Use head movements and facial expressions to control your device. <ph name="LINK_BEGIN">&lt;a&gt;</ph>Learn more<ph name="LINK_END">&lt;/a&gt;</ph>
+       </message>
+       <message name="IDS_OS_SETTINGS_ACCESSIBILITY_FACEGAZE_PREVIOUS" desc="Label for previous button.">
+         Previous
+@@ -3000,7 +3000,7 @@ Press an assigned switch or key to remove assignment.
+         Switch Access setup guide
+       </message>
+       <message name="IDS_SETTINGS_SWITCH_ACCESS_SETUP_INTRO_BODY" desc="The message displayed on the first page of the Switch Access setup guide, instructing the user to confirm that their external switch is appropriately connected to the chromebook. Switch Access is an alternative input method designed for users with limited mobility, where the user has as little as one switch (for example, a button) to control the computer.">
+-        To get started, please make sure your USB or Bluetooth switch is connected to your Chromebook. You can also use keyboard keys.
++        To get started, please make sure your USB or Bluetooth switch is connected to your NickelOS device. You can also use keyboard keys.
+       </message>
+       <message name="IDS_SETTINGS_SWITCH_ACCESS_SETUP_ASSIGN_SELECT_TITLE" desc="The title for the page of the Switch Access setup guide where the user assigns a switch to perform the action select, which selects the element onscreen currently surrounded by the focus ring. Switch Access is an alternative input method designed for users with limited mobility, where the user has as little as one switch (for example, a button) to control the computer.">
+         Assign switch for “Select”
 diff --git a/chromeos/chromeos_strings.grd b/chromeos/chromeos_strings.grd
-index d792954d07231..c94f26225b720 100644
+index ce0f3bdca2f29..0b9bc5d2a08ba 100644
 --- a/chromeos/chromeos_strings.grd
 +++ b/chromeos/chromeos_strings.grd
-@@ -655,7 +655,7 @@
+@@ -636,7 +636,7 @@
            Use as a personal device
          </message>
          <message name="IDS_ASH_SHELF_OS_INSTALL_BUTTON" desc="Text shown on install ChromeOS Flex button on login screen.">
@@ -1515,7 +1510,7 @@ index d792954d07231..c94f26225b720 100644
          </message>
          <message name="IDS_ASH_SHELF_APP_LIST_LAUNCHER_TITLE" desc="The title used for the Ash Launcher in the Shelf (not mentioning 'Apps' since this is a general launcher).">
            Launcher
-@@ -678,7 +678,7 @@
+@@ -659,7 +659,7 @@
            Change password
          </message>
          <message name="IDS_PASSWORD_CHANGE_NOTIFICATION_TITLE" desc="Message title for a notification that tells the user that the password was updated.">
@@ -1524,7 +1519,7 @@ index d792954d07231..c94f26225b720 100644
          </message>
          <message name="IDS_PASSWORD_CHANGE_NOTIFICATION_BODY" desc="Message body on a notification that politely requests the user to start using the new password.">
            Your password change was successful. Please use the new password from now on.
-@@ -725,7 +725,7 @@
+@@ -706,7 +706,7 @@
          </message>
  
          <message name="IDS_IME_SERVICE_DISPLAY_NAME" desc="The display name (in the system task manager, etc) of the service process providing the input methods.">
@@ -1533,7 +1528,7 @@ index d792954d07231..c94f26225b720 100644
          </message>
  
          <!-- Content transfer App -->
-@@ -777,10 +777,10 @@
+@@ -758,10 +758,10 @@
            Perks
          </message>
          <message name="IDS_HELP_APP_WHATS_NEW_SUGGESTION_CHIP" desc="Text for the suggestion chip to view updated patch notes are available. [CHAR_LIMIT=24]">
@@ -1546,7 +1541,7 @@ index d792954d07231..c94f26225b720 100644
          </message>
          <message name="IDS_HELP_APP_WHATS_NEW_CONTINUE_TASK_DETAILS" desc="Details label for a ChromeOS launcher continue section item that can be used to quickly access most recent ChromeOS release notes. Continue section contains set of UI elements that are suggestions for continuing recent user workflows. Release notes element is shown after ChromeOS device updates to a new version. Clicking the relese notes element will redirect user to an app that gives the user more information about the ChromeOS update [CHAR_LIMIT=22]">
            See what's new
-@@ -3284,10 +3284,10 @@
+@@ -3265,10 +3265,10 @@
            Safety reset has been completed
          </message>
          <message name="IDS_SANITIZE_DONE_DESCRIPTION" desc="Description of the safety reset done dialog">
@@ -1559,7 +1554,7 @@ index d792954d07231..c94f26225b720 100644
          </message>
          <message name="IDS_SANITIZE_DONE" desc="Name of the button that will close the safety reset done dialog">
            Done
-@@ -3302,7 +3302,7 @@
+@@ -3283,7 +3283,7 @@
            Extensions disabled to prevent changes to settings. Only turn on extensions you trust.
          </message>
          <message name="IDS_SANITIZE_DONE_ACCORDION_CHROMEOS_TITLE" desc="Accordion title for ChromeOS resets">
@@ -1568,7 +1563,7 @@ index d792954d07231..c94f26225b720 100644
          </message>
          <message name="IDS_SANITIZE_DONE_ACCORDION_CHROMEOS_INPUT_SUBHEADER" desc="Subheader for instructions to adjust ChromeOS Inputs">
            Input method
-@@ -6155,16 +6155,16 @@
+@@ -6132,16 +6132,16 @@
            Thanks for your feedback
          </message>
          <message name="IDS_FEEDBACK_TOOL_THANK_YOU_NOTE_OFFLINE" desc="Thank you note when feedback tool is offline">
@@ -1589,7 +1584,7 @@ index d792954d07231..c94f26225b720 100644
          <message name="IDS_FEEDBACK_TOOL_HELP_RESOURCES_LABEL" desc="Label of some other help resources.">
            Here are some other helpful resources:
 diff --git a/components/management_strings.grdp b/components/management_strings.grdp
-index 7c7f1dd48a579..b947517d1364f 100644
+index 68ffa4187b1e2..eec07750ce3d3 100644
 --- a/components/management_strings.grdp
 +++ b/components/management_strings.grdp
 @@ -255,7 +255,7 @@
@@ -1623,10 +1618,10 @@ index 480e8831d9237..b6b1537b2c3b3 100644
  
    <message name="IDS_OMNIBOX_PEDAL_SET_CHROME_AS_DEFAULT_BROWSER_HINT" desc="The button text contents to suggest pedal action, SET_CHROME_AS_DEFAULT_BROWSER">
 diff --git a/components/page_info_strings.grdp b/components/page_info_strings.grdp
-index 5a4e88cfdb3ac..e2ba27da97673 100644
+index e793ac3e12d71..a8cb00a9bfd92 100644
 --- a/components/page_info_strings.grdp
 +++ b/components/page_info_strings.grdp
-@@ -976,7 +976,7 @@
+@@ -978,7 +978,7 @@
      This means site features should work as expected, but you may have less browsing protection.
    </message>
    <message name="IDS_PAGE_INFO_COOKIE_SYNC_DESCRIPTION" desc="The disclaimer about cookies for this site being synced across ChromeOS devices.">
@@ -1636,10 +1631,10 @@ index 5a4e88cfdb3ac..e2ba27da97673 100644
    <message name="IDS_PAGE_INFO_SYNC_SETTINGS_LINK" desc="The text of the link to Chrome Sync settings.">
      Sync settings
 diff --git a/components/permissions_strings.grdp b/components/permissions_strings.grdp
-index a9c5c50333e3b..02b1a8487c3bc 100644
+index 93453f29a364b..cfdea27ae32b3 100644
 --- a/components/permissions_strings.grdp
 +++ b/components/permissions_strings.grdp
-@@ -610,7 +610,7 @@ This will otherwise be blocked by your privacy settings. This will allow the con
+@@ -613,7 +613,7 @@ This will otherwise be blocked by your privacy settings. This will allow the con
      Windows
    </message>
    <message name="IDS_CHROMEOS_NAME_FRAGMENT" desc="Text fragment identifying the ChromeOS">
@@ -1778,10 +1773,10 @@ index 2d6b654d6982e..aa4e8063340ac 100644
    <message name="IDS_FILE_BROWSER_GOOGLE_DRIVE_MULTIPLE_FILES_SYNCING_LABEL" desc="The text used when Google drive items are being downloaded and this represents the total number of items to sync.">
      Syncing <ph name="NUMBER_OF_FILES_SYNCING">$1<ex>1,687</ex></ph> Drive files
 diff --git a/ui/chromeos/ui_chromeos_strings.grd b/ui/chromeos/ui_chromeos_strings.grd
-index 82a9a2a6389c0..7d5b84ecd5d83 100644
+index 213966612484f..ed494bccf6e6e 100644
 --- a/ui/chromeos/ui_chromeos_strings.grd
 +++ b/ui/chromeos/ui_chromeos_strings.grd
-@@ -1964,7 +1964,7 @@
+@@ -1967,7 +1967,7 @@
          Final update
        </message>
        <message name="IDS_FROZEN_UPDATE_NOTIFICATION_FROZEN_UPDATE" desc="Notification message shown to inform the user that this device will no longer receive latest software updates.">

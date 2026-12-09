@@ -19,17 +19,19 @@ open, and with a browser open the dialog was tied to its active tab. The
 suggested path is already local and is not translated as a VM path.
 
 diff --git a/chrome/browser/ash/dbus/vm/vm_applications_service_provider.cc b/chrome/browser/ash/dbus/vm/vm_applications_service_provider.cc
-index 48bbdb4442472..9bba3822ce28a 100644
+index 5e8e1b2915e8c..0996dda166065 100644
 --- a/chrome/browser/ash/dbus/vm/vm_applications_service_provider.cc
 +++ b/chrome/browser/ash/dbus/vm/vm_applications_service_provider.cc
-@@ -34,11 +34,15 @@
- #include "chrome/browser/ui/views/select_file_dialog_extension/select_file_dialog_extension.h"
+@@ -35,6 +35,7 @@
+ #include "chromeos/ash/components/browser_context_helper/browser_context_helper.h"
  #include "chromeos/ash/components/dbus/cicerone/cicerone_client.h"
  #include "chromeos/ash/components/dbus/cicerone/cicerone_service.pb.h"
 +#include "chromeos/ash/components/dbus/dbus_thread_manager.h"
  #include "chromeos/ash/components/dbus/vm_applications/apps.pb.h"
  #include "components/enterprise/data_controls/core/browser/component.h"
  #include "components/prefs/pref_service.h"
+@@ -42,6 +43,9 @@
+ #include "components/session_manager/core/session_manager.h"
  #include "dbus/bus.h"
  #include "dbus/message.h"
 +#include "dbus/object_path.h"
@@ -38,7 +40,7 @@ index 48bbdb4442472..9bba3822ce28a 100644
  #include "third_party/cros_system_api/dbus/service_constants.h"
  #include "ui/base/clipboard/file_info.h"
  #include "ui/base/data_transfer_policy/data_transfer_endpoint.h"
-@@ -76,8 +80,41 @@ class DialogListener : public ui::SelectFileDialog::Listener {
+@@ -79,8 +83,41 @@ class DialogListener : public ui::SelectFileDialog::Listener {
    const vm_tools::cicerone::FileSelectedSignal signal_;
  };
  
@@ -80,7 +82,7 @@ index 48bbdb4442472..9bba3822ce28a 100644
    ShareWithVMAndTranslateToFileUrls(
        signal_.vm_name(), ui::SelectedFileInfoListToFilePathList(files),
        base::BindOnce(
-@@ -269,6 +306,9 @@ void VmApplicationsServiceProvider::SelectFile(
+@@ -292,6 +329,9 @@ void VmApplicationsServiceProvider::SelectFile(
  
    owner.dialog_caller = policy::DlpFileDestination(
        DetermineDlpComponent(profile, request.vm_name()));
@@ -90,7 +92,7 @@ index 48bbdb4442472..9bba3822ce28a 100644
  
    if (!request.default_path().empty()) {
      // Parse as file: URL if possible.
-@@ -278,9 +318,12 @@ void VmApplicationsServiceProvider::SelectFile(
+@@ -301,9 +341,12 @@ void VmApplicationsServiceProvider::SelectFile(
        file_infos.push_back(ui::FileInfo(base::FilePath(request.default_path()),
                                          base::FilePath()));
      }
@@ -107,36 +109,49 @@ index 48bbdb4442472..9bba3822ce28a 100644
          !paths.empty() ? std::move(paths[0]) : std::move(file_infos[0].path);
    }
 diff --git a/chrome/browser/ui/views/select_file_dialog_extension/select_file_dialog_extension.cc b/chrome/browser/ui/views/select_file_dialog_extension/select_file_dialog_extension.cc
-index 01340d723c43e..c7e20cfb3026c 100644
+index 37e2c5f22e6cd..e241424763851 100644
 --- a/chrome/browser/ui/views/select_file_dialog_extension/select_file_dialog_extension.cc
 +++ b/chrome/browser/ui/views/select_file_dialog_extension/select_file_dialog_extension.cc
-@@ -178,6 +178,9 @@ SelectFileDialogExtension::RoutingID GetRoutingID(
-   if (owner.android_task_id.has_value()) {
-     return base::StringPrintf("android.%d", *owner.android_task_id);
-   }
-+  if (owner.host_app_request.has_value()) {
-+    return "nickel." + *owner.host_app_request;
-+  }
- 
-   if (web_contents) {
-     return base::StringPrintf(
-@@ -461,8 +464,9 @@ void SelectFileDialogExtension::SelectFileWithFileManagerParams(
-       owner.window->GetId() ==
-           ash::kShellWindowId_CaptureModeFolderSelectionDialogOwner;
- 
--  const bool skip_finding_browser =
--      is_for_capture_mode || owner.android_task_id.has_value();
-+  const bool skip_finding_browser = is_for_capture_mode ||
-+                                    owner.android_task_id.has_value() ||
-+                                    owner.host_app_request.has_value();
+@@ -89,7 +89,11 @@ Profile* GetProfileByAccountId(const AccountId& account_id) {
+ //  - No window (e.g. a file picker requested by a VM app, or a download
+ //    started by an extension service worker): parent to the last active
+ //    browser, if any, and use its profile.
+-RuntimeContext GetRuntimeContext(gfx::NativeWindow owner_window) {
++// NickelOS: a Linux app on the host (`for_host_app`) has no window of
++// Chrome's either, but its picker stands on its own instead of joining
++// whichever browser was last active (and that browser's desk).
++RuntimeContext GetRuntimeContext(gfx::NativeWindow owner_window,
++                                 bool for_host_app = false) {
+   RuntimeContext context;
+   if (owner_window) {
+     context.parent_window = owner_window;
+@@ -117,8 +121,9 @@ RuntimeContext GetRuntimeContext(gfx::NativeWindow owner_window) {
+       }
+     }
+   } else if (BrowserWindowInterface* browser =
+-                 GlobalBrowserCollection::GetInstance()
+-                     ->GetLastActiveBrowser()) {
++                 for_host_app ? nullptr
++                              : GlobalBrowserCollection::GetInstance()
++                                    ->GetLastActiveBrowser()) {
+     // CAUTION: The last active browser may not be accurate. For example, if
+     // the dialog is opened on an empty desktop after switching from another
+     // user's desktop, the last active browser may belong to the other user.
+@@ -388,7 +393,8 @@ void SelectFileDialogExtension::SelectFileWithFileManagerParams(
  
    can_resize_ = !display::Screen::Get()->InTabletMode() && !is_for_capture_mode;
  
+-  const RuntimeContext context = GetRuntimeContext(owner.window);
++  const RuntimeContext context = GetRuntimeContext(
++      owner.window, /*for_host_app=*/owner.host_app_request.has_value());
+   profile_ = context.profile;
+   CHECK(profile_, base::NotFatalUntil::M162);
+ 
 diff --git a/chrome/browser/ui/views/select_file_dialog_extension/select_file_dialog_extension.h b/chrome/browser/ui/views/select_file_dialog_extension/select_file_dialog_extension.h
-index 13db7a78877ac..26a6a3bdfab92 100644
+index e585c0140351d..bfc61a292f8c1 100644
 --- a/chrome/browser/ui/views/select_file_dialog_extension/select_file_dialog_extension.h
 +++ b/chrome/browser/ui/views/select_file_dialog_extension/select_file_dialog_extension.h
-@@ -102,6 +102,10 @@ class SelectFileDialogExtension : public ui::SelectFileDialog {
+@@ -94,6 +94,10 @@ class SelectFileDialogExtension : public ui::SelectFileDialog {
      // The URL or Component type of the caller that opened the dialog (Save
      // As/File Picker).
      std::optional<policy::DlpFileDestination> dialog_caller;

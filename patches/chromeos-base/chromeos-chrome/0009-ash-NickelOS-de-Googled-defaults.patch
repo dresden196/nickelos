@@ -11,7 +11,7 @@ Subject: [PATCH] ash: NickelOS de-Googled defaults
   recovered. The hint now shows only where recovery is offered.
 
 diff --git a/ash/login/ui/auth_error_bubble.cc b/ash/login/ui/auth_error_bubble.cc
-index 68f9c44480451..d85ad8a778106 100644
+index a285a9790138b..787274cf2a040 100644
 --- a/ash/login/ui/auth_error_bubble.cc
 +++ b/ash/login/ui/auth_error_bubble.cc
 @@ -137,7 +137,9 @@ void AuthErrorBubble::ShowAuthError(base::WeakPtr<views::View> anchor_view,

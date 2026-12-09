@@ -1,7 +1,7 @@
 title: The Terminal and the system
 nav: Terminal and system
 order: 40
-summary: The NickelOS Terminal is a real shell on the device. sudo and polkit, the session environment, what runs when you sign in, upstart jobs, elogind, and adding your own boot scripts and services.
+summary: The NickelOS Terminal is a real shell on the device. sudo and polkit, what runs when you sign in, upstart jobs, and adding your own services.
 ---
 # The Terminal and the system
 

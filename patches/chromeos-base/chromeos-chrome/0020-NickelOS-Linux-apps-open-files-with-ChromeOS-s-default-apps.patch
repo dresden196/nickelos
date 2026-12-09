@@ -13,7 +13,7 @@ show ChromeOS's own notification. So one set of defaults (Files, Settings >
 Apps > Default apps) applies to every app.
 
 diff --git a/chrome/browser/ash/dbus/vm/vm_applications_service_provider.cc b/chrome/browser/ash/dbus/vm/vm_applications_service_provider.cc
-index 92e23eab0b087..84eddc00cd92a 100644
+index a2d88b8546491..00da4bdaf5004 100644
 --- a/chrome/browser/ash/dbus/vm/vm_applications_service_provider.cc
 +++ b/chrome/browser/ash/dbus/vm/vm_applications_service_provider.cc
 @@ -29,6 +29,7 @@
@@ -21,10 +21,10 @@ index 92e23eab0b087..84eddc00cd92a 100644
  #include "chrome/browser/chromeos/policy/dlp/dlp_file_destination.h"
  #include "chrome/browser/chromeos/policy/dlp/dlp_rules_manager.h"
 +#include "chrome/browser/platform_util.h"
- #include "chrome/browser/profiles/profile_manager.h"
+ #include "chrome/browser/profiles/profile.h"
  #include "chrome/browser/ui/select_file_policy/chrome_select_file_policy.h"
  #include "chrome/browser/ui/views/select_file_dialog_extension/select_file_dialog_extension.h"
-@@ -132,6 +133,8 @@ void DialogListener::MultiFilesSelected(
+@@ -135,6 +136,8 @@ void DialogListener::MultiFilesSelected(
  
  // NickelOS: called by nickel-session as it stops (see NickelSessionEnding).
  constexpr char kNickelSessionEndingMethod[] = "NickelSessionEnding";
@@ -33,7 +33,7 @@ index 92e23eab0b087..84eddc00cd92a 100644
  
  }  // namespace
  
-@@ -176,6 +179,12 @@ void VmApplicationsServiceProvider::Start(
+@@ -179,6 +182,12 @@ void VmApplicationsServiceProvider::Start(
                            weak_ptr_factory_.GetWeakPtr()),
        base::BindOnce(&VmApplicationsServiceProvider::OnExported,
                       weak_ptr_factory_.GetWeakPtr()));
@@ -46,7 +46,7 @@ index 92e23eab0b087..84eddc00cd92a 100644
  }
  
  void VmApplicationsServiceProvider::OnExported(
-@@ -232,6 +241,49 @@ void VmApplicationsServiceProvider::NickelSessionEnding(
+@@ -240,6 +249,58 @@ void VmApplicationsServiceProvider::NickelSessionEnding(
    std::move(response_sender).Run(dbus::Response::FromMethodCall(method_call));
  }
  
@@ -69,7 +69,16 @@ index 92e23eab0b087..84eddc00cd92a 100644
 +    return;
 +  }
 +  base::FilePath path(path_string);
-+  Profile* profile = ProfileManager::GetPrimaryUserProfile();
++  // No CHECK, unlike the handlers above: nickel-open can come in as the
++  // session ends, and that is an error for it, not a crash for ChromeOS.
++  const session_manager::Session* primary_session =
++      session_manager::SessionManager::Get()->GetPrimarySession();
++  Profile* profile =
++      primary_session
++          ? Profile::FromBrowserContext(
++                BrowserContextHelper::Get()->GetBrowserContextByAccountId(
++                    primary_session->account_id()))
++          : nullptr;
 +  if (!path.IsAbsolute() || path.ReferencesParent() || !profile) {
 +    std::move(response_sender)
 +        .Run(dbus::ErrorResponse::FromMethodCall(

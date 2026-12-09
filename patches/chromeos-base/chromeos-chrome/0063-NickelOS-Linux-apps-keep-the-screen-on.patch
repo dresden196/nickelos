@@ -14,7 +14,7 @@ xdg-desktop-portal-nickel's, which asks Chrome:
   when the app lets go, quits or crashes.
 
 diff --git a/chrome/browser/ash/dbus/vm/BUILD.gn b/chrome/browser/ash/dbus/vm/BUILD.gn
-index 2b14d855ca391..687a52d95868c 100644
+index 0e6958c9d403d..6701c3424c10a 100644
 --- a/chrome/browser/ash/dbus/vm/BUILD.gn
 +++ b/chrome/browser/ash/dbus/vm/BUILD.gn
 @@ -10,6 +10,8 @@ static_library("vm") {
@@ -26,7 +26,7 @@ index 2b14d855ca391..687a52d95868c 100644
      "nickel_notifications.cc",
      "nickel_notifications.h",
      "nickel_remote_desktop.cc",
-@@ -69,6 +71,7 @@ static_library("vm") {
+@@ -67,6 +69,7 @@ static_library("vm") {
      "//chromeos/ash/components/dbus/cicerone",
      "//chromeos/ash/components/dbus/cicerone:cicerone_proto_lib",
      "//chromeos/ash/experiences/settings_ui",
@@ -166,7 +166,7 @@ index 0000000000000..ea9d868c8b8b1
 +
 +#endif  // CHROME_BROWSER_ASH_DBUS_VM_NICKEL_INHIBIT_H_
 diff --git a/chrome/browser/ash/dbus/vm/vm_applications_service_provider.cc b/chrome/browser/ash/dbus/vm/vm_applications_service_provider.cc
-index 4612d0e82bf76..c8502ccb840ac 100644
+index 809abc5a481c1..b18353be55f73 100644
 --- a/chrome/browser/ash/dbus/vm/vm_applications_service_provider.cc
 +++ b/chrome/browser/ash/dbus/vm/vm_applications_service_provider.cc
 @@ -23,6 +23,7 @@
@@ -177,7 +177,7 @@ index 4612d0e82bf76..c8502ccb840ac 100644
  #include "chrome/browser/ash/dbus/vm/nickel_notifications.h"
  #include "chrome/browser/ash/dbus/vm/nickel_tray.h"
  #include "chrome/browser/ash/dbus/vm/nickel_x11_keys.h"
-@@ -167,6 +168,8 @@ constexpr char kNickelTrayItemRemovedMethod[] = "NickelTrayItemRemoved";
+@@ -177,6 +178,8 @@ constexpr char kNickelTrayItemRemovedMethod[] = "NickelTrayItemRemoved";
  constexpr char kNickelShortcutsBindMethod[] = "NickelShortcutsBind";
  // NickelOS: called by the Access portal's backend (NickelAccess).
  constexpr char kNickelAccessAskMethod[] = "NickelAccessAsk";
@@ -186,7 +186,7 @@ index 4612d0e82bf76..c8502ccb840ac 100644
  // NickelOS: called by nickel-x11-keys, which presses shortcut keys in
  // Xwayland for X11 apps (NickelX11Keys).
  constexpr char kNickelX11KeysConnectMethod[] = "NickelX11KeysConnect";
-@@ -291,6 +294,12 @@ void VmApplicationsServiceProvider::Start(
+@@ -301,6 +304,12 @@ void VmApplicationsServiceProvider::Start(
                            weak_ptr_factory_.GetWeakPtr()),
        base::BindOnce(&VmApplicationsServiceProvider::OnExported,
                       weak_ptr_factory_.GetWeakPtr()));
@@ -199,7 +199,7 @@ index 4612d0e82bf76..c8502ccb840ac 100644
    exported_object->ExportMethod(
        vm_tools::apps::kVmApplicationsServiceInterface, kNickelAccessAskMethod,
        base::BindRepeating(&VmApplicationsServiceProvider::NickelAccessAsk,
-@@ -712,6 +721,32 @@ void VmApplicationsServiceProvider::NickelAccessAsk(
+@@ -736,6 +745,32 @@ void VmApplicationsServiceProvider::NickelAccessAsk(
            method_call, std::move(response_sender)));
  }
  

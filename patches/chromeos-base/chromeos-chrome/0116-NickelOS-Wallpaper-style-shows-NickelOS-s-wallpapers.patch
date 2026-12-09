@@ -18,6 +18,7 @@ the screen's size. Names are checked before either touches a file.
 
 ---
 diff --git a/ash/wallpaper/wallpaper_image_downloader.cc b/ash/wallpaper/wallpaper_image_downloader.cc
+index 2119cdb910bec..2917a72642387 100644
 --- a/ash/wallpaper/wallpaper_image_downloader.cc
 +++ b/ash/wallpaper/wallpaper_image_downloader.cc
 @@ -8,9 +8,12 @@
@@ -33,7 +34,7 @@ diff --git a/ash/wallpaper/wallpaper_image_downloader.cc b/ash/wallpaper/wallpap
  #include "base/strings/stringprintf.h"
  #include "components/account_id/account_id.h"
  #include "net/http/http_request_headers.h"
-@@ -143,6 +146,29 @@
+@@ -143,6 +146,29 @@ void WallpaperImageDownloaderImpl::DownloadBackdropImage(
      const GURL& url,
      const AccountId& account_id,
      ImageDownloader::DownloadCallback callback) const {
@@ -64,6 +65,7 @@ diff --git a/ash/wallpaper/wallpaper_image_downloader.cc b/ash/wallpaper/wallpap
        GURL(url.spec() + GetBackdropWallpaperSuffix()),
        kDownloadOnlineWallpaperTrafficAnnotation, account_id,
 diff --git a/ash/webui/personalization_app/personalization_app_ui.cc b/ash/webui/personalization_app/personalization_app_ui.cc
+index d484e0c42356a..b232b087004b3 100644
 --- a/ash/webui/personalization_app/personalization_app_ui.cc
 +++ b/ash/webui/personalization_app/personalization_app_ui.cc
 @@ -26,6 +26,10 @@
@@ -77,7 +79,7 @@ diff --git a/ash/webui/personalization_app/personalization_app_ui.cc b/ash/webui
  #include "base/strings/string_util.h"
  #include "base/strings/utf_string_conversions.h"
  #include "base/time/time.h"
-@@ -438,8 +442,36 @@
+@@ -438,8 +442,36 @@ void AddStrings(content::WebUIDataSource* source) {
    source->EnableReplaceI18nInJS();
  }
  
@@ -115,7 +117,7 @@ diff --git a/ash/webui/personalization_app/personalization_app_ui.cc b/ash/webui
  }
  
  }  // namespace
-@@ -581,6 +613,14 @@
+@@ -581,6 +613,14 @@ void PersonalizationAppUI::AddIntegers(content::WebUIDataSource* source) {
  void PersonalizationAppUI::HandleWebUIRequest(
      const std::string& path,
      content::WebUIDataSource::GotDataCallback callback) {
@@ -131,9 +133,10 @@ diff --git a/ash/webui/personalization_app/personalization_app_ui.cc b/ash/webui
        << "wallpaper key must be provided to prevent browser cache collisions";
    wallpaper_provider_->GetWallpaperAsJpegBytes(std::move(callback));
 diff --git a/chrome/browser/ash/wallpaper_handlers/BUILD.gn b/chrome/browser/ash/wallpaper_handlers/BUILD.gn
+index 93218b84d4f82..5906129a61c7e 100644
 --- a/chrome/browser/ash/wallpaper_handlers/BUILD.gn
 +++ b/chrome/browser/ash/wallpaper_handlers/BUILD.gn
-@@ -7,6 +7,8 @@
+@@ -7,6 +7,8 @@ assert(is_chromeos)
  static_library("wallpaper_handlers") {
    sources = [
      "google_photos_wallpaper_handlers.cc",
@@ -144,6 +147,7 @@ diff --git a/chrome/browser/ash/wallpaper_handlers/BUILD.gn b/chrome/browser/ash
      "wallpaper_fetcher_delegate.h",
 diff --git a/chrome/browser/ash/wallpaper_handlers/nickel_wallpaper_fetchers.cc b/chrome/browser/ash/wallpaper_handlers/nickel_wallpaper_fetchers.cc
 new file mode 100644
+index 0000000000000..3ede3a1908fd7
 --- /dev/null
 +++ b/chrome/browser/ash/wallpaper_handlers/nickel_wallpaper_fetchers.cc
 @@ -0,0 +1,225 @@
@@ -374,6 +378,7 @@ new file mode 100644
 +}  // namespace wallpaper_handlers
 diff --git a/chrome/browser/ash/wallpaper_handlers/nickel_wallpaper_fetchers.h b/chrome/browser/ash/wallpaper_handlers/nickel_wallpaper_fetchers.h
 new file mode 100644
+index 0000000000000..91b5489943369
 --- /dev/null
 +++ b/chrome/browser/ash/wallpaper_handlers/nickel_wallpaper_fetchers.h
 @@ -0,0 +1,53 @@
@@ -431,6 +436,7 @@ new file mode 100644
 +
 +#endif  // CHROME_BROWSER_ASH_WALLPAPER_HANDLERS_NICKEL_WALLPAPER_FETCHERS_H_
 diff --git a/chrome/browser/ash/wallpaper_handlers/wallpaper_fetcher_delegate.cc b/chrome/browser/ash/wallpaper_handlers/wallpaper_fetcher_delegate.cc
+index b1e32f60d58a8..044070e06e5db 100644
 --- a/chrome/browser/ash/wallpaper_handlers/wallpaper_fetcher_delegate.cc
 +++ b/chrome/browser/ash/wallpaper_handlers/wallpaper_fetcher_delegate.cc
 @@ -13,6 +13,7 @@
@@ -441,7 +447,7 @@ diff --git a/chrome/browser/ash/wallpaper_handlers/wallpaper_fetcher_delegate.cc
  #include "chrome/browser/ash/wallpaper_handlers/wallpaper_handlers.h"
  #include "chrome/browser/profiles/profile.h"
  #include "chromeos/ash/components/signin/identity_manager_provider.h"
-@@ -37,29 +38,23 @@
+@@ -37,29 +38,23 @@ WallpaperFetcherDelegateImpl::WallpaperFetcherDelegateImpl(
  
  WallpaperFetcherDelegateImpl::~WallpaperFetcherDelegateImpl() = default;
  

@@ -11,7 +11,7 @@ launcher button is ChromeOS's own circle on every keyboard.
 
 ---
 diff --git a/ash/shelf/home_button.cc b/ash/shelf/home_button.cc
-index 7fddb4c..116798e 100644
+index 7fddb4c30006e..116798eec8f1a 100644
 --- a/ash/shelf/home_button.cc
 +++ b/ash/shelf/home_button.cc
 @@ -259,8 +259,11 @@ class HomeButton::ButtonImageView : public views::View {

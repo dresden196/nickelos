@@ -10,10 +10,10 @@ files through ChromeOS (0020), so the same defaults apply to them.
 
 ---
 diff --git a/chrome/app/os_settings_strings.grdp b/chrome/app/os_settings_strings.grdp
-index e724c49..dbafa90 100644
+index 6fa754ccc5014..8db0575bc1462 100644
 --- a/chrome/app/os_settings_strings.grdp
 +++ b/chrome/app/os_settings_strings.grdp
-@@ -7245,6 +7245,15 @@ Press &amp; hold keyboard keys to see accent marks and special characters. This
+@@ -4180,6 +4180,15 @@
    <message name="IDS_SETTINGS_NICKEL_DEFAULT_APPS_TEXT" desc="NickelOS: a kind of file in the Default apps card.">
      Text files
    </message>
@@ -30,7 +30,7 @@ index e724c49..dbafa90 100644
      Screenshots (Print Screen)
    </message>
 diff --git a/chrome/browser/resources/ash/settings/os_apps_page/nickel_default_apps.ts b/chrome/browser/resources/ash/settings/os_apps_page/nickel_default_apps.ts
-index 33d9f46..e95a451 100644
+index 33d9f46a7b50c..e95a451b36223 100644
 --- a/chrome/browser/resources/ash/settings/os_apps_page/nickel_default_apps.ts
 +++ b/chrome/browser/resources/ash/settings/os_apps_page/nickel_default_apps.ts
 @@ -36,6 +36,9 @@ const KIND_NAMES: Record<string, string> = {
@@ -44,7 +44,7 @@ index 33d9f46..e95a451 100644
  };
  
 diff --git a/chrome/browser/ui/webui/ash/settings/pages/apps/apps_section.cc b/chrome/browser/ui/webui/ash/settings/pages/apps/apps_section.cc
-index 3314f4a..c1d9946 100644
+index 3314f4ad885ae..c1d99460c78b9 100644
 --- a/chrome/browser/ui/webui/ash/settings/pages/apps/apps_section.cc
 +++ b/chrome/browser/ui/webui/ash/settings/pages/apps/apps_section.cc
 @@ -265,6 +265,12 @@ void AddAppManagementStrings(content::WebUIDataSource* html_source) {
@@ -61,7 +61,7 @@ index 3314f4a..c1d9946 100644
         IDS_SETTINGS_NICKEL_DEFAULT_APPS_SCREENSHOTS},
        {"nickelDefaultAppsNotSet", IDS_SETTINGS_NICKEL_DEFAULT_APPS_NOT_SET},
 diff --git a/chrome/browser/ui/webui/ash/settings/pages/apps/nickel_default_apps_handler.cc b/chrome/browser/ui/webui/ash/settings/pages/apps/nickel_default_apps_handler.cc
-index aebcd21..4c8c0f9 100644
+index b9360490952e8..87830c886d0c1 100644
 --- a/chrome/browser/ui/webui/ash/settings/pages/apps/nickel_default_apps_handler.cc
 +++ b/chrome/browser/ui/webui/ash/settings/pages/apps/nickel_default_apps_handler.cc
 @@ -55,6 +55,23 @@ constexpr Kind kKinds[] = {
@@ -87,4 +87,4 @@ index aebcd21..4c8c0f9 100644
 +     "application/vnd.ms-powerpoint"},
  };
  
- std::set<std::string> SplitSet(const char* list) {
+ // Views into the constant lists above, which outlive them.

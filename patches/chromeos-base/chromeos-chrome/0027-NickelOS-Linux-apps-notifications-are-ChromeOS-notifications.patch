@@ -15,7 +15,7 @@ an xdg-activation token (exo's MakeActivationToken), so the app can bring
 a window forward; so does the user's closing of it.
 
 diff --git a/chrome/browser/ash/dbus/vm/BUILD.gn b/chrome/browser/ash/dbus/vm/BUILD.gn
-index 71f59d8125818..46ba03daab5d4 100644
+index 882f691113991..5da87145ecf53 100644
 --- a/chrome/browser/ash/dbus/vm/BUILD.gn
 +++ b/chrome/browser/ash/dbus/vm/BUILD.gn
 @@ -6,6 +6,8 @@ assert(is_chromeos)
@@ -35,7 +35,7 @@ index 71f59d8125818..46ba03daab5d4 100644
      "//ash/webui/settings/public/constants:mojom",
      "//chrome/browser/ash/borealis",
      "//chrome/browser/ash/bruschetta",
-@@ -61,6 +64,7 @@ static_library("vm") {
+@@ -59,6 +62,7 @@ static_library("vm") {
      "//chromeos/ash/components/dbus/cicerone:cicerone_proto_lib",
      "//chromeos/ash/experiences/settings_ui",
      "//components/app_restore",
@@ -43,7 +43,7 @@ index 71f59d8125818..46ba03daab5d4 100644
      "//components/prefs",
      "//components/session_manager/core",
      "//components/user_manager",
-@@ -68,6 +72,7 @@ static_library("vm") {
+@@ -66,6 +70,7 @@ static_library("vm") {
      "//ui/base/clipboard:file_info",
      "//ui/base/data_transfer_policy",
      "//ui/display/types",
@@ -241,7 +241,7 @@ index 0000000000000..d89729e23dd49
 +
 +#endif  // CHROME_BROWSER_ASH_DBUS_VM_NICKEL_NOTIFICATIONS_H_
 diff --git a/chrome/browser/ash/dbus/vm/vm_applications_service_provider.cc b/chrome/browser/ash/dbus/vm/vm_applications_service_provider.cc
-index 36999f8da014d..701073364867a 100644
+index 3620a99db3531..21d81a2e83cf0 100644
 --- a/chrome/browser/ash/dbus/vm/vm_applications_service_provider.cc
 +++ b/chrome/browser/ash/dbus/vm/vm_applications_service_provider.cc
 @@ -19,6 +19,7 @@
@@ -252,7 +252,7 @@ index 36999f8da014d..701073364867a 100644
  #include "chrome/browser/ash/dbus/vm/nickel_remote_desktop.h"
  #include "chrome/browser/ash/dbus/vm/nickel_screen_cast.h"
  #include "chrome/browser/ash/exo/chrome_security_delegate.h"
-@@ -144,6 +145,9 @@ constexpr char kNickelScreenCastStopMethod[] = "NickelScreenCastStop";
+@@ -147,6 +148,9 @@ constexpr char kNickelScreenCastStopMethod[] = "NickelScreenCastStop";
  // NickelOS: called by the RemoteDesktop portal's backend (NickelRemoteDesktop).
  constexpr char kNickelRemoteDesktopAskMethod[] = "NickelRemoteDesktopAsk";
  constexpr char kNickelRemoteDesktopInputMethod[] = "NickelRemoteDesktopInput";
@@ -262,7 +262,7 @@ index 36999f8da014d..701073364867a 100644
  
  }  // namespace
  
-@@ -232,6 +236,19 @@ void VmApplicationsServiceProvider::Start(
+@@ -235,6 +239,19 @@ void VmApplicationsServiceProvider::Start(
            weak_ptr_factory_.GetWeakPtr()),
        base::BindOnce(&VmApplicationsServiceProvider::OnExported,
                       weak_ptr_factory_.GetWeakPtr()));
@@ -282,7 +282,7 @@ index 36999f8da014d..701073364867a 100644
  }
  
  void VmApplicationsServiceProvider::OnExported(
-@@ -482,6 +499,44 @@ void VmApplicationsServiceProvider::NickelRemoteDesktopInput(
+@@ -499,6 +516,44 @@ void VmApplicationsServiceProvider::NickelRemoteDesktopInput(
    std::move(response_sender).Run(std::move(response));
  }
  

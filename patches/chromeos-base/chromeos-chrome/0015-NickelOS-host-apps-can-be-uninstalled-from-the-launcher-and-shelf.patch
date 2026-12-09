@@ -135,10 +135,10 @@ index 645dc2d314018..1fceba7a74444 100644
      // resize icon effect, to resize the image.
      icon_key.icon_effects = static_cast<apps::IconEffects>(
 diff --git a/chrome/browser/ui/views/apps/app_dialog/app_uninstall_dialog_view.cc b/chrome/browser/ui/views/apps/app_dialog/app_uninstall_dialog_view.cc
-index 1b66151593875..900b7dd146231 100644
+index d36556e6a6556..58ebed04fcac8 100644
 --- a/chrome/browser/ui/views/apps/app_dialog/app_uninstall_dialog_view.cc
 +++ b/chrome/browser/ui/views/apps/app_dialog/app_uninstall_dialog_view.cc
-@@ -289,6 +289,8 @@ void AppUninstallDialogView::InitializeView(Profile* profile,
+@@ -290,6 +290,8 @@ void AppUninstallDialogView::InitializeView(Profile* profile,
        NOTREACHED();
  #endif
      case apps::AppType::kNickelHost:

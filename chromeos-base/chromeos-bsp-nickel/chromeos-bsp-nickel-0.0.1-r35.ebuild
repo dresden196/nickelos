@@ -22,8 +22,9 @@ DEPEND="
 # Turing and newer GPUs (nvidia-open; older ones keep nouveau) with its
 # VA-API video decoding (nvidia-vaapi-driver), and the out-of-tree kernel
 # modules apps expect: v4l2loopback (OBS's virtual camera), xpadneo (Xbox
-# controllers over Bluetooth) and xonedo (the Xbox Wireless Adapter, its
-# firmware fetched from Microsoft on first use).
+# controllers over Bluetooth), xonedo (the Xbox Wireless Adapter, its
+# firmware fetched from Microsoft on first use) and evdi (DisplayLink docks,
+# with DisplayLink's own manager installed on the Gentoo side).
 RDEPEND="
 	!<chromeos-base/gestures-conf-0.0.2
 	chromeos-base/reven-hwdb
@@ -59,6 +60,7 @@ RDEPEND="
 	media-libs/nvidia-vaapi-driver
 	media-video/v4l2loopback
 	sys-kernel/linux-firmware-nickel
+	x11-drivers/evdi
 	x11-drivers/nvidia-open
 	x11-themes/adwaita-cursors
 "

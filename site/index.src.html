@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>NickelOS: ChromiumOS, pried open</title>
-<meta name="description" content="NickelOS is a fork of ChromiumOS, built on the ChromeOS you know from Chromebooks, that pries open the Linux underneath it, revealing Gentoo. Every Linux app just works, because it&#39;s just Linux! No need for Crostini or any sort of virtual machine.">
+<meta name="description" content="NickelOS is a fork of ChromiumOS, built on the ChromeOS you know from Chromebooks, that pries open the Linux underneath it and rebuilds it on the latest Gentoo.">
 <meta name="color-scheme" content="light dark">
 <meta name="theme-color" content="#f3f1ec" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#1c1b18" media="(prefers-color-scheme: dark)">
@@ -12,11 +12,12 @@
 <meta property="og:description" content="A fork of ChromiumOS that opens up the Linux underneath it. Every Linux app just works, no Crostini, no virtual machine.">
 <meta property="og:image" content="https://nickelos.dev/assets/shots/desktop-gimp-kart-terminal-v2.webp">
 <meta property="og:url" content="https://nickelos.dev/">
+<link rel="canonical" href="https://nickelos.dev/">
 <link rel="icon" href="/favicon.png?v=3" type="image/png" sizes="64x64">
 <link rel="icon" href="/favicon.ico?v=3" sizes="16x16 32x32 48x48">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png?v=3">
 <link rel="preload" href="/assets/fonts/GoogleSansFlex-nickelos.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/assets/css/site.css?v=5">
+<link rel="stylesheet" href="/assets/css/site.css?v=8">
 </head>
 <body>
 
@@ -28,10 +29,10 @@
 
 <section class="hero">
   <div class="wrap hero-text">
-<!--rel-->    <a class="announce" href="/blog/nickelos-is-released/"><span class="announce-tag">New</span><span>{{ANNOUNCE_DATE}}: NickelOS is released</span><svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6 3.5 10.5 8 6 12.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
-<!--/rel-->    <p class="eyebrow">Project Crowbar &middot; built on the latest ChromiumOS</p>
+<!--rel-->    <a class="announce" href="{{ANNOUNCE_URL}}"><span class="announce-tag">New</span><span>{{ANNOUNCE_DATE}}: {{ANNOUNCE_TITLE}}</span><svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M6 3.5 10.5 8 6 12.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+<!--/rel-->    <p class="eyebrow">Built on the latest ChromiumOS</p>
     <h1>ChromiumOS, <span class="pried">pried open.</span></h1>
-    <p class="lede">NickelOS is a fork of ChromiumOS, built on the ChromeOS you know from Chromebooks, that pries open the Linux underneath it, revealing Gentoo. Every Linux app just works, because it's just Linux! No need for Crostini or any sort of virtual machine.</p>
+    <p class="lede">NickelOS is a fork of ChromiumOS, built on the ChromeOS you know from Chromebooks, that pries open the Linux underneath it and rebuilds it on the latest Gentoo. Every Linux app just works, because it's just Linux! No need for Crostini or any sort of virtual machine.</p>
 <!--rel-->    <p class="download-row"><a class="download-button" href="/download/">Download NickelOS</a> <span class="small">NickelOS {{NAME}} &middot; an ISO for USB sticks, {{SIZE}}</span></p>
 <!--/rel-->  </div>
   <div class="wrap hero-shot">
@@ -60,7 +61,7 @@
 <section id="what" class="section">
   <div class="wrap">
     <p class="eyebrow">What changes</p>
-    <p class="statement">NickelOS is based on ChromeOS, with added fixes, features and enhancements that give you the same tools and features as any other Linux distro!</p>
+    <h2 class="statement">NickelOS comes with many fixes, features, and enhancements that give you the same tools and features as any other Linux distro.</h2>
     <div class="features">
       <article class="feature">
         <h3><svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9L12 3z"/><path d="M4 7.5l8 4.5 8-4.5"/><path d="M12 12v9"/></svg>Gentoo underneath</h3>
@@ -93,8 +94,8 @@
 <section id="apps" class="section section-plated">
   <div class="wrap">
     <p class="eyebrow">Apps</p>
-    <h2>Linux apps get <span class="plate">ChromeOS's dialogs</span></h2>
-    <p class="intro">When a Linux app asks the desktop for a file, the camera or the screen, ChromeOS answers. NickelOS connects the two with its own portal backend, <code>xdg-desktop-portal-nickel</code>, as GNOME and KDE each have theirs.</p>
+    <h2>Linux apps are <span class="plate">part of the desktop</span></h2>
+    <p class="intro">Install a Linux app and it's in the launcher and on the shelf like anything else. It sees the same home folder as Files, and when it opens a file, prints or shares your screen, ChromeOS's own dialogs come up.</p>
 
     <div class="shots">
       <figure class="frame">
@@ -224,7 +225,7 @@
     <div class="footer-brand">
       <img src="/assets/img/nickelos-logo-v3.png" alt="" width="48" height="48">
       <div>
-        <p><strong>NickelOS</strong> &middot; Project Crowbar</p>
+        <p><strong>NickelOS</strong></p>
         <p class="small">nickelos.dev</p>
       </div>
     </div>

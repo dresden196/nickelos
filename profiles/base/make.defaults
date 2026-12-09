@@ -40,3 +40,10 @@ LINUX_FIRMWARE="${LINUX_FIRMWARE}
 	rtl8168fp-3 rtl8168g-1 rtl8168g-2 rtl8168h-1 rtl8168h-2
 	ice keyspan_usb
 "
+
+# The legacy Intel VA-API driver (i965), which R159's reven dropped
+# (ae39a718, "Stop installing libva-intel-driver"): Chromebooks have no Intel
+# GPU that needs it, but PCs do. Intel graphics before Broadwell (Sandy
+# Bridge, Ivy Bridge, Haswell) decode video in hardware only through i965;
+# iHD starts at Broadwell. Unmasked in package.unmask.
+VIDEO_CARDS="${VIDEO_CARDS} i965"

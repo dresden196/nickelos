@@ -97,10 +97,10 @@ index 3e23eb1337707..dce1d5f2787fb 100644
        return apps::AppTypeName::kCrostini;
      case AppType::kChromeApp:
 diff --git a/chrome/browser/apps/app_service/publishers/BUILD.gn b/chrome/browser/apps/app_service/publishers/BUILD.gn
-index d76979ac6b4f2..b485d0df0ee95 100644
+index a5e43d17caea5..e64bb0ff7d974 100644
 --- a/chrome/browser/apps/app_service/publishers/BUILD.gn
 +++ b/chrome/browser/apps/app_service/publishers/BUILD.gn
-@@ -62,6 +62,8 @@ source_set("publishers") {
+@@ -63,6 +63,8 @@ source_set("publishers") {
        "bruschetta_apps.h",
        "crostini_apps.cc",
        "crostini_apps.h",
@@ -322,10 +322,10 @@ index e9e40f999dc18..1f1808b04ac53 100644
    std::unique_ptr<ExtensionAppsChromeOs> extension_apps_;
    std::unique_ptr<web_app::WebApps> web_apps_;
 diff --git a/chrome/browser/apps/link_capturing/chromeos_apps_intent_picker_delegate.cc b/chrome/browser/apps/link_capturing/chromeos_apps_intent_picker_delegate.cc
-index c0e6ad230acd0..d59c9ec585853 100644
+index ce5244b913539..b51150dd8eb72 100644
 --- a/chrome/browser/apps/link_capturing/chromeos_apps_intent_picker_delegate.cc
 +++ b/chrome/browser/apps/link_capturing/chromeos_apps_intent_picker_delegate.cc
-@@ -35,6 +35,7 @@ PickerEntryType GetPickerEntryType(AppType app_type) {
+@@ -36,6 +36,7 @@ PickerEntryType GetPickerEntryType(AppType app_type) {
    PickerEntryType picker_entry_type = PickerEntryType::kUnknown;
    switch (app_type) {
      case AppType::kUnknown:
@@ -334,10 +334,10 @@ index c0e6ad230acd0..d59c9ec585853 100644
      case AppType::kPluginVm:
      case AppType::kChromeApp:
 diff --git a/chrome/browser/apps/link_capturing/chromeos_reimpl_navigation_capturing_throttle.cc b/chrome/browser/apps/link_capturing/chromeos_reimpl_navigation_capturing_throttle.cc
-index 3a8c9224a9c67..de0c9beb48be3 100644
+index 92f145dd4a468..b678095b12857 100644
 --- a/chrome/browser/apps/link_capturing/chromeos_reimpl_navigation_capturing_throttle.cc
 +++ b/chrome/browser/apps/link_capturing/chromeos_reimpl_navigation_capturing_throttle.cc
-@@ -121,6 +121,7 @@ IntentHandlingMetrics::Platform GetMetricsPlatform(AppType app_type) {
+@@ -132,6 +132,7 @@ IntentHandlingMetrics::Platform GetMetricsPlatform(AppType app_type) {
      case AppType::kSystemWeb:
        return IntentHandlingMetrics::Platform::PWA;
      case AppType::kUnknown:
@@ -365,11 +365,11 @@ index d45d033eb2ae7..622ed6a0d0565 100644
              update.AppType() == apps::AppType::kWeb ||
              update.AppType() == apps::AppType::kSystemWeb ||
              (update.AppType() == apps::AppType::kChromeApp &&
-diff --git a/chrome/browser/ash/app_list/search/app_service_app_result.cc b/chrome/browser/ash/app_list/search/app_service_app_result.cc
-index 094e6a290d46b..548f0ac6084d0 100644
---- a/chrome/browser/ash/app_list/search/app_service_app_result.cc
-+++ b/chrome/browser/ash/app_list/search/app_service_app_result.cc
-@@ -86,6 +86,7 @@ ash::SearchResultType AppServiceAppResult::GetSearchResultType() const {
+diff --git a/chrome/browser/ash/app_list/search/app_result.cc b/chrome/browser/ash/app_list/search/app_result.cc
+index 1e7a8f5d00771..27b5458602dd7 100644
+--- a/chrome/browser/ash/app_list/search/app_result.cc
++++ b/chrome/browser/ash/app_list/search/app_result.cc
+@@ -105,6 +105,7 @@ ash::SearchResultType AppResult::GetSearchResultType() const {
    switch (app_type_) {
      case apps::AppType::kArc:
        return ash::PLAY_STORE_APP;
@@ -377,7 +377,7 @@ index 094e6a290d46b..548f0ac6084d0 100644
      case apps::AppType::kCrostini:
        return ash::CROSTINI_APP;
      case apps::AppType::kChromeApp:
-@@ -126,6 +127,7 @@ void AppServiceAppResult::Launch(int event_flags,
+@@ -144,6 +145,7 @@ void AppResult::Launch(int event_flags, apps::LaunchSource launch_source) {
    proxy->AppRegistryCache().ForOneApp(
        app_id(), [&is_active_app](const apps::AppUpdate& update) {
          if (update.AppType() == apps::AppType::kCrostini ||
@@ -386,7 +386,7 @@ index 094e6a290d46b..548f0ac6084d0 100644
              update.AppType() == apps::AppType::kSystemWeb ||
              (update.AppType() == apps::AppType::kChromeApp &&
 diff --git a/chrome/browser/ash/app_restore/app_launch_handler.cc b/chrome/browser/ash/app_restore/app_launch_handler.cc
-index 4d9aa539ebae4..16fa4e9329534 100644
+index d2126a35ec154..65fd36ad75aef 100644
 --- a/chrome/browser/ash/app_restore/app_launch_handler.cc
 +++ b/chrome/browser/ash/app_restore/app_launch_handler.cc
 @@ -36,6 +36,7 @@ apps::AppTypeName GetHistogrameAppType(apps::AppType app_type) {
@@ -442,10 +442,10 @@ index 26b795dc9705e..af3a835ba7e6f 100644
        return "Crostini";
      case apps::AppType::kPluginVm:
 diff --git a/chrome/browser/ash/extensions/autotest_private/autotest_private_api.cc b/chrome/browser/ash/extensions/autotest_private/autotest_private_api.cc
-index 0338c5d4d798b..1a153ed332432 100644
+index 23f1be1fdbb09..2d892a3a4996b 100644
 --- a/chrome/browser/ash/extensions/autotest_private/autotest_private_api.cc
 +++ b/chrome/browser/ash/extensions/autotest_private/autotest_private_api.cc
-@@ -391,6 +391,7 @@ api::autotest_private::AppType GetAppType(apps::AppType type) {
+@@ -392,6 +392,7 @@ api::autotest_private::AppType GetAppType(apps::AppType type) {
    switch (type) {
      case apps::AppType::kArc:
        return api::autotest_private::AppType::kArc;
@@ -468,10 +468,10 @@ index 898d07c019539..6a1aeec2ca814 100644
      case guest_os::VmType::VmType_INT_MIN_SENTINEL_DO_NOT_USE_:
      case guest_os::VmType::VmType_INT_MAX_SENTINEL_DO_NOT_USE_:
 diff --git a/chrome/browser/ash/file_manager/app_service_file_tasks.cc b/chrome/browser/ash/file_manager/app_service_file_tasks.cc
-index bc01e7321b709..c24181bb5c2dd 100644
+index 502b4b60aa671..76800e78d14d2 100644
 --- a/chrome/browser/ash/file_manager/app_service_file_tasks.cc
 +++ b/chrome/browser/ash/file_manager/app_service_file_tasks.cc
-@@ -91,6 +91,7 @@ TaskType GetTaskType(apps::AppType app_type) {
+@@ -90,6 +90,7 @@ TaskType GetTaskType(apps::AppType app_type) {
        return TASK_TYPE_FILE_HANDLER;
      case apps::AppType::kBruschetta:
        return TASK_TYPE_BRUSCHETTA_APP;
@@ -479,7 +479,7 @@ index bc01e7321b709..c24181bb5c2dd 100644
      case apps::AppType::kCrostini:
        return TASK_TYPE_CROSTINI_APP;
      case apps::AppType::kUnknown:
-@@ -241,7 +242,7 @@ void FindAppServiceTasks(Profile* profile,
+@@ -240,7 +241,7 @@ void FindAppServiceTasks(Profile* profile,
        apps::AppType::kArc,       apps::AppType::kWeb,
        apps::AppType::kSystemWeb, apps::AppType::kChromeApp,
        apps::AppType::kExtension, apps::AppType::kBruschetta,
@@ -489,7 +489,7 @@ index bc01e7321b709..c24181bb5c2dd 100644
    for (auto& launch_entry : intent_launch_info) {
      auto app_type = proxy->AppRegistryCache().GetAppType(launch_entry.app_id);
 diff --git a/chrome/browser/ash/guest_os/guest_os_registry_service.cc b/chrome/browser/ash/guest_os/guest_os_registry_service.cc
-index 2c48dacfbbcdb..217dd2ca56ed5 100644
+index 1b5e127a251b3..ef0884665f721 100644
 --- a/chrome/browser/ash/guest_os/guest_os_registry_service.cc
 +++ b/chrome/browser/ash/guest_os/guest_os_registry_service.cc
 @@ -89,6 +89,9 @@ void Launch(vm_tools::apps::VmType vm_type,
@@ -502,7 +502,7 @@ index 2c48dacfbbcdb..217dd2ca56ed5 100644
        crostini::LaunchCrostiniApp(profile, app_id, display::kInvalidDisplayId,
                                    {url.spec()}, base::DoNothing());
        break;
-@@ -567,9 +570,10 @@ GuestOsRegistryService::GetEnabledApps() const {
+@@ -568,9 +571,10 @@ GuestOsRegistryService::GetEnabledApps() const {
      bool enabled = false;
      switch (it->second.VmType()) {
        case VmType::TERMINA:
@@ -530,10 +530,10 @@ index ccccac436a49a..447ab1bf53f04 100644
        return apps::AppType::kArc;
      // "default" is necessary because proto enums compile with (e.g.)
 diff --git a/chrome/browser/ash/policy/dlp/dlp_files_controller_ash.cc b/chrome/browser/ash/policy/dlp/dlp_files_controller_ash.cc
-index dab27d823be59..07be10ce91bc4 100644
+index 7fcc11deb4d40..5e16841b047aa 100644
 --- a/chrome/browser/ash/policy/dlp/dlp_files_controller_ash.cc
 +++ b/chrome/browser/ash/policy/dlp/dlp_files_controller_ash.cc
-@@ -94,6 +94,7 @@ std::optional<DlpFileDestination> GetFileDestinationForApp(
+@@ -93,6 +93,7 @@ std::optional<DlpFileDestination> GetFileDestinationForApp(
            {extensions::kExtensionScheme, "://", app_update.AppId()})));
      case apps::AppType::kArc:
        return DlpFileDestination(data_controls::Component::kArc);
@@ -579,10 +579,10 @@ index f08d81e278ca5..cdbb864f8fefc 100644
        case guest_os::VmType::VmType_INT_MIN_SENTINEL_DO_NOT_USE_:
        case guest_os::VmType::VmType_INT_MAX_SENTINEL_DO_NOT_USE_:
 diff --git a/chrome/browser/sharesheet/sharesheet_service.cc b/chrome/browser/sharesheet/sharesheet_service.cc
-index 96a67fcd454cf..d0dea0249a6f9 100644
+index 6aee2aa1dbc20..a8e5f56dbacdc 100644
 --- a/chrome/browser/sharesheet/sharesheet_service.cc
 +++ b/chrome/browser/sharesheet/sharesheet_service.cc
-@@ -490,6 +490,7 @@ void SharesheetService::RecordUserActionMetrics(
+@@ -498,6 +498,7 @@ void SharesheetService::RecordUserActionMetrics(
          SharesheetMetrics::RecordSharesheetActionMetrics(
              SharesheetMetrics::UserAction::kWeb);
          return;
@@ -591,10 +591,10 @@ index 96a67fcd454cf..d0dea0249a6f9 100644
        case apps::AppType::kChromeApp:
        case apps::AppType::kPluginVm:
 diff --git a/chrome/browser/ui/ash/shelf/app_service/app_service_app_window_shelf_controller.cc b/chrome/browser/ui/ash/shelf/app_service/app_service_app_window_shelf_controller.cc
-index e7f3e82729234..ddefaf183ea12 100644
+index 54b4fb0322937..cc1a455f375ad 100644
 --- a/chrome/browser/ui/ash/shelf/app_service/app_service_app_window_shelf_controller.cc
 +++ b/chrome/browser/ui/ash/shelf/app_service/app_service_app_window_shelf_controller.cc
-@@ -346,6 +346,7 @@ void AppServiceAppWindowShelfController::OnInstanceUpdate(
+@@ -345,6 +345,7 @@ void AppServiceAppWindowShelfController::OnInstanceUpdate(
    if (update.IsCreation()) {
      const std::string& app_id = update.AppId();
      if (GetAppType(app_id) == apps::AppType::kCrostini ||
@@ -603,10 +603,10 @@ index e7f3e82729234..ddefaf183ea12 100644
        window->SetProperty(chromeos::kAppTypeKey,
                            chromeos::AppType::CROSTINI_APP);
 diff --git a/chrome/browser/ui/ash/shelf/app_service/app_service_shelf_context_menu.cc b/chrome/browser/ui/ash/shelf/app_service/app_service_shelf_context_menu.cc
-index ea0f66d21f436..b61377b807d98 100644
+index 9e374928b6e94..f1e803d7c94e3 100644
 --- a/chrome/browser/ui/ash/shelf/app_service/app_service_shelf_context_menu.cc
 +++ b/chrome/browser/ui/ash/shelf/app_service/app_service_shelf_context_menu.cc
-@@ -182,6 +182,7 @@ void AppServiceShelfContextMenu::ExecuteCommand(int command_id,
+@@ -181,6 +181,7 @@ void AppServiceShelfContextMenu::ExecuteCommand(int command_id,
  
      case ash::APP_CONTEXT_MENU_NEW_WINDOW:
        if (app_type_ == apps::AppType::kCrostini ||
@@ -614,7 +614,7 @@ index ea0f66d21f436..b61377b807d98 100644
            app_type_ == apps::AppType::kBruschetta) {
          ShelfContextMenu::ExecuteCommand(ash::LAUNCH_NEW, event_flags);
        } else {
-@@ -303,6 +304,7 @@ bool AppServiceShelfContextMenu::IsCommandIdChecked(int command_id) const {
+@@ -302,6 +303,7 @@ bool AppServiceShelfContextMenu::IsCommandIdChecked(int command_id) const {
        }
      case apps::AppType::kArc:
        [[fallthrough]];
@@ -622,7 +622,7 @@ index ea0f66d21f436..b61377b807d98 100644
      case apps::AppType::kCrostini:
        [[fallthrough]];
      case apps::AppType::kPluginVm:
-@@ -403,7 +405,8 @@ void AppServiceShelfContextMenu::OnGetMenuModel(GetMenuModelCallback callback,
+@@ -402,7 +404,8 @@ void AppServiceShelfContextMenu::OnGetMenuModel(GetMenuModelCallback callback,
  
    if (app_type_ == apps::AppType::kWeb ||
        app_type_ == apps::AppType::kSystemWeb ||
@@ -632,7 +632,7 @@ index ea0f66d21f436..b61377b807d98 100644
      BuildAppShortcutsMenu(std::move(menu_items), std::move(menu_model),
                            std::move(callback), shortcut_index);
      return;
-@@ -552,6 +555,7 @@ void AppServiceShelfContextMenu::SetLaunchType(int command_id) {
+@@ -551,6 +554,7 @@ void AppServiceShelfContextMenu::SetLaunchType(int command_id) {
        return;
      case apps::AppType::kArc:
        [[fallthrough]];
@@ -641,10 +641,10 @@ index ea0f66d21f436..b61377b807d98 100644
        [[fallthrough]];
      case apps::AppType::kPluginVm:
 diff --git a/chrome/browser/ui/ash/shelf/chrome_shelf_controller_util.cc b/chrome/browser/ui/ash/shelf/chrome_shelf_controller_util.cc
-index f16ac6b5d886e..e69222fdd1f8d 100644
+index 2ca2907c5f7a5..077940df2e4d0 100644
 --- a/chrome/browser/ui/ash/shelf/chrome_shelf_controller_util.cc
 +++ b/chrome/browser/ui/ash/shelf/chrome_shelf_controller_util.cc
-@@ -155,6 +155,7 @@ bool IsAppPinEditable(apps::AppType app_type,
+@@ -152,6 +152,7 @@ bool IsAppPinEditable(apps::AppType app_type,
      }
      case apps::AppType::kPluginVm:
        return false;
@@ -653,10 +653,10 @@ index f16ac6b5d886e..e69222fdd1f8d 100644
      case apps::AppType::kBorealis:
      case apps::AppType::kChromeApp:
 diff --git a/chrome/browser/ui/views/apps/app_dialog/app_uninstall_dialog_view.cc b/chrome/browser/ui/views/apps/app_dialog/app_uninstall_dialog_view.cc
-index 62749b9e6e595..1b66151593875 100644
+index 318cd078922ae..d36556e6a6556 100644
 --- a/chrome/browser/ui/views/apps/app_dialog/app_uninstall_dialog_view.cc
 +++ b/chrome/browser/ui/views/apps/app_dialog/app_uninstall_dialog_view.cc
-@@ -288,6 +288,7 @@ void AppUninstallDialogView::InitializeView(Profile* profile,
+@@ -289,6 +289,7 @@ void AppUninstallDialogView::InitializeView(Profile* profile,
  #else
        NOTREACHED();
  #endif
@@ -665,10 +665,10 @@ index 62749b9e6e595..1b66151593875 100644
        // No longer supported
        NOTREACHED();
 diff --git a/components/desks_storage/core/desk_template_conversion.cc b/components/desks_storage/core/desk_template_conversion.cc
-index b7f6851c35a32..9c37b51926e4b 100644
+index 9f42c3e598c6b..2dd5a48e2b351 100644
 --- a/components/desks_storage/core/desk_template_conversion.cc
 +++ b/components/desks_storage/core/desk_template_conversion.cc
-@@ -878,6 +878,8 @@ std::string GetAppTypeForJson(apps::AppRegistryCache* apps_cache,
+@@ -887,6 +887,8 @@ std::string GetAppTypeForJson(apps::AppRegistryCache* apps_cache,
      case apps::AppType::kUnknown:
        return kAppTypeUnknown;
  
@@ -677,7 +677,7 @@ index b7f6851c35a32..9c37b51926e4b 100644
      case apps::AppType::kCrostini:
      case apps::AppType::kPluginVm:
      case apps::AppType::kRemote:
-@@ -1760,6 +1762,8 @@ bool FillApp(const std::string& app_id,
+@@ -1769,6 +1771,8 @@ bool FillApp(const std::string& app_id,
        break;
      }
  

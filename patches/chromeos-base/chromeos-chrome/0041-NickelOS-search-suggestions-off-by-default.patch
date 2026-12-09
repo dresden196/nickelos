@@ -1,8 +1,8 @@
 diff --git a/chrome/browser/profiles/profile.cc b/chrome/browser/profiles/profile.cc
-index f5c9ae68aaf4a..5230f59cab4c4 100644
+index dbd3336c4d09b..0c922272ce1e8 100644
 --- a/chrome/browser/profiles/profile.cc
 +++ b/chrome/browser/profiles/profile.cc
-@@ -327,9 +327,12 @@ const char Profile::kProfileKey[] = "__PROFILE__";
+@@ -330,9 +330,12 @@ const char Profile::kProfileKey[] = "__PROFILE__";
  
  // static
  void Profile::RegisterProfilePrefs(user_prefs::PrefRegistrySyncable* registry) {

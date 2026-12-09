@@ -1,7 +1,7 @@
 title: Gentoo and Portage
 nav: Gentoo and Portage
 order: 30
-summary: NickelOS is Gentoo underneath. How the system is built with Portage, Gentoo at / with emerge and eix, your packages and the system's, USE flags, 32-bit (i386) programs, Steam, and NVIDIA.
+summary: NickelOS is Gentoo underneath. How the system is built with Portage, emerge and eix, your packages and the system's, USE flags, and 32-bit programs.
 ---
 # Gentoo and Portage
 

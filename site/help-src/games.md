@@ -1,6 +1,6 @@
 title: Steam and games
 order: 70
-summary: Gaming on NickelOS. Steam from Flathub, Proton, installed games in the launcher and on the shelf, controllers and Steam Input, mouse look, push-to-talk, Wine, and where to keep a game library.
+summary: Gaming on NickelOS. Steam from Flathub, Proton, controllers and Steam Input, mouse look, push-to-talk, Wine, and where to keep a game library.
 ---
 # Steam and games
 

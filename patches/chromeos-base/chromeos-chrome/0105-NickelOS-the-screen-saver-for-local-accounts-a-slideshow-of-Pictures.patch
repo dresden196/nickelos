@@ -36,10 +36,10 @@ Google accounts keep ChromeOS's screen saver as it was.
 
 ---
 diff --git a/ash/BUILD.gn b/ash/BUILD.gn
-index 9397a3f..b32268d 100644
+index e77b458038877..b4715e98ec0ea 100644
 --- a/ash/BUILD.gn
 +++ b/ash/BUILD.gn
-@@ -241,6 +241,8 @@ component("ash") {
+@@ -244,6 +244,8 @@ component("ash") {
      "ambient/metrics/ambient_session_metrics_recorder.h",
      "ambient/metrics/managed_screensaver_metrics.cc",
      "ambient/metrics/managed_screensaver_metrics.h",
@@ -49,7 +49,7 @@ index 9397a3f..b32268d 100644
      "ambient/model/ambient_animation_attribution_provider.h",
      "ambient/model/ambient_animation_photo_config.cc",
 diff --git a/ash/ambient/ambient_controller.cc b/ash/ambient/ambient_controller.cc
-index d8d2d6e..f3e0750 100644
+index 9fa0512c45bea..411680701d403 100644
 --- a/ash/ambient/ambient_controller.cc
 +++ b/ash/ambient/ambient_controller.cc
 @@ -23,6 +23,7 @@
@@ -60,7 +60,7 @@ index d8d2d6e..f3e0750 100644
  #include "ash/ambient/model/ambient_animation_photo_config.h"
  #include "ash/ambient/model/ambient_photo_config.h"
  #include "ash/ambient/model/ambient_slideshow_photo_config.h"
-@@ -105,7 +106,8 @@ std::unique_ptr<AmbientBackendController> CreateAmbientBackendController() {
+@@ -104,7 +105,8 @@ std::unique_ptr<AmbientBackendController> CreateAmbientBackendController() {
  #if BUILDFLAG(ENABLE_CROS_AMBIENT_MODE_BACKEND)
    return std::make_unique<AmbientBackendControllerImpl>();
  #else
@@ -70,7 +70,7 @@ index d8d2d6e..f3e0750 100644
  #endif  // BUILDFLAG(ENABLE_CROS_AMBIENT_MODE_BACKEND)
  }
  
-@@ -1060,7 +1062,9 @@ void AmbientController::RequestAccessToken(
+@@ -1059,7 +1061,9 @@ void AmbientController::RequestAccessToken(
      bool may_refresh_token_on_lock) {
    // Do not request access tokens when the ambient mode is in the managed mode
    // as we do not want to rely on any user information .
@@ -81,7 +81,7 @@ index d8d2d6e..f3e0750 100644
      // Consume the callback to be resilient against dependencies on the callback
      // in the future.
      std::move(callback).Run(GaiaId(), "");
-@@ -1246,9 +1250,23 @@ void AmbientController::CreateUiLauncher() {
+@@ -1245,9 +1249,23 @@ void AmbientController::CreateUiLauncher() {
  
    DestroyUiLauncher();
  
@@ -106,7 +106,7 @@ index d8d2d6e..f3e0750 100644
      switch (GetCurrentUiSettings().theme()) {
        case personalization_app::mojom::AmbientTheme::kSlideshow:
 diff --git a/ash/ambient/ambient_controller.h b/ash/ambient/ambient_controller.h
-index 16412bc..7389557 100644
+index 16412bccd1fc7..73895575060a1 100644
 --- a/ash/ambient/ambient_controller.h
 +++ b/ash/ambient/ambient_controller.h
 @@ -386,6 +386,10 @@ class ASH_EXPORT AmbientController
@@ -121,7 +121,7 @@ index 16412bc..7389557 100644
    base::CancelableOnceCallback<void(bool)> ui_launcher_init_callback_;
  
 diff --git a/ash/ambient/ambient_managed_slideshow_ui_launcher.cc b/ash/ambient/ambient_managed_slideshow_ui_launcher.cc
-index b0fe0b2..9cf91d7 100644
+index b0fe0b24399db..9cf91d7b746f8 100644
 --- a/ash/ambient/ambient_managed_slideshow_ui_launcher.cc
 +++ b/ash/ambient/ambient_managed_slideshow_ui_launcher.cc
 @@ -82,8 +82,12 @@ void AmbientManagedSlideshowUiLauncher::UpdateImageFilePaths(
@@ -153,7 +153,7 @@ index b0fe0b2..9cf91d7 100644
  }
  
 diff --git a/ash/ambient/managed/screensaver_images_policy_handler.cc b/ash/ambient/managed/screensaver_images_policy_handler.cc
-index dfbf92f..513c2ad 100644
+index dfbf92f9d0852..513c2ad950387 100644
 --- a/ash/ambient/managed/screensaver_images_policy_handler.cc
 +++ b/ash/ambient/managed/screensaver_images_policy_handler.cc
 @@ -4,7 +4,13 @@
@@ -316,7 +316,7 @@ index dfbf92f..513c2ad 100644
      return image_downloader_->GetScreensaverImages();
    }
 diff --git a/ash/ambient/managed/screensaver_images_policy_handler.h b/ash/ambient/managed/screensaver_images_policy_handler.h
-index a687870..ab85414 100644
+index a687870f04946..ab85414d3a2b9 100644
 --- a/ash/ambient/managed/screensaver_images_policy_handler.h
 +++ b/ash/ambient/managed/screensaver_images_policy_handler.h
 @@ -13,6 +13,7 @@
@@ -369,7 +369,7 @@ index a687870..ab85414 100644
  
 diff --git a/ash/ambient/nickel_ambient_backend_controller.cc b/ash/ambient/nickel_ambient_backend_controller.cc
 new file mode 100644
-index 0000000..58ba5a0
+index 0000000000000..58ba5a0fa8a7e
 --- /dev/null
 +++ b/ash/ambient/nickel_ambient_backend_controller.cc
 @@ -0,0 +1,93 @@
@@ -468,7 +468,7 @@ index 0000000..58ba5a0
 +}  // namespace ash
 diff --git a/ash/ambient/nickel_ambient_backend_controller.h b/ash/ambient/nickel_ambient_backend_controller.h
 new file mode 100644
-index 0000000..f17caba
+index 0000000000000..f17caba4ac153
 --- /dev/null
 +++ b/ash/ambient/nickel_ambient_backend_controller.h
 @@ -0,0 +1,64 @@
@@ -537,7 +537,7 @@ index 0000000..f17caba
 +
 +#endif  // ASH_AMBIENT_NICKEL_AMBIENT_BACKEND_CONTROLLER_H_
 diff --git a/ash/public/cpp/ambient/ambient_client.cc b/ash/public/cpp/ambient/ambient_client.cc
-index 527b0b4..74f5e46 100644
+index 527b0b4861b20..74f5e46967fa2 100644
 --- a/ash/public/cpp/ambient/ambient_client.cc
 +++ b/ash/public/cpp/ambient/ambient_client.cc
 @@ -29,4 +29,8 @@ AmbientClient::~AmbientClient() {
@@ -550,7 +550,7 @@ index 527b0b4..74f5e46 100644
 +
  }  // namespace ash
 diff --git a/ash/public/cpp/ambient/ambient_client.h b/ash/public/cpp/ambient/ambient_client.h
-index 461b22d..de03b61 100644
+index 461b22db16286..de03b617d0bd7 100644
 --- a/ash/public/cpp/ambient/ambient_client.h
 +++ b/ash/public/cpp/ambient/ambient_client.h
 @@ -10,6 +10,7 @@
@@ -574,7 +574,7 @@ index 461b22d..de03b61 100644
    AmbientClient();
    virtual ~AmbientClient();
 diff --git a/ash/webui/personalization_app/personalization_app_ui.cc b/ash/webui/personalization_app/personalization_app_ui.cc
-index 0e203ac..671f3c6 100644
+index 0e203aca6b4e8..671f3c6573cf9 100644
 --- a/ash/webui/personalization_app/personalization_app_ui.cc
 +++ b/ash/webui/personalization_app/personalization_app_ui.cc
 @@ -233,6 +233,12 @@ void AddStrings(content::WebUIDataSource* source) {
@@ -621,7 +621,7 @@ index 0e203ac..671f3c6 100644
        "isRgbKeyboardSupported",
        Shell::Get()->rgb_keyboard_manager()->IsRgbKeyboardSupported());
 diff --git a/ash/webui/personalization_app/resources/js/ambient/ambient_preview_base.ts b/ash/webui/personalization_app/resources/js/ambient/ambient_preview_base.ts
-index 72106e0..b25b194 100644
+index 72106e0c42dc0..b25b1943018dd 100644
 --- a/ash/webui/personalization_app/resources/js/ambient/ambient_preview_base.ts
 +++ b/ash/webui/personalization_app/resources/js/ambient/ambient_preview_base.ts
 @@ -14,7 +14,7 @@ import type {PolymerElementProperties} from 'chrome://resources/polymer/v3_0/pol
@@ -684,7 +684,7 @@ index 72106e0..b25b194 100644
        return '';
      }
 diff --git a/ash/webui/personalization_app/resources/js/ambient/ambient_subpage_element.html b/ash/webui/personalization_app/resources/js/ambient/ambient_subpage_element.html
-index f8d033f..7b668f3 100644
+index f8d033f21f36d..7b668f3d8a4a6 100644
 --- a/ash/webui/personalization_app/resources/js/ambient/ambient_subpage_element.html
 +++ b/ash/webui/personalization_app/resources/js/ambient/ambient_subpage_element.html
 @@ -24,6 +24,16 @@
@@ -745,7 +745,7 @@ index f8d033f..7b668f3 100644
        </template>
      </div>
 diff --git a/ash/webui/personalization_app/resources/js/ambient/ambient_subpage_element.ts b/ash/webui/personalization_app/resources/js/ambient/ambient_subpage_element.ts
-index 0827331..4652426 100644
+index 0827331357f84..465242676926c 100644
 --- a/ash/webui/personalization_app/resources/js/ambient/ambient_subpage_element.ts
 +++ b/ash/webui/personalization_app/resources/js/ambient/ambient_subpage_element.ts
 @@ -20,7 +20,7 @@ import {afterNextRender} from 'chrome://resources/polymer/v3_0/polymer/polymer_b
@@ -790,7 +790,7 @@ index 0827331..4652426 100644
    }
  
 diff --git a/ash/webui/personalization_app/resources/js/ambient/ambient_theme_list_element.ts b/ash/webui/personalization_app/resources/js/ambient/ambient_theme_list_element.ts
-index 9d8a96c..7fd295f 100644
+index 9d8a96c2eda35..7fd295f0070e7 100644
 --- a/ash/webui/personalization_app/resources/js/ambient/ambient_theme_list_element.ts
 +++ b/ash/webui/personalization_app/resources/js/ambient/ambient_theme_list_element.ts
 @@ -12,7 +12,7 @@ import './ambient_theme_item_element.js';
@@ -813,7 +813,7 @@ index 9d8a96c..7fd295f 100644
              AmbientTheme.kSlideshow,
              AmbientTheme.kFeelTheBreeze,
 diff --git a/ash/webui/personalization_app/resources/js/load_time_booleans.ts b/ash/webui/personalization_app/resources/js/load_time_booleans.ts
-index 4d0bba3..b9db157 100644
+index 4d0bba3a40b6f..b9db157bd0fd4 100644
 --- a/ash/webui/personalization_app/resources/js/load_time_booleans.ts
 +++ b/ash/webui/personalization_app/resources/js/load_time_booleans.ts
 @@ -19,6 +19,12 @@ export function isAmbientModeAllowed() {
@@ -830,10 +830,10 @@ index 4d0bba3..b9db157 100644
    return loadTimeData.getBoolean('isRgbKeyboardSupported');
  }
 diff --git a/chrome/browser/ash/ambient/ambient_client_impl.cc b/chrome/browser/ash/ambient/ambient_client_impl.cc
-index cb01dd1..1c417f6 100644
+index e4c6f348ab547..d94dbe6fc1379 100644
 --- a/chrome/browser/ash/ambient/ambient_client_impl.cc
 +++ b/chrome/browser/ash/ambient/ambient_client_impl.cc
-@@ -27,12 +27,14 @@
+@@ -27,6 +27,7 @@
  #include "components/signin/public/identity_manager/access_token_info.h"
  #include "components/signin/public/identity_manager/account_info.h"
  #include "components/signin/public/identity_manager/identity_manager.h"
@@ -841,6 +841,7 @@ index cb01dd1..1c417f6 100644
  #include "components/user_manager/user.h"
  #include "components/user_manager/user_manager.h"
  #include "components/version_info/channel.h"
+@@ -34,6 +35,7 @@
  #include "content/public/browser/device_service.h"
  #include "content/public/browser/storage_partition.h"
  #include "google_apis/gaia/gaia_auth_util.h"
@@ -848,75 +849,77 @@ index cb01dd1..1c417f6 100644
  #include "google_apis/gaia/google_service_auth_error.h"
  #include "net/http/http_request_headers.h"
  #include "services/network/public/cpp/shared_url_loader_factory.h"
-@@ -122,7 +124,15 @@ bool AmbientClientImpl::IsAmbientModeAllowed() {
+@@ -111,7 +113,12 @@ bool AmbientClientImpl::IsAmbientModeAllowed() {
    }
- 
-   const user_manager::User* const active_user = GetActiveUser();
--  if (!active_user || !active_user->HasGaiaAccount()) {
-+  if (!active_user) {
-+    return false;
-+  }
+   // TODO(crbug.com/278643115): Take the account_id from the callers.
+   const AccountId& account_id = active_session->account_id();
+-  if (!CHECK_DEREF(user_manager::UserManager::Get()->FindUser(account_id))
 +  // NickelOS: a local account has no Google account, and its screen saver is
 +  // the pictures in its own My files > Pictures (GetNickelPicturesFolder),
 +  // nothing from Google's servers: the Google account checks are not for it.
-+  const bool nickel_local =
-+      user_manager::IsNickelLocalAccount(active_user->GetAccountId());
-+  if (!nickel_local && !active_user->HasGaiaAccount()) {
++  const bool nickel_local = user_manager::IsNickelLocalAccount(account_id);
++  if (!nickel_local &&
++      !CHECK_DEREF(user_manager::UserManager::Get()->FindUser(account_id))
+            .HasGaiaAccount()) {
      return false;
    }
- 
-@@ -133,12 +143,12 @@ bool AmbientClientImpl::IsAmbientModeAllowed() {
+@@ -125,14 +132,14 @@ bool AmbientClientImpl::IsAmbientModeAllowed() {
    // When this check is removed to start supporting enterprise users,
    // please update kAmbientClientNetworkTag and network annotation tags
    // in ash/ambient package to reflect that this is an enterprise feature.
--  if (!IsEmailDomainSupported(active_user)) {
-+  if (!nickel_local && !IsEmailDomainSupported(active_user)) {
+-  if (!IsEmailDomainSupported(account_id)) {
++  if (!nickel_local && !IsEmailDomainSupported(account_id)) {
      return false;
    }
  
-   // Primary account might be missing during unittests.
--  if (!HasPrimaryAccount(active_user->GetAccountId())) {
-+  if (!nickel_local && !HasPrimaryAccount(active_user->GetAccountId())) {
+   // Primary account might be missing during unittests. This also covers the
+   // browser context not existing yet: HasPrimaryAccount() returns false unless
+   // the user's profile has been created.
+-  if (!HasPrimaryAccount(account_id)) {
++  if (!nickel_local && !HasPrimaryAccount(account_id)) {
      return false;
    }
  
-@@ -161,6 +171,12 @@ void AmbientClientImpl::RequestAccessToken(GetAccessTokenCallback callback) {
-   const user_manager::User* const active_user = GetActiveUser();
-   CHECK(active_user, base::NotFatalUntil::M160);
+@@ -149,6 +156,12 @@ void AmbientClientImpl::RequestAccessToken(GetAccessTokenCallback callback) {
+       session_manager::SessionManager::Get()->GetActiveSession();
+   CHECK(active_session, base::NotFatalUntil::M160);
  
 +  // NickelOS: a local account has no Google account to ask a token of.
-+  if (user_manager::IsNickelLocalAccount(active_user->GetAccountId())) {
++  if (user_manager::IsNickelLocalAccount(active_session->account_id())) {
 +    std::move(callback).Run(GaiaId(), std::string(), base::Time());
 +    return;
 +  }
 +
    signin::IdentityManager* identity_manager =
-       ash::IdentityManagerProvider::Get().Find(active_user->GetAccountId());
+       ash::IdentityManagerProvider::Get().Find(active_session->account_id());
    CHECK(identity_manager, base::NotFatalUntil::M160);
-@@ -233,6 +249,21 @@ bool AmbientClientImpl::ShouldUseProdServer() {
+@@ -229,6 +242,24 @@ bool AmbientClientImpl::ShouldUseProdServer() {
           channel == version_info::Channel::BETA;
  }
  
 +base::FilePath AmbientClientImpl::GetNickelPicturesFolder() {
-+  const user_manager::User* const active_user = GetActiveUser();
-+  if (!active_user ||
-+      !user_manager::IsNickelLocalAccount(active_user->GetAccountId())) {
++  const session_manager::Session* const active_session =
++      session_manager::SessionManager::Get()->GetActiveSession();
++  if (!active_session ||
++      !user_manager::IsNickelLocalAccount(active_session->account_id())) {
 +    return base::FilePath();
 +  }
-+  Profile* profile = GetProfileForActiveUser();
-+  if (!profile || profile->IsOffTheRecord()) {
++  content::BrowserContext* const browser_context =
++      ash::BrowserContextHelper::Get()->GetBrowserContextByAccountId(
++          active_session->account_id());
++  if (!browser_context || browser_context->IsOffTheRecord()) {
 +    return base::FilePath();
 +  }
 +  // My files (one home: the user's Linux home too), as file_manager::util's
 +  // GetMyFilesFolderForProfile has it; nickel-user-dirs makes Pictures.
-+  return profile->GetPath().Append("MyFiles").Append("Pictures");
++  return browser_context->GetPath().Append("MyFiles").Append("Pictures");
 +}
 +
  void AmbientClientImpl::OnGetAccessToken(
      GetAccessTokenCallback callback,
      base::UnguessableToken fetcher_id,
 diff --git a/chrome/browser/ash/ambient/ambient_client_impl.h b/chrome/browser/ash/ambient/ambient_client_impl.h
-index 79fe1cc..781be13 100644
+index 79fe1ccea9042..781be1360efa0 100644
 --- a/chrome/browser/ash/ambient/ambient_client_impl.h
 +++ b/chrome/browser/ash/ambient/ambient_client_impl.h
 @@ -40,6 +40,7 @@ class AmbientClientImpl : public ash::AmbientClient {
@@ -928,10 +931,10 @@ index 79fe1cc..781be13 100644
    const std::map<base::UnguessableToken,
                   std::unique_ptr<signin::AccessTokenFetcher>>&
 diff --git a/chromeos/chromeos_strings.grd b/chromeos/chromeos_strings.grd
-index c94f262..a2e8768 100644
+index 0b9bc5d2a08ba..d669c99a2f51f 100644
 --- a/chromeos/chromeos_strings.grd
 +++ b/chromeos/chromeos_strings.grd
-@@ -2776,6 +2776,18 @@
+@@ -2757,6 +2757,18 @@
          <message name="IDS_PERSONALIZATION_APP_AMBIENT_MODE_TOPIC_SOURCE_TITLE" desc="Label for the radio button group of ambient mode topic source, where the screen contents come from.">
            Image source
          </message>

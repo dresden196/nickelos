@@ -1,8 +1,8 @@
 diff --git a/ui/chromeos/strings/network/network_element_localized_strings_provider.cc b/ui/chromeos/strings/network/network_element_localized_strings_provider.cc
-index d0ccfcac8465e..1dbda07fc895e 100644
+index 389dd793adc0b..e0a2827c7b89d 100644
 --- a/ui/chromeos/strings/network/network_element_localized_strings_provider.cc
 +++ b/ui/chromeos/strings/network/network_element_localized_strings_provider.cc
-@@ -600,9 +600,15 @@ void AddConfigLocalizedStrings(content::WebUIDataSource* html_source) {
+@@ -596,9 +596,15 @@ void AddConfigLocalizedStrings(content::WebUIDataSource* html_source) {
    // network configurations. Kiosk users default to shared network
    // configurations. Other users default to unshared network configurations.
    // NOTE: Guest users can only create unshared network configs.

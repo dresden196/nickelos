@@ -253,10 +253,10 @@ index e1376712b8f8b..3ea5064d1fd21 100644
    NickelDesktopClient();
    virtual ~NickelDesktopClient();
 diff --git a/chrome/browser/ash/extensions/file_manager/BUILD.gn b/chrome/browser/ash/extensions/file_manager/BUILD.gn
-index 4c57d107a5ec4..0ef44aa33cbf9 100644
+index 46868d11507cc..726737f25e425 100644
 --- a/chrome/browser/ash/extensions/file_manager/BUILD.gn
 +++ b/chrome/browser/ash/extensions/file_manager/BUILD.gn
-@@ -117,6 +117,7 @@ static_library("file_manager") {
+@@ -112,6 +112,7 @@ static_library("file_manager") {
      "//chrome/services/pdf/public/mojom",
      "//chromeos/ash/components/browser_context_helper",
      "//chromeos/ash/components/browser_delegate",
@@ -264,7 +264,7 @@ index 4c57d107a5ec4..0ef44aa33cbf9 100644
      "//chromeos/ash/components/dbus/cros_disks",
      "//chromeos/ash/components/disks",
      "//chromeos/ash/components/drivefs",
-@@ -148,6 +149,7 @@ static_library("file_manager") {
+@@ -143,6 +144,7 @@ static_library("file_manager") {
      "//components/zoom",
      "//content/public/browser",
      "//content/public/common",
@@ -440,13 +440,13 @@ index 8dece02c7bd13..0e42d3439b220 100644
      : public ImageLoaderPrivateGetThumbnailFunction {
   public:
 diff --git a/chrome/browser/ui/ash/nickel_desktop/BUILD.gn b/chrome/browser/ui/ash/nickel_desktop/BUILD.gn
-index 673e3ac64f832..a7dafe7504c53 100644
+index c3f563bd1810a..f2429c03c7774 100644
 --- a/chrome/browser/ui/ash/nickel_desktop/BUILD.gn
 +++ b/chrome/browser/ui/ash/nickel_desktop/BUILD.gn
 @@ -18,8 +18,11 @@ static_library("nickel_desktop") {
-     "//base",
      "//chrome/browser/ash/file_manager",
      "//chrome/browser/profiles:profile",
+     "//chrome/browser/profiles:profile_manager",
 +    "//chrome/browser/ui/ash/thumbnail_loader",
      "//components/user_manager",
 +    "//skia",
@@ -541,10 +541,10 @@ index a7b53de618182..de5467656b4a0 100644
  
  #endif  // CHROME_BROWSER_UI_ASH_NICKEL_DESKTOP_NICKEL_DESKTOP_CLIENT_IMPL_H_
 diff --git a/chrome/browser/ui/ash/thumbnail_loader/thumbnail_loader.cc b/chrome/browser/ui/ash/thumbnail_loader/thumbnail_loader.cc
-index 550fd3311ad37..d55ac84962bd7 100644
+index 8e5fd8dee95ee..55186b41c40d9 100644
 --- a/chrome/browser/ui/ash/thumbnail_loader/thumbnail_loader.cc
 +++ b/chrome/browser/ui/ash/thumbnail_loader/thumbnail_loader.cc
-@@ -56,7 +56,7 @@ constexpr char kNativeMessageHostName[] = "com.google.ash_thumbnail_loader";
+@@ -57,7 +57,7 @@ constexpr char kNativeMessageHostName[] = "com.google.ash_thumbnail_loader";
  
  // Returns whether the given `file_path` is supported by the `ThumbnailLoader`.
  bool IsSupported(const base::FilePath& file_path) {
@@ -553,7 +553,7 @@ index 550fd3311ad37..d55ac84962bd7 100644
        kFileMatchPatterns = {{
            // Document types ----------------------------------------------------
            {
-@@ -100,6 +100,11 @@ bool IsSupported(const base::FilePath& file_path) {
+@@ -101,6 +101,11 @@ bool IsSupported(const base::FilePath& file_path) {
                /*extension=*/"(?i)\\.avif$",
                /*mime_type=*/"(?i)image\\/avif",
            },
@@ -565,7 +565,7 @@ index 550fd3311ad37..d55ac84962bd7 100644
            // Raw types ---------------------------------------------------------
            {
                /*extension=*/"(?i)\\.arw$",
-@@ -289,8 +294,9 @@ ThumbnailLoader::~ThumbnailLoader() {
+@@ -290,8 +295,9 @@ ThumbnailLoader::~ThumbnailLoader() {
  
  ThumbnailLoader::ThumbnailRequest::ThumbnailRequest(
      const base::FilePath& file_path,
@@ -577,7 +577,7 @@ index 550fd3311ad37..d55ac84962bd7 100644
  
  ThumbnailLoader::ThumbnailRequest::~ThumbnailRequest() = default;
  
-@@ -378,10 +384,16 @@ void ThumbnailLoader::LoadForFileWithMetadata(
+@@ -386,10 +392,16 @@ void ThumbnailLoader::LoadForFileWithMetadata(
    request_dict.Set("timestamp", base::TimeToValue(file_info.last_modified));
    // TODO(crbug.com/2650014) : Add an arg to set this to false for sharesheet.
    request_dict.Set("cache", true);
@@ -597,7 +597,7 @@ index 550fd3311ad37..d55ac84962bd7 100644
  
    std::string request_message = base::WriteJson(request_dict).value_or("");
  
-@@ -390,7 +402,9 @@ void ThumbnailLoader::LoadForFileWithMetadata(
+@@ -398,7 +410,9 @@ void ThumbnailLoader::LoadForFileWithMetadata(
    auto native_message_host = std::make_unique<ThumbnailLoaderNativeMessageHost>(
        request_id.ToString(), request_message,
        base::BindOnce(&ThumbnailLoader::OnThumbnailLoaded,
@@ -608,7 +608,7 @@ index 550fd3311ad37..d55ac84962bd7 100644
    const extensions::PortId port_id(
        base::UnguessableToken::Create(), 1 /* port_number */,
        true /* is_opener */, extensions::mojom::SerializationFormat::kJson);
-@@ -467,7 +481,7 @@ void ThumbnailLoader::RespondToRequest(const base::UnguessableToken& request_id,
+@@ -475,7 +489,7 @@ void ThumbnailLoader::RespondToRequest(const base::UnguessableToken& request_id,
    // square image. If requested dimensions were non-square, we need to perform
    // additional cropping on our end.
    SkBitmap cropped_bitmap;
@@ -662,23 +662,23 @@ index 8f3b462ea225e..162b54ecfe879 100644
    // the hinted size specified by |widthHint| and |heightHint|, but not
    // necessarily the exact size. |callback| is called with thumbnail data
 diff --git a/extensions/browser/extension_function_histogram_value.h b/extensions/browser/extension_function_histogram_value.h
-index 1a54c2b5e970c..df8727709c827 100644
+index 147494cb6ffb7..2a672037c27f4 100644
 --- a/extensions/browser/extension_function_histogram_value.h
 +++ b/extensions/browser/extension_function_histogram_value.h
-@@ -2055,6 +2055,8 @@ enum HistogramValue {
-   AUTOFILLPRIVATE_GETDETAILSFORUPSERTPASS = 1990,
-   AUTOFILLPRIVATE_PRELOADDETAILSFORUPSERTPASS = 1991,
+@@ -2057,6 +2057,8 @@ enum HistogramValue {
    EXPERIMENTALAIDATA_GETAPCSNAPSHOT = 1992,
+   EXPERIMENTALAIDATA_GETTEXTSURROUNDINGSELECTION = 1993,
+   CONTEXTUALTASKSPRIVATE_REGISTERAIMTHREADFORPROMO = 1994,
 +  // NickelOS.
-+  IMAGELOADERPRIVATE_GETNICKELTHUMBNAIL = 1993,
++  IMAGELOADERPRIVATE_GETNICKELTHUMBNAIL = 1995,
    // Last entry: Add new entries above, then run:
    // tools/metrics/histograms/update_extension_histograms.py
    ENUM_BOUNDARY
 diff --git a/ui/file_manager/BUILD.gn b/ui/file_manager/BUILD.gn
-index dd9d6bb3f968b..5829db278f1f3 100644
+index 00ae49fe876fa..3bbe34c2aab7b 100644
 --- a/ui/file_manager/BUILD.gn
 +++ b/ui/file_manager/BUILD.gn
-@@ -270,7 +270,8 @@ generated_grd = "$target_gen_dir/${grd_prefix}_resources.grd"
+@@ -271,7 +271,8 @@ generated_grd = "$target_gen_dir/${grd_prefix}_resources.grd"
  # Appending this suffix works around the Service Worker Script Cache serving
  # old versions, by changing the cache key. The script itself now also has some
  # runtime code to reload on a stale version. Look for § in the TS files.

@@ -12,10 +12,10 @@ it beside NVIDIA's F_ADD_SEALS: the answer is only about the process's
 own descriptors.
 
 diff --git a/sandbox/policy/linux/bpf_gpu_policy_linux.cc b/sandbox/policy/linux/bpf_gpu_policy_linux.cc
-index 74333b96d129f..eb74abbdcb6d2 100644
+index 6e37286d75a4f..ad6480b403f92 100644
 --- a/sandbox/policy/linux/bpf_gpu_policy_linux.cc
 +++ b/sandbox/policy/linux/bpf_gpu_policy_linux.cc
-@@ -66,7 +66,17 @@ ResultExpr GpuProcessPolicy::EvaluateSyscall(int sysno) const {
+@@ -68,7 +68,17 @@ ResultExpr GpuProcessPolicy::EvaluateSyscall(int sysno) const {
        BoolExpr add_seals =
            AllOf(cmd == F_ADD_SEALS, (arg & ~kAllowedMask) == 0);
  

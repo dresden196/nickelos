@@ -1,6 +1,6 @@
 title: Apps
 order: 20
-summary: Getting apps on NickelOS: Bazaar and Flathub, the apps installed at first boot, AppImages, Gentoo packages, uninstalling, default apps, and the dialogs apps open when they ask for the camera, your location or your screen.
+summary: Getting apps on NickelOS: Bazaar and Flathub, the apps installed at first boot, AppImages, Gentoo packages, uninstalling, and default apps.
 ---
 # Apps
 

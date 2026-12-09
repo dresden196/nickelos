@@ -21,7 +21,7 @@ org.nickelos.Hostname1's CanChange and SetName.
 The strings are in ui_chromeos_strings.grd, which few files include.
 
 diff --git a/chrome/browser/resources/ash/settings/BUILD.gn b/chrome/browser/resources/ash/settings/BUILD.gn
-index 49b110de59504..be1367e07b57c 100644
+index b5c291f61443b..f6337a274bf0f 100644
 --- a/chrome/browser/resources/ash/settings/BUILD.gn
 +++ b/chrome/browser/resources/ash/settings/BUILD.gn
 @@ -201,6 +201,7 @@ build_webui("build") {
@@ -93,7 +93,7 @@ index 0000000000000..a26d96f0465e6
 +</template>
 diff --git a/chrome/browser/resources/ash/settings/os_about_page/nickel_computer_name.ts b/chrome/browser/resources/ash/settings/os_about_page/nickel_computer_name.ts
 new file mode 100644
-index 0000000000000..c7223d9a24192
+index 0000000000000..f30fe56a2ab96
 --- /dev/null
 +++ b/chrome/browser/resources/ash/settings/os_about_page/nickel_computer_name.ts
 @@ -0,0 +1,161 @@
@@ -272,7 +272,7 @@ index cf339c5315663..5cd99c1d10015 100644
              id="aboutTPMFirmwareUpdate"
              class="hr"
 diff --git a/chrome/browser/resources/ash/settings/os_about_page/os_about_page.ts b/chrome/browser/resources/ash/settings/os_about_page/os_about_page.ts
-index 73fe634d5a315..f377aa6ccc7f5 100644
+index e2d7a48782ecc..11e84c7404b65 100644
 --- a/chrome/browser/resources/ash/settings/os_about_page/os_about_page.ts
 +++ b/chrome/browser/resources/ash/settings/os_about_page/os_about_page.ts
 @@ -21,6 +21,7 @@ import '../settings_shared.css.js';
@@ -284,7 +284,7 @@ index 73fe634d5a315..f377aa6ccc7f5 100644
  import 'chrome://resources/ash/common/cr_elements/policy/cr_policy_indicator.js';
  
 diff --git a/chrome/browser/ui/webui/ash/settings/pages/about/BUILD.gn b/chrome/browser/ui/webui/ash/settings/pages/about/BUILD.gn
-index d37539cdcc0e6..8887ba51906de 100644
+index 93078133da01e..5dc1a06231cf3 100644
 --- a/chrome/browser/ui/webui/ash/settings/pages/about/BUILD.gn
 +++ b/chrome/browser/ui/webui/ash/settings/pages/about/BUILD.gn
 @@ -8,6 +8,8 @@ static_library("about") {
@@ -301,9 +301,9 @@ index d37539cdcc0e6..8887ba51906de 100644
      "//chrome/common:constants",
      "//chromeos/ash/components/browser_context_helper",
 +    "//chromeos/ash/components/dbus",
+     "//chromeos/ash/components/install_attributes",
      "//chromeos/ash/components/signin:identity_manager_provider",
      "//chromeos/dbus/constants",
-     "//components/policy/core/common",
 @@ -43,6 +46,7 @@ static_library("about") {
      "//components/user_manager",
      "//components/webui/version",
@@ -313,18 +313,18 @@ index d37539cdcc0e6..8887ba51906de 100644
      "//ui/chromeos",
      "//ui/webui",
 diff --git a/chrome/browser/ui/webui/ash/settings/pages/about/about_section.cc b/chrome/browser/ui/webui/ash/settings/pages/about/about_section.cc
-index a49e77b9b3a27..4d4e38eb0d9e1 100644
+index e4cb9b1137da0..f255975a7dbea 100644
 --- a/chrome/browser/ui/webui/ash/settings/pages/about/about_section.cc
 +++ b/chrome/browser/ui/webui/ash/settings/pages/about/about_section.cc
-@@ -27,6 +27,7 @@
+@@ -26,6 +26,7 @@
+ #include "chrome/browser/ash/arc/arc_util.h"
  #include "chrome/browser/ash/policy/core/browser_policy_connector_ash.h"
- #include "chrome/browser/enterprise/browser_management/management_service_factory.h"
  #include "chrome/browser/obsolete_system/obsolete_system.h"
 +#include "chrome/browser/ui/webui/ash/settings/pages/about/nickel_computer_name_handler.h"
  #include "chrome/browser/ui/webui/ash/settings/search/search_tag_registry.h"
  #include "chrome/browser/ui/webui/management/management_ui.h"
  #include "chrome/browser/ui/webui/settings/about_handler.h"
-@@ -48,6 +49,7 @@
+@@ -47,6 +48,7 @@
  #include "ui/base/l10n/l10n_util.h"
  #include "ui/base/webui/web_ui_util.h"
  #include "ui/chromeos/devicetype_utils.h"
@@ -332,7 +332,7 @@ index a49e77b9b3a27..4d4e38eb0d9e1 100644
  #include "ui/webui/webui_util.h"
  
  namespace ash::settings {
-@@ -366,6 +368,18 @@ void AboutSection::AddLoadTimeData(content::WebUIDataSource* html_source) {
+@@ -365,6 +367,18 @@ void AboutSection::AddLoadTimeData(content::WebUIDataSource* html_source) {
         IDS_SETTINGS_ABOUT_PAGE_CONSUMER_AUTO_UPDATE_TOGGLE_TURN_OFF_BUTTON},
        {"aboutConsumerAutoUpdateToggleKeepUpdatesButton",
         IDS_SETTINGS_ABOUT_PAGE_CONSUMER_AUTO_UPDATE_TOGGLE_KEEP_UPDATES_BUTTON},
@@ -351,7 +351,7 @@ index a49e77b9b3a27..4d4e38eb0d9e1 100644
    };
    html_source->AddLocalizedStrings(kLocalizedStrings);
  
-@@ -487,6 +501,7 @@ void AboutSection::AddLoadTimeData(content::WebUIDataSource* html_source) {
+@@ -485,6 +499,7 @@ void AboutSection::AddLoadTimeData(content::WebUIDataSource* html_source) {
  void AboutSection::AddHandlers(content::WebUI* web_ui) {
    web_ui->AddMessageHandler(
        std::make_unique<::settings::AboutHandler>(profile()));
@@ -574,10 +574,10 @@ index 0000000000000..22258678c07ed
 +
 +#endif  // CHROME_BROWSER_UI_WEBUI_ASH_SETTINGS_PAGES_ABOUT_NICKEL_COMPUTER_NAME_HANDLER_H_
 diff --git a/ui/chromeos/ui_chromeos_strings.grd b/ui/chromeos/ui_chromeos_strings.grd
-index 61f080f965bc5..30644d09f26ec 100644
+index 2aa46af752aa1..7a0d9abc11db9 100644
 --- a/ui/chromeos/ui_chromeos_strings.grd
 +++ b/ui/chromeos/ui_chromeos_strings.grd
-@@ -2092,6 +2092,31 @@
+@@ -2095,6 +2095,31 @@
        <message name="IDS_SETTINGS_NICKEL_ANDROID_UNAVAILABLE" desc="NickelOS: shown when the service behind Android apps is not running.">
          Android apps aren't available right now.
        </message>

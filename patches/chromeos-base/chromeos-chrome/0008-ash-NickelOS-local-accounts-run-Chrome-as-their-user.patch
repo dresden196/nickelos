@@ -13,7 +13,7 @@ Multiple sign-in is off for local accounts: one Chrome cannot run as two
 users.
 
 diff --git a/chrome/browser/ash/login/session/user_session_manager.cc b/chrome/browser/ash/login/session/user_session_manager.cc
-index 2dfd1970c9623..42de977d943c6 100644
+index f39bf8035f96d..e8674202c331b 100644
 --- a/chrome/browser/ash/login/session/user_session_manager.cc
 +++ b/chrome/browser/ash/login/session/user_session_manager.cc
 @@ -5,7 +5,9 @@
@@ -26,7 +26,7 @@ index 2dfd1970c9623..42de977d943c6 100644
  
  #include <algorithm>
  #include <map>
-@@ -676,6 +678,25 @@ signin::ConsentLevel GetExpectedConsentLevel(
+@@ -674,6 +676,25 @@ signin::ConsentLevel GetExpectedConsentLevel(
    return signin::ConsentLevel::kSync;
  }
  
@@ -52,7 +52,7 @@ index 2dfd1970c9623..42de977d943c6 100644
  }  // namespace
  
  // static
-@@ -882,6 +903,20 @@ void UserSessionManager::StartSession(
+@@ -829,6 +850,20 @@ void UserSessionManager::StartSession(
    if (!has_active_session)
      StartCrosSession();
  
@@ -73,7 +73,7 @@ index 2dfd1970c9623..42de977d943c6 100644
    user_manager::KnownUser known_user(&local_state_.get());
    // Note: Using `user_context_` here instead of `user_context`.
    // `CreateUserSession()` call above copies the value of `user_context`
-@@ -1356,6 +1391,17 @@ void UserSessionManager::StoreUserContextDataBeforeProfileIsCreated() {
+@@ -1309,6 +1344,17 @@ void UserSessionManager::StoreUserContextDataBeforeProfileIsCreated() {
    known_user.UpdateId(user_context_.GetAccountId());
  }
  
@@ -92,10 +92,10 @@ index 2dfd1970c9623..42de977d943c6 100644
    TRACE_EVENT0(kEventCategoryChromeOS, kEventStartCrosSession);
    BootTimesRecorder* btl = BootTimesRecorder::Get();
 diff --git a/chrome/browser/ash/login/session/user_session_manager.h b/chrome/browser/ash/login/session/user_session_manager.h
-index 3ca7b88d7c420..c9175b047198d 100644
+index 00468656658fa..61626d37a6433 100644
 --- a/chrome/browser/ash/login/session/user_session_manager.h
 +++ b/chrome/browser/ash/login/session/user_session_manager.h
-@@ -471,6 +471,11 @@ class UserSessionManager
+@@ -468,6 +468,11 @@ class UserSessionManager
    void OnRestoreActiveSessions(
        std::optional<SessionManagerClient::ActiveSessionsMap> sessions);
  

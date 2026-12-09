@@ -12,9 +12,10 @@ wallpaper you chose yourself stays as it is.
 
 ---
 diff --git a/ash/wallpaper/wallpaper_controller_impl.cc b/ash/wallpaper/wallpaper_controller_impl.cc
+index 4bef940bd670f..20636bd9cab29 100644
 --- a/ash/wallpaper/wallpaper_controller_impl.cc
 +++ b/ash/wallpaper/wallpaper_controller_impl.cc
-@@ -231,6 +231,23 @@
+@@ -231,6 +231,23 @@ std::unique_ptr<WallpaperInfo> CreateOnlineWallpaperInfo(
    return std::make_unique<WallpaperInfo>(params, *selected_variant);
  }
  
@@ -38,7 +39,7 @@ diff --git a/ash/wallpaper/wallpaper_controller_impl.cc b/ash/wallpaper/wallpape
  }  // namespace
  
  // static
-@@ -869,7 +886,8 @@
+@@ -869,7 +886,8 @@ base::FilePath WallpaperControllerImpl::GetDefaultWallpaperPath(
      const std::string_view switch_string = use_small
                                                 ? switches::kGuestWallpaperSmall
                                                 : switches::kGuestWallpaperLarge;
@@ -48,7 +49,7 @@ diff --git a/ash/wallpaper/wallpaper_controller_impl.cc b/ash/wallpaper/wallpape
    } else if (user_type == user_manager::UserType::kChild) {
      const std::string_view switch_string = use_small
                                                 ? switches::kChildWallpaperSmall
-@@ -883,7 +901,8 @@
+@@ -883,7 +901,8 @@ base::FilePath WallpaperControllerImpl::GetDefaultWallpaperPath(
      const std::string_view switch_string =
          use_small ? switches::kDefaultWallpaperSmall
                    : switches::kDefaultWallpaperLarge;
@@ -58,7 +59,7 @@ diff --git a/ash/wallpaper/wallpaper_controller_impl.cc b/ash/wallpaper/wallpape
    }
  }
  
-@@ -1555,6 +1574,14 @@
+@@ -1555,6 +1574,14 @@ void WallpaperControllerImpl::OnCheckpointChanged(
      return;
    }
  

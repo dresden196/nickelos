@@ -24,10 +24,10 @@ the environment makes the sandboxed GPU process trip its sandbox, to test
 this.
 
 diff --git a/content/browser/compositor/viz_process_transport_factory.cc b/content/browser/compositor/viz_process_transport_factory.cc
-index 53219f0aaeb84..333802380bf16 100644
+index 60ccb970ae6b4..84d687f87cbc5 100644
 --- a/content/browser/compositor/viz_process_transport_factory.cc
 +++ b/content/browser/compositor/viz_process_transport_factory.cc
-@@ -269,6 +269,9 @@ void VizProcessTransportFactory::DisableGpuCompositing(
+@@ -304,6 +304,9 @@ void VizProcessTransportFactory::DisableGpuCompositing(
    // A fatal error has occurred and we can't fall back to software compositing
    // on CrOS. These can be unrecoverable hardware errors, or bugs that should
    // not happen. Crash the browser process to reset everything.
@@ -38,7 +38,7 @@ index 53219f0aaeb84..333802380bf16 100644
  #else
    if (base::CommandLine::ForCurrentProcess()->HasSwitch(
 diff --git a/content/browser/gpu/gpu_process_host.cc b/content/browser/gpu/gpu_process_host.cc
-index 1b29f20028bf2..9b8f605ea53ca 100644
+index b40f374b35e15..c215065368197 100644
 --- a/content/browser/gpu/gpu_process_host.cc
 +++ b/content/browser/gpu/gpu_process_host.cc
 @@ -33,6 +33,14 @@
@@ -74,7 +74,7 @@ index 1b29f20028bf2..9b8f605ea53ca 100644
  // RESULT_CODE_HUNG is expected to be the same in both
  // content/public/common/result_codes.h and gpu/ipc/common/result_codes.h
  static_assert(RESULT_CODE_HUNG == static_cast<int>(gpu::RESULT_CODE_HUNG),
-@@ -740,6 +759,46 @@ GpuProcessHost* GpuProcessHost::FromID(int host_id) {
+@@ -732,6 +751,46 @@ GpuProcessHost* GpuProcessHost::FromID(int host_id) {
  }
  
  // static
@@ -121,7 +121,7 @@ index 1b29f20028bf2..9b8f605ea53ca 100644
  int GpuProcessHost::GetGpuCrashCount() {
    return static_cast<int>(base::subtle::NoBarrier_Load(&gpu_crash_count_));
  }
-@@ -1060,6 +1119,9 @@ void GpuProcessHost::DidInitialize(
+@@ -1052,6 +1111,9 @@ void GpuProcessHost::DidInitialize(
      const std::optional<gpu::GPUInfo>& gpu_info_for_hardware_gpu,
      const std::optional<gpu::GpuFeatureInfo>& gpu_feature_info_for_hardware_gpu,
      const gfx::GpuExtraInfo& gpu_extra_info) {
@@ -131,7 +131,7 @@ index 1b29f20028bf2..9b8f605ea53ca 100644
    if (GetGpuCrashCount() > 0) {
      LOG(WARNING) << "Reinitialized the GPU process after a crash. The reported "
                      "initialization time was "
-@@ -1341,6 +1403,20 @@ bool GpuProcessHost::LaunchGpuProcess() {
+@@ -1333,6 +1395,20 @@ bool GpuProcessHost::LaunchGpuProcess() {
  #endif
  
    cmd_line->AppendSwitchASCII(switches::kProcessType, switches::kGpuProcess);
@@ -183,7 +183,7 @@ index 7e1e15d87a205..302f1260181fc 100644
    static base::subtle::Atomic32 gpu_crash_count_;
    static bool crashed_before_;
 diff --git a/content/gpu/gpu_main.cc b/content/gpu/gpu_main.cc
-index 543e347e14cf2..65d0ced4fc4a0 100644
+index 3448a2c75b7ab..e6c4e8d24ffb3 100644
 --- a/content/gpu/gpu_main.cc
 +++ b/content/gpu/gpu_main.cc
 @@ -5,6 +5,10 @@
@@ -197,7 +197,7 @@ index 543e347e14cf2..65d0ced4fc4a0 100644
  
  #include <memory>
  #include <tuple>
-@@ -570,6 +574,15 @@ bool StartSandboxLinux(gpu::GpuWatchdogThread* watchdog_thread,
+@@ -595,6 +599,15 @@ bool StartSandboxLinux(gpu::GpuWatchdogThread* watchdog_thread,
            *base::CommandLine::ForCurrentProcess()),
        base::BindOnce(GpuPreSandboxHook), sandbox_options);
  

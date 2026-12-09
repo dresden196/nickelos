@@ -25,10 +25,10 @@ food and origami animals, 96 px), the same artwork under the same names.
   A photo of one's own stays in Settings (Personalization), after setup.
 
 diff --git a/ash/ash_prefs.cc b/ash/ash_prefs.cc
-index b6dedc4df7dac..2bf46b75629c9 100644
+index 5c0783886ad2e..266a9ba0e8d68 100644
 --- a/ash/ash_prefs.cc
 +++ b/ash/ash_prefs.cc
-@@ -264,6 +264,7 @@ void RegisterProfilePrefs(PrefRegistrySimple* registry,
+@@ -263,6 +263,7 @@ void RegisterProfilePrefs(PrefRegistrySimple* registry,
  void RegisterLocalStatePrefs(PrefRegistrySimple* registry, bool for_test) {
    registry->RegisterStringPref(prefs::kNickelSetupPendingExperience,
                                 std::string());

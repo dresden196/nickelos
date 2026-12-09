@@ -20,10 +20,10 @@ StorageHandler sends the drives (onNickelDrivesUpdated) with their mount
 state, as cros-disks reported it, so Chrome never looks into a drive.
 
 diff --git a/chrome/browser/ash/file_manager/volume_manager.cc b/chrome/browser/ash/file_manager/volume_manager.cc
-index 2670bd62d9aab..3540ce5b99e21 100644
+index 18db2a58e8770..f128479f0ceb1 100644
 --- a/chrome/browser/ash/file_manager/volume_manager.cc
 +++ b/chrome/browser/ash/file_manager/volume_manager.cc
-@@ -37,6 +37,7 @@
+@@ -38,6 +38,7 @@
  #include "chrome/browser/ash/file_manager/snapshot_manager.h"
  #include "chrome/browser/ash/file_manager/volume_manager_factory.h"
  #include "chrome/browser/ash/file_manager/volume_manager_observer.h"
@@ -31,7 +31,7 @@ index 2670bd62d9aab..3540ce5b99e21 100644
  #include "chrome/browser/ash/policy/skyvault/local_files_migration_manager.h"
  #include "chrome/browser/ash/policy/skyvault/policy_utils.h"
  #include "chrome/browser/ash/profiles/profile_helper.h"
-@@ -202,6 +203,28 @@ ash::MountAccessMode GetExternalStorageAccessMode(
+@@ -203,6 +204,28 @@ ash::MountAccessMode GetExternalStorageAccessMode(
               : ash::MountAccessMode::kReadWrite;
  }
  
@@ -60,7 +60,7 @@ index 2670bd62d9aab..3540ce5b99e21 100644
  void RecordDownloadsDiskUsageStats(base::FilePath downloads_path) {
    constexpr int64_t kOneMiB = 1024 * 1024;
    // For now assume a maximum bucket size of 512GB, which exceeds all current
-@@ -389,6 +412,18 @@ void VolumeManager::Initialize() {
+@@ -390,6 +413,18 @@ void VolumeManager::Initialize() {
        disks::prefs::kExternalStorageAllowlist,
        base::BindRepeating(&VolumeManager::OnExternalStorageAllowlistChanged,
                            weak_ptr_factory_.GetWeakPtr()));
@@ -79,7 +79,7 @@ index 2670bd62d9aab..3540ce5b99e21 100644
  
    // Subscribe to storage monitor for MTP notifications.
    if (storage_monitor::StorageMonitor::GetInstance()) {
-@@ -712,7 +747,8 @@ void VolumeManager::OnAutoMountableDiskEvent(
+@@ -713,7 +748,8 @@ void VolumeManager::OnAutoMountableDiskEvent(
        }
  
        bool mounting = false;
@@ -89,7 +89,7 @@ index 2670bd62d9aab..3540ce5b99e21 100644
          const auto device_id = policy::DeviceId::FromDisk(&disk);
          if (policy::ExternalStoragePolicyController::IsDeviceDisabled(
                  CHECK_DEREF(profile_->GetPrefs()), device_id)) {
-@@ -725,8 +761,8 @@ void VolumeManager::OnAutoMountableDiskEvent(
+@@ -726,8 +762,8 @@ void VolumeManager::OnAutoMountableDiskEvent(
          // Initiate disk mount operation. MountPath auto-detects the filesystem
          // format if the second argument is empty.
          disk_mount_manager_->MountPath(
@@ -100,7 +100,7 @@ index 2670bd62d9aab..3540ce5b99e21 100644
              GetExternalStorageAccessMode(profile_, device_id),
              base::DoNothing());
          mounting = true;
-@@ -1141,6 +1177,89 @@ void VolumeManager::OnExternalStorageAllowlistChanged() {
+@@ -1142,6 +1178,89 @@ void VolumeManager::OnExternalStorageAllowlistChanged() {
    OnExternalStorageReadOnlyChanged();
  }
  
@@ -254,10 +254,10 @@ index f9afa521bfb13..8f08ece5ec35c 100644
  inline constexpr char kAppDesktopFileIdKey[] = "desktop_file_id";
  inline constexpr char kAppExtensionsKey[] = "extensions";
 diff --git a/chrome/browser/extensions/api/settings_private/prefs_util.cc b/chrome/browser/extensions/api/settings_private/prefs_util.cc
-index 7df1b4bb30731..6e21d16d6610a 100644
+index c1c5a36431534..091505ff82512 100644
 --- a/chrome/browser/extensions/api/settings_private/prefs_util.cc
 +++ b/chrome/browser/extensions/api/settings_private/prefs_util.cc
-@@ -946,6 +946,10 @@ const PrefsUtil::TypedPrefMap& PrefsUtil::GetAllowlistedKeys() {
+@@ -954,6 +954,10 @@ const PrefsUtil::TypedPrefMap& PrefsUtil::GetAllowlistedKeys() {
        settings_api::PrefType::kList;
    (*s_allowlist)[guest_os::prefs::kNickelX11KeyForwarding] =
        settings_api::PrefType::kBoolean;
@@ -346,7 +346,7 @@ index 1775e6bb6d397..029e9888fc0a0 100644
 +  </div>
 +</cr-dialog>
 diff --git a/chrome/browser/resources/ash/settings/device_page/storage.ts b/chrome/browser/resources/ash/settings/device_page/storage.ts
-index a4dabcbfd6493..e71340efcd7b9 100644
+index 34e34a07812b4..2dd1966921260 100644
 --- a/chrome/browser/resources/ash/settings/device_page/storage.ts
 +++ b/chrome/browser/resources/ash/settings/device_page/storage.ts
 @@ -2,7 +2,10 @@
@@ -360,10 +360,10 @@ index a4dabcbfd6493..e71340efcd7b9 100644
  import 'chrome://resources/ash/common/cr_elements/cr_link_row/cr_link_row.js';
  import 'chrome://resources/ash/common/cr_elements/cr_shared_vars.css.js';
  import 'chrome://resources/ash/common/cr_elements/icons.html.js';
-@@ -11,10 +14,13 @@ import '../settings_shared.css.js';
+@@ -10,10 +13,13 @@ import 'chrome://resources/polymer/v3_0/iron-icon/iron-icon.js';
+ import '../settings_shared.css.js';
  import './storage_external.js';
  
- import {PrefsMixin} from '/shared/settings/prefs/prefs_mixin.js';
 +import type {CrDialogElement} from 'chrome://resources/ash/common/cr_elements/cr_dialog/cr_dialog.js';
  import type {CrLinkRowElement} from 'chrome://resources/ash/common/cr_elements/cr_link_row/cr_link_row.js';
 +import type {CrToggleElement} from 'chrome://resources/ash/common/cr_elements/cr_toggle/cr_toggle.js';
@@ -512,7 +512,7 @@ index a4dabcbfd6493..e71340efcd7b9 100644
  
  declare global {
 diff --git a/chrome/browser/ui/webui/ash/settings/pages/storage/BUILD.gn b/chrome/browser/ui/webui/ash/settings/pages/storage/BUILD.gn
-index 64a1645490c34..5368bc95d3d6e 100644
+index 7a5438b0db76a..b45f61ebe7008 100644
 --- a/chrome/browser/ui/webui/ash/settings/pages/storage/BUILD.gn
 +++ b/chrome/browser/ui/webui/ash/settings/pages/storage/BUILD.gn
 @@ -40,6 +40,7 @@ static_library("storage") {
@@ -521,10 +521,10 @@ index 64a1645490c34..5368bc95d3d6e 100644
      "//ui/base",
 +    "//ui/chromeos/strings:strings_grit",
    ]
+ }
  
-   allow_circular_includes_from =
 diff --git a/chrome/browser/ui/webui/ash/settings/pages/storage/device_storage_handler.cc b/chrome/browser/ui/webui/ash/settings/pages/storage/device_storage_handler.cc
-index fd8a2e865f9d0..3161882d06cd5 100644
+index 3cb0f308ea8d5..5f1c3a2de1e1b 100644
 --- a/chrome/browser/ui/webui/ash/settings/pages/storage/device_storage_handler.cc
 +++ b/chrome/browser/ui/webui/ash/settings/pages/storage/device_storage_handler.cc
 @@ -106,6 +106,10 @@ void StorageHandler::RegisterMessages() {
@@ -538,7 +538,7 @@ index fd8a2e865f9d0..3161882d06cd5 100644
    web_ui()->RegisterMessageCallback(
        "openBrowsingDataSettings",
        base::BindRepeating(&StorageHandler::HandleOpenBrowsingDataSettings,
-@@ -251,6 +255,46 @@ void StorageHandler::UpdateExternalStorages() {
+@@ -252,6 +256,46 @@ void StorageHandler::UpdateExternalStorages() {
    FireWebUIListener("onExternalStoragesUpdated", devices);
  }
  
@@ -585,7 +585,7 @@ index fd8a2e865f9d0..3161882d06cd5 100644
  void StorageHandler::OnArcPlayStoreEnabledChanged(bool enabled) {
    base::DictValue update;
    update.Set(kIsExternalStorageEnabled, IsExternalStorageEnabled(profile_));
-@@ -265,6 +309,8 @@ void StorageHandler::OnMountEvent(
+@@ -266,6 +310,8 @@ void StorageHandler::OnMountEvent(
      return;
    }
  
@@ -646,10 +646,10 @@ index e7be9f6970d2d..f3ea76269e54a 100644
    html_source->AddLocalizedStrings(kStorageStrings);
  
 diff --git a/ui/chromeos/ui_chromeos_strings.grd b/ui/chromeos/ui_chromeos_strings.grd
-index 61d5df8700019..0586fa8a9587e 100644
+index 6fee08de735fc..0c848993c6920 100644
 --- a/ui/chromeos/ui_chromeos_strings.grd
 +++ b/ui/chromeos/ui_chromeos_strings.grd
-@@ -2007,6 +2007,31 @@
+@@ -2010,6 +2010,31 @@
        <message name="IDS_SETTINGS_NICKEL_X11_KEYS_DESCRIPTION" desc="NickelOS: under the switch that lets older (X11) Linux apps see shortcut keys while other windows have the focus: what it is for and what those apps see.">
          Lets apps such as Discord use push-to-talk while you're in other windows. They see keys pressed with Ctrl, Alt or Search and function keys, never what you type.
        </message>

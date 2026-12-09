@@ -54,6 +54,14 @@ setup_account() {
 		# Why an account wasn't made (signin-fatal-error, 17.4's release
 		# check): the account service's and cryptohome's last words.
 		vm "grep -hE 'nickel-accounts|cryptohomed|ERROR.*(login|auth)' /var/log/messages | tail -6 | cut -c1-200" | sed 's/^/  /'
+		# The whole of it kept on the host, with the crash files: the VMs
+		# are snapshots, and bug 30's cryptohome failure on 27.2's
+		# unified-update left only the lines cut above.
+		local keep="${V:-/srv/nickel/vmtest}/crash/$tag-setup-$try"
+		mkdir -p "$keep"
+		vm "grep -hE 'cryptohom|mount|minijail|crash_reporter|nickel-accounts' /var/log/messages" >"$keep/messages.txt" 2>/dev/null
+		vm 'cd /var/spool/crash 2>/dev/null && ls | grep -E "\.(core|dmp|meta|log)$" | tar -cf - -T - 2>/dev/null' |
+			tar -C "$keep" -xf - 2>/dev/null
 	done
 	return 1
 }

@@ -36,7 +36,7 @@ What any Linux app can now do, as on KDE: read the clipboard while it
 changes, without being in front.
 
 diff --git a/components/exo/seat.cc b/components/exo/seat.cc
-index 69d5a29..2358fc8 100644
+index 69d5a29733a12..2358fc8a6fdcd 100644
 --- a/components/exo/seat.cc
 +++ b/components/exo/seat.cc
 @@ -221,8 +221,11 @@ bool Seat::IsDragDropOperationInProgress() const {
@@ -66,7 +66,7 @@ index 69d5a29..2358fc8 100644
        base::MakeRefCounted<RefCountedScopedClipboardWriter>(endpoint_type);
  
 diff --git a/components/exo/wayland/BUILD.gn b/components/exo/wayland/BUILD.gn
-index e5042cc..2585448 100644
+index e5042cc56c230..2585448a895f8 100644
 --- a/components/exo/wayland/BUILD.gn
 +++ b/components/exo/wayland/BUILD.gn
 @@ -137,6 +137,8 @@ source_set("wayland") {
@@ -89,7 +89,7 @@ index e5042cc..2585448 100644
      "//third_party/wayland-protocols:secure_output_protocol",
 diff --git a/components/exo/wayland/nickel_data_control.cc b/components/exo/wayland/nickel_data_control.cc
 new file mode 100644
-index 0000000..20415d4
+index 0000000000000..20415d4309982
 --- /dev/null
 +++ b/components/exo/wayland/nickel_data_control.cc
 @@ -0,0 +1,397 @@
@@ -492,7 +492,7 @@ index 0000000..20415d4
 +}  // namespace exo::wayland
 diff --git a/components/exo/wayland/nickel_data_control.h b/components/exo/wayland/nickel_data_control.h
 new file mode 100644
-index 0000000..f44b8cb
+index 0000000000000..f44b8cbc2df37
 --- /dev/null
 +++ b/components/exo/wayland/nickel_data_control.h
 @@ -0,0 +1,34 @@
@@ -531,7 +531,7 @@ index 0000000..f44b8cb
 +
 +#endif  // COMPONENTS_EXO_WAYLAND_NICKEL_DATA_CONTROL_H_
 diff --git a/components/exo/wayland/server.cc b/components/exo/wayland/server.cc
-index 0240fea..dfaf4bd 100644
+index 0240fea6961d3..dfaf4bd98b221 100644
 --- a/components/exo/wayland/server.cc
 +++ b/components/exo/wayland/server.cc
 @@ -12,6 +12,7 @@
@@ -590,11 +590,11 @@ index 0240fea..dfaf4bd 100644
    zcr_text_input_extension_data_ =
        std::make_unique<WaylandTextInputExtension>();
 diff --git a/third_party/wayland-protocols/BUILD.gn b/third_party/wayland-protocols/BUILD.gn
-index 7beb117..cebba11 100644
+index 071994748e51d..2876c1f85af29 100644
 --- a/third_party/wayland-protocols/BUILD.gn
 +++ b/third_party/wayland-protocols/BUILD.gn
-@@ -237,6 +237,18 @@ wayland_protocol("xdg_toplevel_icon_protocol") {
-   sources = [ "src/staging/xdg-toplevel-icon/xdg-toplevel-icon-v1.xml" ]
+@@ -258,6 +258,18 @@ wayland_protocol("xdg_toplevel_tag_protocol") {
+   sources = [ "src/staging/xdg-toplevel-tag/xdg-toplevel-tag-v1.xml" ]
  }
  
 +# NickelOS: data control, for Linux apps (components/exo/wayland/
@@ -614,7 +614,7 @@ index 7beb117..cebba11 100644
  wayland_protocol("xx_session_management_protocol") {
 diff --git a/third_party/wayland-protocols/wlr/wlr-data-control-unstable-v1.xml b/third_party/wayland-protocols/wlr/wlr-data-control-unstable-v1.xml
 new file mode 100644
-index 0000000..75e8671
+index 0000000000000..75e8671b0deff
 --- /dev/null
 +++ b/third_party/wayland-protocols/wlr/wlr-data-control-unstable-v1.xml
 @@ -0,0 +1,278 @@

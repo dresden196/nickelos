@@ -1,6 +1,6 @@
 title: Troubleshooting
 order: 120
-summary: When something goes wrong on NickelOS. Where the logs and crash reports are, and fixes for the usual problems with apps, the launcher, Gentoo, sound, graphics, drives and updates.
+summary: When something goes wrong on NickelOS. Where the logs and crash reports are, and fixes for the usual problems with apps, Gentoo, sound and graphics.
 ---
 # Troubleshooting
 

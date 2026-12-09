@@ -11,9 +11,10 @@ Subject: [PATCH] NickelOS: About's menu line without "help"; My Images without
 
 ---
 diff --git a/chrome/app/os_settings_strings.grdp b/chrome/app/os_settings_strings.grdp
+index 4f6c3743d0aa0..71fc4bb0d772f 100644
 --- a/chrome/app/os_settings_strings.grdp
 +++ b/chrome/app/os_settings_strings.grdp
-@@ -62,7 +62,7 @@
+@@ -61,7 +61,7 @@
  
    <!-- About (OS Settings) -->
    <message name="IDS_OS_SETTINGS_ABOUT_CHROMEOS_MENU_ITEM_DESCRIPTION" desc="Description for the About ChromeOS menu item in the left menu.">
@@ -23,9 +24,10 @@ diff --git a/chrome/app/os_settings_strings.grdp b/chrome/app/os_settings_string
    <message name="IDS_OS_SETTINGS_ABOUT_PAGE_BUILD_DETAILS" desc="Label of the row button that clicks into Build details">
      Build details
 diff --git a/chrome/browser/ash/wallpaper/wallpaper_enumerator.cc b/chrome/browser/ash/wallpaper/wallpaper_enumerator.cc
+index e1f397a3d1559..40423695e9476 100644
 --- a/chrome/browser/ash/wallpaper/wallpaper_enumerator.cc
 +++ b/chrome/browser/ash/wallpaper/wallpaper_enumerator.cc
-@@ -37,6 +37,17 @@
+@@ -37,6 +37,17 @@ void EnumerateFiles(const base::FilePath& path,
    for (base::FilePath image_path = image_enumerator.Next();
         !image_path.empty() && out->size() < kMaximumImageCount;
         image_path = image_enumerator.Next()) {

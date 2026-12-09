@@ -12,10 +12,10 @@ device itself, as the session user, on the same files: they get the
 file's own path as a file: URL, nothing to share or translate.
 
 diff --git a/chrome/browser/ash/exo/chrome_security_delegate.cc b/chrome/browser/ash/exo/chrome_security_delegate.cc
-index ff2020575c8d2..729f3c4dc68ff 100644
+index d74d34f52fa26..1aeda4d895b12 100644
 --- a/chrome/browser/ash/exo/chrome_security_delegate.cc
 +++ b/chrome/browser/ash/exo/chrome_security_delegate.cc
-@@ -217,8 +217,12 @@ void ShareAndTranslateHostToVM(
+@@ -216,8 +216,12 @@ void ShareAndTranslateHostToVM(
          continue;
        }
      } else {

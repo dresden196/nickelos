@@ -1,0 +1,25 @@
+From: dresden196 <50474030+dresden196@users.noreply.github.com>
+Subject: [PATCH] NickelOS: the graphics tablet page types its element for tsgo
+
+Chrome 159's TypeScript compiler (tsgo 7.0.2) stops NickelOS's build at
+GetSelectedGraphicsTabletUrl: "'closestTablet' is possibly 'null'". The
+variable is declared HTMLElement|null and set from castExists(), which
+already asserts the element exists; tsgo doesn't narrow it there.
+closest<HTMLElement>() gives castExists the element's type directly. Types
+only: what runs is the same.
+
+diff --git a/chrome/browser/resources/ash/settings/device_page/graphics_tablet_subpage.ts b/chrome/browser/resources/ash/settings/device_page/graphics_tablet_subpage.ts
+index f3a41f5fe8d81..e38b80a9658b9 100644
+--- a/chrome/browser/resources/ash/settings/device_page/graphics_tablet_subpage.ts
++++ b/chrome/browser/resources/ash/settings/device_page/graphics_tablet_subpage.ts
+@@ -181,8 +181,8 @@ export class SettingsGraphicsTabletSubpageElement extends
+ 
+   private getSelectedGraphicsTabletUrl(e: PointerEvent): URLSearchParams {
+     const customizeTabletButton = cast(e.target, CrLinkRowElement);
+-    const closestTablet: HTMLElement|null =
+-        castExists(customizeTabletButton.closest('.device'));
++    const closestTablet =
++        castExists(customizeTabletButton.closest<HTMLElement>('.device'));
+     const graphicsTabletId = closestTablet.getAttribute('data-evdev-id')!;
+     this.deviceId = Number(graphicsTabletId);
+     return new URLSearchParams({

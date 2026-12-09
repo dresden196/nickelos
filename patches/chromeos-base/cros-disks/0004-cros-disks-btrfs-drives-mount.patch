@@ -1,0 +1,30 @@
+From: dresden196 <50474030+dresden196@users.noreply.github.com>
+Subject: [PATCH] cros-disks: btrfs drives mount
+
+Fedora (Silverblue too) and openSUSE install on btrfs, and cros-disks
+knew no btrfs mounter, so a disk from either, a USB drive or another
+system's partitions in the same PC, didn't open in Files and wasn't among
+the Other drives. btrfs mounts like ext4 (the files keep their own
+owners), the whole filesystem (subvolid=5), so a distribution's root and
+home subvolumes both show. The kernel has btrfs built in
+(nickel-kernel.bashrc).
+
+---
+diff -ruN a/cros-disks/disk_manager.cc b/cros-disks/disk_manager.cc
+--- a/cros-disks/disk_manager.cc
++++ b/cros-disks/disk_manager.cc
+@@ -336,6 +336,14 @@
+     mounters_[s] = std::make_unique<SystemMounter>(
+         platform(), s, read_write, Options{"errors=remount-ro"});
+   }
++
++  // NickelOS: btrfs, which Fedora (Silverblue too) and openSUSE install on,
++  // so their disks open in Files and under Other drives. The whole
++  // filesystem is mounted (subvolid=5): a distribution's root and home are
++  // subvolumes in it (Fedora's root and home, openSUSE's @ and @home), and
++  // openSUSE's default subvolume is a snapshot of its root alone.
++  mounters_["btrfs"] = std::make_unique<SystemMounter>(
++      platform(), "btrfs", read_write, Options{"subvolid=5"});
+ }
+ 
+ bool DiskManager::CanMount(const std::string& source_path) const {

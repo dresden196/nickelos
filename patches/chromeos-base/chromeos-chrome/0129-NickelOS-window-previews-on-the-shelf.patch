@@ -13,10 +13,10 @@ off by default. Tried on a test PC with the feature turned on by hand:
 the menu's previews show for the browser's windows.
 
 diff --git a/ash/constants/ash_features.cc b/ash/constants/ash_features.cc
-index 280a031..2d46212 100644
+index de41d191f05eb..e55ed6e245634 100644
 --- a/ash/constants/ash_features.cc
 +++ b/ash/constants/ash_features.cc
-@@ -1812,7 +1812,8 @@ BASE_FEATURE(kWifiSyncUploadProxyConfigs, base::FEATURE_DISABLED_BY_DEFAULT);
+@@ -1703,7 +1703,8 @@ BASE_FEATURE(kWifiSyncUploadProxyConfigs, base::FEATURE_DISABLED_BY_DEFAULT);
  BASE_FEATURE(kWifiSyncApplyProxyConfigs, base::FEATURE_DISABLED_BY_DEFAULT);
  
  // Enables window preview on hover for shelf app icons and menu items.

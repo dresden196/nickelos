@@ -48,17 +48,17 @@ index cd1661816b613..ecc704e9a197c 100644
        borealis_apps_ = std::make_unique<BorealisApps>(proxy_);
        borealis_apps_->Initialize();
 diff --git a/chrome/browser/ash/crostini/BUILD.gn b/chrome/browser/ash/crostini/BUILD.gn
-index 15381ffbdd27b..4067a2a5be9e3 100644
+index 4c8605b03e35b..714e52cf54fed 100644
 --- a/chrome/browser/ash/crostini/BUILD.gn
 +++ b/chrome/browser/ash/crostini/BUILD.gn
-@@ -118,6 +118,7 @@ static_library("crostini") {
+@@ -115,6 +115,7 @@ static_library("crostini") {
      "//chrome/common:constants",
      "//chromeos/ash/components/browser_context_helper",
      "//chromeos/ash/components/browser_delegate",
 +    "//chromeos/ash/components/dbus",
      "//chromeos/ash/components/dbus/anomaly_detector",
      "//chromeos/ash/components/dbus/anomaly_detector:proto",
-     "//chromeos/ash/components/dbus/concierge",
+     "//chromeos/ash/components/dbus/chunneld",
 @@ -142,6 +143,7 @@ static_library("crostini") {
      "//components/pref_registry",
      "//components/prefs",
@@ -242,7 +242,7 @@ index d9e3162170062..729544ed3d5d5 100644
                .WithSystem(ProfileSelection::kNone)
                .Build()) {}
 diff --git a/chrome/browser/ash/guest_os/guest_os_registry_service.cc b/chrome/browser/ash/guest_os/guest_os_registry_service.cc
-index 0f631a6e44a8e..2c48dacfbbcdb 100644
+index ae67a3b952174..1b5e127a251b3 100644
 --- a/chrome/browser/ash/guest_os/guest_os_registry_service.cc
 +++ b/chrome/browser/ash/guest_os/guest_os_registry_service.cc
 @@ -38,6 +38,7 @@
@@ -253,7 +253,7 @@ index 0f631a6e44a8e..2c48dacfbbcdb 100644
  #include "chrome/browser/ash/guest_os/guest_os_pref_names.h"
  #include "chrome/browser/ash/guest_os/guest_os_shelf_utils.h"
  #include "chrome/browser/ash/guest_os/public/types.h"
-@@ -550,11 +551,14 @@ std::map<std::string, GuestOsRegistryService::Registration>
+@@ -551,11 +552,14 @@ std::map<std::string, GuestOsRegistryService::Registration>
  GuestOsRegistryService::GetEnabledApps() const {
    bool crostini_enabled =
        crostini::CrostiniFeatures::Get()->IsEnabled(profile_);
@@ -272,7 +272,7 @@ index 0f631a6e44a8e..2c48dacfbbcdb 100644
      return {};
    }
  
-@@ -563,7 +567,9 @@ GuestOsRegistryService::GetEnabledApps() const {
+@@ -564,7 +568,9 @@ GuestOsRegistryService::GetEnabledApps() const {
      bool enabled = false;
      switch (it->second.VmType()) {
        case VmType::TERMINA:
@@ -312,10 +312,10 @@ index 69c973f14f408..95ab86444be33 100644
                .WithSystem(ProfileSelection::kNone)
                .Build()) {}
 diff --git a/chrome/browser/ash/guest_os/guest_os_shelf_utils.cc b/chrome/browser/ash/guest_os/guest_os_shelf_utils.cc
-index 6fe976dc60cd2..51e92f802e06d 100644
+index acf33f8324fee..309222f4bbd8d 100644
 --- a/chrome/browser/ash/guest_os/guest_os_shelf_utils.cc
 +++ b/chrome/browser/ash/guest_os/guest_os_shelf_utils.cc
-@@ -41,6 +41,10 @@ constexpr std::string_view kWmClassPrefix = "wmclass.";
+@@ -42,6 +42,10 @@ constexpr std::string_view kWmClassPrefix = "wmclass.";
  // TODO(b/267377562): Borealis windows have a hardcoded "borealis" token.
  constexpr std::string_view kBorealisToken = "borealis";
  
@@ -323,10 +323,10 @@ index 6fe976dc60cd2..51e92f802e06d 100644
 +constexpr char kNickelVmName[] = "nickel";
 +constexpr char kNickelContainerName[] = "host";
 +
- const std::string* GetAppNameForWMClass(std::string_view wmclass) {
+ std::optional<std::string_view> GetAppNameForWMClass(std::string_view wmclass) {
    // A hard-coded mapping from WMClass to app names.
    // This is used to deal with the Linux apps that don't specify the correct
-@@ -220,6 +224,17 @@ std::string GetGuestOsShelfAppId(Profile* profile,
+@@ -223,6 +227,17 @@ std::string GetGuestOsShelfAppId(Profile* profile,
    // If the window_id does not follow the expected format, return a generic id.
    if (!base::StartsWith(*window_app_id, kGuestOsWindowAppIdPrefix,
                          base::CompareCase::SENSITIVE)) {
@@ -345,10 +345,10 @@ index 6fe976dc60cd2..51e92f802e06d 100644
                 << " provided is not prefixed with "
                 << kGuestOsWindowAppIdPrefix;
 diff --git a/chrome/browser/ui/ash/shelf/app_service/app_service_app_window_shelf_controller.cc b/chrome/browser/ui/ash/shelf/app_service/app_service_app_window_shelf_controller.cc
-index 9815e6e14880e..e7f3e82729234 100644
+index 2835e0c5d27b4..54b4fb0322937 100644
 --- a/chrome/browser/ui/ash/shelf/app_service/app_service_app_window_shelf_controller.cc
 +++ b/chrome/browser/ui/ash/shelf/app_service/app_service_app_window_shelf_controller.cc
-@@ -84,7 +84,8 @@ AppServiceAppWindowShelfController::AppServiceAppWindowShelfController(
+@@ -83,7 +83,8 @@ AppServiceAppWindowShelfController::AppServiceAppWindowShelfController(
      arc_tracker_ = std::make_unique<AppServiceAppWindowArcTracker>(this);
    }
  

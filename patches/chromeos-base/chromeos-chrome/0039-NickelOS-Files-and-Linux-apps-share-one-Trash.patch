@@ -1,8 +1,8 @@
 diff --git a/chrome/browser/ash/file_manager/file_manager_string_util.cc b/chrome/browser/ash/file_manager/file_manager_string_util.cc
-index 738f6a76f2b42..79722e04a6295 100644
+index 1e5cfe6fef0c1..a939f0082517d 100644
 --- a/chrome/browser/ash/file_manager/file_manager_string_util.cc
 +++ b/chrome/browser/ash/file_manager/file_manager_string_util.cc
-@@ -19,6 +19,7 @@
+@@ -20,6 +20,7 @@
  #include "chrome/browser/ash/bruschetta/bruschetta_util.h"
  #include "chrome/browser/ash/crostini/crostini_features.h"
  #include "chrome/browser/ash/crostini/crostini_util.h"
@@ -10,10 +10,10 @@ index 738f6a76f2b42..79722e04a6295 100644
  #include "chrome/browser/ash/drive/file_system_util.h"
  #include "chrome/browser/ash/guest_os/guest_os_share_path.h"
  #include "chrome/browser/ash/guest_os/guest_os_share_path_factory.h"
-@@ -1314,6 +1315,12 @@ void AddFileManagerFeatureStrings(
+@@ -1294,6 +1295,12 @@ void AddFileManagerFeatureStrings(
+   dict->Set("ARC_VM_ENABLED", arc::IsArcVmEnabled());
+   dict->Set("FILES_LOCAL_IMAGE_SEARCH",
              ash::features::IsFilesLocalImageSearchEnabled());
-   dict->Set("FILES_TRASH_DRIVE_ENABLED",
-             base::FeatureList::IsEnabled(ash::features::kFilesTrashDrive));
 +  // NickelOS: My files is the Linux home, whose trash Files shares with
 +  // Linux apps (trash::GenerateEnabledTrashLocationsForProfile).
 +  const base::FilePath my_files =
@@ -24,18 +24,18 @@ index 738f6a76f2b42..79722e04a6295 100644
    dict->Set("GUEST_OS", true);
  
 diff --git a/chrome/browser/ash/file_manager/trash_common_util.cc b/chrome/browser/ash/file_manager/trash_common_util.cc
-index 947bc3d7701f3..4988c9bea2ccd 100644
+index b5d5023ecdf5d..6fda570a05e88 100644
 --- a/chrome/browser/ash/file_manager/trash_common_util.cc
 +++ b/chrome/browser/ash/file_manager/trash_common_util.cc
-@@ -7,6 +7,7 @@
- #include "ash/constants/ash_features.h"
+@@ -6,6 +6,7 @@
+ 
  #include "ash/constants/ash_pref_names.h"
  #include "chrome/browser/ash/crostini/crostini_manager.h"
 +#include "chrome/browser/ash/crostini/crostini_util.h"
- #include "chrome/browser/ash/drive/drive_integration_service.h"
- #include "chrome/browser/ash/drive/drive_integration_service_factory.h"
  #include "chrome/browser/ash/file_manager/path_util.h"
-@@ -17,6 +18,7 @@
+ #include "chrome/browser/ash/file_manager/volume_manager.h"
+ #include "chrome/browser/ash/policy/skyvault/policy_utils.h"
+@@ -14,6 +15,7 @@
  namespace file_manager::trash {
  
  constexpr char kTrashFolderName[] = ".Trash";
@@ -43,7 +43,7 @@ index 947bc3d7701f3..4988c9bea2ccd 100644
  constexpr char kInfoFolderName[] = "info";
  constexpr char kFilesFolderName[] = "files";
  constexpr char kTrashInfoExtension[] = ".trashinfo";
-@@ -65,20 +67,36 @@ const base::FilePath GenerateTrashPath(const base::FilePath& trash_path,
+@@ -62,20 +64,36 @@ const base::FilePath GenerateTrashPath(const base::FilePath& trash_path,
  TrashPathsMap GenerateEnabledTrashLocationsForProfile(Profile* profile) {
    TrashPathsMap enabled_trash_locations;
  
@@ -92,8 +92,8 @@ index 947bc3d7701f3..4988c9bea2ccd 100644
 +            util::GetDownloadsFolderForProfile(profile).BaseName()));
 +  }
  
-   if (base::FeatureList::IsEnabled(ash::features::kFilesTrashDrive)) {
-     auto* integration_service =
+   return enabled_trash_locations;
+ }
 diff --git a/chrome/browser/ash/file_manager/trash_info_validator.cc b/chrome/browser/ash/file_manager/trash_info_validator.cc
 index 336539371a670..5300b13d13852 100644
 --- a/chrome/browser/ash/file_manager/trash_info_validator.cc
@@ -166,10 +166,19 @@ index f1a6ce223a4c9..ac59a01bc1433 100644
        !base::Time::FromUTCString(std::string(line).c_str(), &date)) {
      LOG(ERROR) << "Cannot parse date";
 diff --git a/ui/file_manager/file_manager/common/js/trash.ts b/ui/file_manager/file_manager/common/js/trash.ts
-index 6d5b98b1fd3ba..b14603a350e2c 100644
+index b783097d44fe3..7ab9ab11abbdd 100644
 --- a/ui/file_manager/file_manager/common/js/trash.ts
 +++ b/ui/file_manager/file_manager/common/js/trash.ts
-@@ -51,17 +51,28 @@ export class TrashConfig {
+@@ -19,6 +19,8 @@
+  * TrashEntry combines both files for display.
+  */
+ 
++import {loadTimeData} from 'chrome://resources/ash/common/load_time_data.m.js';
++
+ import type {VolumeManager} from '../../background/js/volume_manager.js';
+ import type {FilesAppEntry} from '../../common/js/files_app_entry_types.js';
+ 
+@@ -49,17 +51,28 @@ export class TrashConfig {
   * Volumes supported for Trash, and location of Trash dir. Items will be
   * searched in order.
   */
@@ -207,5 +216,5 @@ index 6d5b98b1fd3ba..b14603a350e2c 100644
 +          /*deleteIsForever=*/ true),
 +    ];
  
- if (loadTimeData.getBoolean('FILES_TRASH_DRIVE_ENABLED')) {
-   TRASH_CONFIG.push(new TrashConfig(
+ /**
+  * Interval (ms) until items in trash are permanently deleted. 30 days.

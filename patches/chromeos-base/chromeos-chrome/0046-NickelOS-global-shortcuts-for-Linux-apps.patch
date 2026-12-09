@@ -24,7 +24,7 @@ The dialog's strings are in ui_chromeos_strings.grd, which few files
 include.
 
 diff --git a/chrome/browser/ash/dbus/vm/BUILD.gn b/chrome/browser/ash/dbus/vm/BUILD.gn
-index 50c4e721f46cf..0c52ff93c4003 100644
+index 524938625fb4f..5b421c1821b90 100644
 --- a/chrome/browser/ash/dbus/vm/BUILD.gn
 +++ b/chrome/browser/ash/dbus/vm/BUILD.gn
 @@ -6,6 +6,8 @@ assert(is_chromeos)
@@ -36,7 +36,7 @@ index 50c4e721f46cf..0c52ff93c4003 100644
      "nickel_notifications.cc",
      "nickel_notifications.h",
      "nickel_remote_desktop.cc",
-@@ -71,6 +73,7 @@ static_library("vm") {
+@@ -69,6 +71,7 @@ static_library("vm") {
      "//media/capture:capture_lib",
      "//ui/base/clipboard:file_info",
      "//ui/base/data_transfer_policy",
@@ -825,7 +825,7 @@ index 0000000000000..db3ea97e38809
 +
 +#endif  // CHROME_BROWSER_ASH_DBUS_VM_NICKEL_GLOBAL_SHORTCUTS_H_
 diff --git a/chrome/browser/ash/dbus/vm/vm_applications_service_provider.cc b/chrome/browser/ash/dbus/vm/vm_applications_service_provider.cc
-index d9b08150f691b..eb768c493b836 100644
+index 52fd14c2f9c86..913f102b529aa 100644
 --- a/chrome/browser/ash/dbus/vm/vm_applications_service_provider.cc
 +++ b/chrome/browser/ash/dbus/vm/vm_applications_service_provider.cc
 @@ -21,6 +21,7 @@
@@ -836,7 +836,7 @@ index d9b08150f691b..eb768c493b836 100644
  #include "chrome/browser/ash/dbus/vm/nickel_notifications.h"
  #include "chrome/browser/ash/dbus/vm/nickel_tray.h"
  #include "chrome/browser/ash/dbus/vm/nickel_remote_desktop.h"
-@@ -159,6 +160,9 @@ constexpr char kNickelNotifyCloseMethod[] = "NickelNotifyClose";
+@@ -169,6 +170,9 @@ constexpr char kNickelNotifyCloseMethod[] = "NickelNotifyClose";
  // (NickelTray).
  constexpr char kNickelTrayItemMethod[] = "NickelTrayItem";
  constexpr char kNickelTrayItemRemovedMethod[] = "NickelTrayItemRemoved";
@@ -846,7 +846,7 @@ index d9b08150f691b..eb768c493b836 100644
  
  }  // namespace
  
-@@ -273,6 +277,13 @@ void VmApplicationsServiceProvider::Start(
+@@ -283,6 +287,13 @@ void VmApplicationsServiceProvider::Start(
                            weak_ptr_factory_.GetWeakPtr()),
        base::BindOnce(&VmApplicationsServiceProvider::OnExported,
                       weak_ptr_factory_.GetWeakPtr()));
@@ -860,7 +860,7 @@ index d9b08150f691b..eb768c493b836 100644
  }
  
  void VmApplicationsServiceProvider::OnExported(
-@@ -594,6 +605,53 @@ void VmApplicationsServiceProvider::NickelTrayItemRemoved(
+@@ -618,6 +629,53 @@ void VmApplicationsServiceProvider::NickelTrayItemRemoved(
    std::move(response_sender).Run(dbus::Response::FromMethodCall(method_call));
  }
  
@@ -957,10 +957,10 @@ index f88e570285b71..4caabe6de8d58 100644
  inline constexpr char kAppDesktopFileIdKey[] = "desktop_file_id";
  inline constexpr char kAppExtensionsKey[] = "extensions";
 diff --git a/ui/chromeos/ui_chromeos_strings.grd b/ui/chromeos/ui_chromeos_strings.grd
-index 97e6317fb2c5c..13cdd4a75c80a 100644
+index 6eff006a9dab4..574571b38766d 100644
 --- a/ui/chromeos/ui_chromeos_strings.grd
 +++ b/ui/chromeos/ui_chromeos_strings.grd
-@@ -1969,6 +1969,34 @@
+@@ -1972,6 +1972,34 @@
        <message name="IDS_FROZEN_UPDATE_DISMISS_BUTTON" desc="A button label shown in the notification for frozen update status change to dismiss the notification.">
          Don't remind me again
        </message>

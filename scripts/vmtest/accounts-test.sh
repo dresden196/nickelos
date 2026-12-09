@@ -13,7 +13,7 @@ IMG=${IMG:-/srv/nickel/src/src/build/images/nickel/latest/chromiumos_qemu_image.
 OV=$V/accounts.qcow2
 SYSROOT=/srv/nickel/src/out/build/nickel
 vm() { nickel-vmssh "$@"; }
-wait_ssh() { sleep 15; for i in $(seq 1 90); do timeout 15 nickel-vmssh true 2>/dev/null && return 0; sleep 4; done; echo "SSH NEVER CAME UP"; exit 1; }
+. "$(dirname "$0")/vm-boot.sh"
 call() { # user method signature-args...
   local who=$1; shift
   vm "sudo -u $who dbus-send --system --print-reply --dest=org.nickelos.Accounts /org/nickelos/Accounts org.nickelos.Accounts.$* 2>&1 | tail -1"

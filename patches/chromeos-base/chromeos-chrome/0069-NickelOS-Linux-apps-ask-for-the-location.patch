@@ -17,7 +17,7 @@ controls decides for all of them, as for its own apps:
   GeoClue no accuracy at all while it is off, which stops every app.
 
 diff --git a/chrome/browser/ash/dbus/vm/BUILD.gn b/chrome/browser/ash/dbus/vm/BUILD.gn
-index e87b1f1219d4a..36d731d9ddbea 100644
+index f32ec7dc0384e..b2ea5df1f9d2c 100644
 --- a/chrome/browser/ash/dbus/vm/BUILD.gn
 +++ b/chrome/browser/ash/dbus/vm/BUILD.gn
 @@ -87,6 +87,7 @@ static_library("vm") {
@@ -190,10 +190,10 @@ index a94896822e98e..bf3e376b5888d 100644
  
  }  // namespace ash
 diff --git a/chrome/browser/ash/dbus/vm/vm_applications_service_provider.cc b/chrome/browser/ash/dbus/vm/vm_applications_service_provider.cc
-index b9a6130753780..f71676d733af4 100644
+index f1197a718df7a..f832408b4e3f7 100644
 --- a/chrome/browser/ash/dbus/vm/vm_applications_service_provider.cc
 +++ b/chrome/browser/ash/dbus/vm/vm_applications_service_provider.cc
-@@ -174,6 +174,8 @@ constexpr char kNickelTrayItemRemovedMethod[] = "NickelTrayItemRemoved";
+@@ -184,6 +184,8 @@ constexpr char kNickelTrayItemRemovedMethod[] = "NickelTrayItemRemoved";
  constexpr char kNickelShortcutsBindMethod[] = "NickelShortcutsBind";
  // NickelOS: called by the Access portal's backend (NickelAccess).
  constexpr char kNickelAccessAskMethod[] = "NickelAccessAsk";
@@ -202,7 +202,7 @@ index b9a6130753780..f71676d733af4 100644
  // NickelOS: called by the Inhibit portal's backend (NickelInhibit).
  constexpr char kNickelInhibitMethod[] = "NickelInhibit";
  // NickelOS: called by the Print portal's backend (NickelPrint).
-@@ -336,6 +338,14 @@ void VmApplicationsServiceProvider::Start(
+@@ -346,6 +348,14 @@ void VmApplicationsServiceProvider::Start(
                            weak_ptr_factory_.GetWeakPtr()),
        base::BindOnce(&VmApplicationsServiceProvider::OnExported,
                       weak_ptr_factory_.GetWeakPtr()));
@@ -217,7 +217,7 @@ index b9a6130753780..f71676d733af4 100644
    exported_object->ExportMethod(
        vm_tools::apps::kVmApplicationsServiceInterface,
        kNickelX11KeysConnectMethod,
-@@ -821,6 +831,18 @@ void VmApplicationsServiceProvider::NickelAccessAsk(
+@@ -845,6 +855,18 @@ void VmApplicationsServiceProvider::NickelAccessAsk(
            method_call, std::move(response_sender)));
  }
  
@@ -251,10 +251,10 @@ index e6fb7b0686bc5..e06a0c327b39b 100644
                       dbus::ExportedObject::ResponseSender response_sender);
    void NickelPrint(dbus::MethodCall* method_call,
 diff --git a/ui/chromeos/ui_chromeos_strings.grd b/ui/chromeos/ui_chromeos_strings.grd
-index 17488278e81d5..70c3c527a4742 100644
+index da41a2002904d..2127c1853e4f2 100644
 --- a/ui/chromeos/ui_chromeos_strings.grd
 +++ b/ui/chromeos/ui_chromeos_strings.grd
-@@ -2199,6 +2199,18 @@
+@@ -2202,6 +2202,18 @@
        <message name="IDS_NICKEL_CAMERA_OFF_SETTINGS" desc="NickelOS: button that opens Privacy controls, where camera access can be turned on.">
          Open settings
        </message>

@@ -54,10 +54,10 @@ index 039a4b525b48f..f20392089ea5a 100644
  DECLARE_EXPORTED_ELEMENT_IDENTIFIER_VALUE(ASH_EXPORT,
                                            kHoldingSpaceTrayElementId);
 diff --git a/ash/ash_strings.grd b/ash/ash_strings.grd
-index 70e16eef5fcc5..0cedd7e12cdef 100644
+index f8b31f779f44c..adca9138a12fd 100644
 --- a/ash/ash_strings.grd
 +++ b/ash/ash_strings.grd
-@@ -7594,7 +7594,7 @@ To shut down the device, press and hold the power button on the device again.
+@@ -7543,7 +7543,7 @@ To shut down the device, press and hold the power button on the device again.
  
        <!-- Welcome Tour -->
        <message name="IDS_ASH_WELCOME_TOUR_COMPLETE_BUTTON_TEXT" desc="Text shown on the button that completes the System UI Welcome Tour tutorial when triggered and opens the Explore app.">
@@ -66,7 +66,7 @@ index 70e16eef5fcc5..0cedd7e12cdef 100644
        </message>
        <message name="IDS_ASH_WELCOME_TOUR_DIALOG_ACCEPT_BUTTON_TEXT" desc="Text shown on the dialog's button that starts the System UI Welcome Tour tutorial when triggered.">
          Quick tour
-@@ -7603,19 +7603,19 @@ To shut down the device, press and hold the power button on the device again.
+@@ -7552,19 +7552,19 @@ To shut down the device, press and hold the power button on the device again.
          No thanks
        </message>
        <message name="IDS_ASH_WELCOME_TOUR_DIALOG_DESCRIPTION_TEXT" desc="Text shown in the body of the dialog as part of the System UI Welcome Tour.">
@@ -90,7 +90,7 @@ index 70e16eef5fcc5..0cedd7e12cdef 100644
        </message>
        <message name="IDS_ASH_WELCOME_TOUR_HOME_BUTTON_BUBBLE_ACCNAME" desc="The accessible name of a help bubble anchored to the home button as part of the System UI Welcome Tour.">
          Tour step <ph name="STEP">$1<ex>1</ex></ph> of <ph name="TOTAL_STEPS">$2<ex>5</ex></ph>. Use apps to do everything you need on your <ph name="PRODUCT_NAME">$3<ex>Chromebook</ex></ph>. You can find your apps in the Launcher. Press Alt + Shift + L to focus on the Launcher button.
-@@ -7626,20 +7626,32 @@ To shut down the device, press and hold the power button on the device again.
+@@ -7575,20 +7575,32 @@ To shut down the device, press and hold the power button on the device again.
        <message name="IDS_ASH_WELCOME_TOUR_HOME_BUTTON_BUBBLE_BODY_TEXT_OTHER_DEVICE_TYPES" desc="Text shown in the body of a help bubble anchored to the home button as part of the System UI Welcome Tour.">
          Use apps to do everything you need on your <ph name="PRODUCT_NAME">$1<ex>Chromebox</ex></ph>. You can find your apps in the Launcher.
        </message>

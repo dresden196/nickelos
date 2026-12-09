@@ -19,10 +19,10 @@ with its own patch (Manifest V2 kept, its package and updates from
 NickelOS).
 
 diff --git a/chrome/browser/ash/login/screens/BUILD.gn b/chrome/browser/ash/login/screens/BUILD.gn
-index d7ec0ee81388e..2f4a1f72c947d 100644
+index 3e602ba7b5bc4..e7831d3807294 100644
 --- a/chrome/browser/ash/login/screens/BUILD.gn
 +++ b/chrome/browser/ash/login/screens/BUILD.gn
-@@ -233,7 +233,9 @@ static_library("screens") {
+@@ -230,7 +230,9 @@ static_library("screens") {
  
    deps = [
      # NickelOS: nickel_setup_screen.cc.
@@ -273,10 +273,10 @@ index ff0be8546ec58..dafe53dd19791 100644
  
  void NickelSetupScreenHandler::Show() {
 diff --git a/ui/chromeos/ui_chromeos_strings.grd b/ui/chromeos/ui_chromeos_strings.grd
-index 30644d09f26ec..7af98b2b30455 100644
+index 7a0d9abc11db9..f175cad4983e8 100644
 --- a/ui/chromeos/ui_chromeos_strings.grd
 +++ b/ui/chromeos/ui_chromeos_strings.grd
-@@ -2270,29 +2270,26 @@
+@@ -2273,29 +2273,26 @@
          Done
        </message>
        <!-- NickelOS: the setup screen (how NickelOS works for the user). -->

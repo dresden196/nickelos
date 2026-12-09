@@ -31,7 +31,7 @@ Apps started from a terminal are not saved (no launch recorded), as on
 ChromeOS. Saved desks still leave Linux windows out (DeskTemplate).
 
 diff --git a/ash/wm/window_restore/window_restore_controller.cc b/ash/wm/window_restore/window_restore_controller.cc
-index a5543b233c019..af3e0b159eed1 100644
+index 962da211f76af..5bf8cbb9925e6 100644
 --- a/ash/wm/window_restore/window_restore_controller.cc
 +++ b/ash/wm/window_restore/window_restore_controller.cc
 @@ -67,7 +67,11 @@ constexpr ShellWindowId kAppParentContainers[19] = {
@@ -48,13 +48,13 @@ index a5543b233c019..af3e0b159eed1 100644
  // Delay for certain app types before activation is allowed. This is because
  // some apps' client request activation after creation, which can break user
 diff --git a/chrome/browser/ash/app_restore/app_launch_handler.cc b/chrome/browser/ash/app_restore/app_launch_handler.cc
-index 16fa4e9329534..738c0bc33defa 100644
+index 65fd36ad75aef..eee055c6a913a 100644
 --- a/chrome/browser/ash/app_restore/app_launch_handler.cc
 +++ b/chrome/browser/ash/app_restore/app_launch_handler.cc
 @@ -24,6 +24,8 @@
  #include "extensions/browser/extension_registry.h"
  #include "extensions/common/extension.h"
- #include "ui/base/window_open_disposition.h"
+ #include "ui/base/mojom/window_open_disposition.mojom-shared.h"
 +#include "ui/display/types/display_constants.h"
 +#include "ui/events/event_constants.h"
  
@@ -109,7 +109,7 @@ index b4a8c9b182736..37c2f8f5cb51f 100644
        apps::AppType app_type,
        const std::string& app_id,
 diff --git a/chrome/browser/ash/crostini/BUILD.gn b/chrome/browser/ash/crostini/BUILD.gn
-index 4067a2a5be9e3..788313443db4e 100644
+index 714e52cf54fed..0255211c9d6ef 100644
 --- a/chrome/browser/ash/crostini/BUILD.gn
 +++ b/chrome/browser/ash/crostini/BUILD.gn
 @@ -136,6 +136,7 @@ static_library("crostini") {
@@ -121,7 +121,7 @@ index 4067a2a5be9e3..788313443db4e 100644
      "//components/component_updater/ash",
      "//components/guest_os",
 diff --git a/chrome/browser/ash/crostini/crostini_util.cc b/chrome/browser/ash/crostini/crostini_util.cc
-index a2f54d2d48282..65ec840a2e3cf 100644
+index a2f54d2d48282..fbec6a2207fbf 100644
 --- a/chrome/browser/ash/crostini/crostini_util.cc
 +++ b/chrome/browser/ash/crostini/crostini_util.cc
 @@ -44,7 +44,10 @@
@@ -153,17 +153,17 @@ index a2f54d2d48282..65ec840a2e3cf 100644
 +      profile->GetPath(),
 +      std::make_unique<app_restore::AppLaunchInfo>(
 +          app_id, apps::LaunchContainer::kLaunchContainerNone,
-+          WindowOpenDisposition::NEW_WINDOW, display_id,
++          WindowOpenDisposition::kNewWindow, display_id,
 +          std::vector<base::FilePath>(), /*intent=*/nullptr));
 +
    // nickel-appd and its apps share Chrome's mount namespace, so files are
    // passed as their paths.
    std::vector<std::string> launch_args;
 diff --git a/chrome/browser/ash/dbus/vm/BUILD.gn b/chrome/browser/ash/dbus/vm/BUILD.gn
-index 7eccd4ccd971f..aaf99967080d5 100644
+index 2edc5ff76e950..59e58b3541237 100644
 --- a/chrome/browser/ash/dbus/vm/BUILD.gn
 +++ b/chrome/browser/ash/dbus/vm/BUILD.gn
-@@ -56,6 +56,7 @@ static_library("vm") {
+@@ -54,6 +54,7 @@ static_library("vm") {
      "//chromeos/ash/components/dbus/cicerone",
      "//chromeos/ash/components/dbus/cicerone:cicerone_proto_lib",
      "//chromeos/ash/experiences/settings_ui",
@@ -172,18 +172,18 @@ index 7eccd4ccd971f..aaf99967080d5 100644
      "//components/session_manager/core",
      "//components/user_manager",
 diff --git a/chrome/browser/ash/dbus/vm/vm_applications_service_provider.cc b/chrome/browser/ash/dbus/vm/vm_applications_service_provider.cc
-index 9bba3822ce28a..92e23eab0b087 100644
+index 0996dda166065..a2d88b8546491 100644
 --- a/chrome/browser/ash/dbus/vm/vm_applications_service_provider.cc
 +++ b/chrome/browser/ash/dbus/vm/vm_applications_service_provider.cc
-@@ -36,6 +36,7 @@
+@@ -37,6 +37,7 @@
  #include "chromeos/ash/components/dbus/cicerone/cicerone_service.pb.h"
  #include "chromeos/ash/components/dbus/dbus_thread_manager.h"
  #include "chromeos/ash/components/dbus/vm_applications/apps.pb.h"
 +#include "components/app_restore/full_restore_save_handler.h"
  #include "components/enterprise/data_controls/core/browser/component.h"
  #include "components/prefs/pref_service.h"
- #include "dbus/bus.h"
-@@ -129,6 +130,9 @@ void DialogListener::MultiFilesSelected(
+ #include "components/session_manager/core/session.h"
+@@ -132,6 +133,9 @@ void DialogListener::MultiFilesSelected(
    delete this;
  }
  
@@ -193,7 +193,7 @@ index 9bba3822ce28a..92e23eab0b087 100644
  }  // namespace
  
  VmApplicationsServiceProvider::VmApplicationsServiceProvider() = default;
-@@ -165,6 +169,13 @@ void VmApplicationsServiceProvider::Start(
+@@ -168,6 +172,13 @@ void VmApplicationsServiceProvider::Start(
                            weak_ptr_factory_.GetWeakPtr()),
        base::BindOnce(&VmApplicationsServiceProvider::OnExported,
                       weak_ptr_factory_.GetWeakPtr()));
@@ -207,7 +207,7 @@ index 9bba3822ce28a..92e23eab0b087 100644
  }
  
  void VmApplicationsServiceProvider::OnExported(
-@@ -206,6 +217,21 @@ void VmApplicationsServiceProvider::UpdateApplicationList(
+@@ -214,6 +225,21 @@ void VmApplicationsServiceProvider::UpdateApplicationList(
    std::move(response_sender).Run(dbus::Response::FromMethodCall(method_call));
  }
  
@@ -244,7 +244,7 @@ index 046397993d194..56191a32b5384 100644
    // Exposed in the header so unit tests can call it.
    static void ParseSelectFileDialogFileTypes(
 diff --git a/chrome/browser/ui/ash/shelf/app_service/BUILD.gn b/chrome/browser/ui/ash/shelf/app_service/BUILD.gn
-index aa9703c14b073..ac60f0bd51c4c 100644
+index f1c021311ee16..5365bfe213adc 100644
 --- a/chrome/browser/ui/ash/shelf/app_service/BUILD.gn
 +++ b/chrome/browser/ui/ash/shelf/app_service/BUILD.gn
 @@ -69,6 +69,7 @@ static_library("app_service") {
@@ -256,7 +256,7 @@ index aa9703c14b073..ac60f0bd51c4c 100644
      "//components/webapps/common",
      "//extensions/browser",
 diff --git a/chrome/browser/ui/ash/shelf/app_service/exo_app_type_resolver.cc b/chrome/browser/ui/ash/shelf/app_service/exo_app_type_resolver.cc
-index 99c7956c08038..d8aa09e749fd7 100644
+index e924f876b5b7d..0a2fb64cb8512 100644
 --- a/chrome/browser/ui/ash/shelf/app_service/exo_app_type_resolver.cc
 +++ b/chrome/browser/ui/ash/shelf/app_service/exo_app_type_resolver.cc
 @@ -5,17 +5,25 @@

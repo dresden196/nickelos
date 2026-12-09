@@ -15,7 +15,7 @@ so the username stayed taken and nothing could sign in.
 ---
 --- a/chrome/browser/ash/login/screens/local_account_creation_screen.cc
 +++ b/chrome/browser/ash/login/screens/local_account_creation_screen.cc
-@@ -38,6 +38,11 @@
+@@ -38,6 +38,11 @@ constexpr char kUserActionCreate[] = "create";
  constexpr char kAccountsService[] = "org.nickelos.Accounts";
  constexpr char kAccountsPath[] = "/org/nickelos/Accounts";
  constexpr char kAccountsInterface[] = "org.nickelos.Accounts";
@@ -27,7 +27,7 @@ so the username stayed taken and nothing could sign in.
  
  // Same rule as nickel-accountsd: ^[a-z_][a-z0-9_-]{0,31}$.
  bool IsValidUsername(const std::string& name) {
-@@ -59,6 +64,17 @@
+@@ -59,6 +64,17 @@ dbus::ObjectProxy* AccountsProxy() {
        kAccountsService, dbus::ObjectPath(kAccountsPath));
  }
  
@@ -45,7 +45,7 @@ so the username stayed taken and nothing could sign in.
  }  // namespace
  
  // static
-@@ -146,7 +162,7 @@
+@@ -146,7 +162,7 @@ void LocalAccountCreationScreen::HandleCreate(const std::string& display_name,
    // Before signing in, which gives the account its first picture.
    SetPendingAvatar(username, avatar_index);
    AccountsProxy()->CallMethodWithErrorResponse(
@@ -54,7 +54,7 @@ so the username stayed taken and nothing could sign in.
        base::BindOnce(&LocalAccountCreationScreen::OnUserCreated,
                       weak_ptr_factory_.GetWeakPtr(), username, password));
  }
-@@ -157,6 +173,12 @@
+@@ -157,6 +173,12 @@ void LocalAccountCreationScreen::OnUserCreated(const std::string& username,
                                                 dbus::ErrorResponse* error) {
    if (!response) {
      SetPendingAvatar(username, -1);
@@ -67,7 +67,7 @@ so the username stayed taken and nothing could sign in.
      std::string message = "Could not create the account.";
      if (error) {
        std::string detail;
-@@ -194,12 +215,7 @@
+@@ -194,12 +216,7 @@ void LocalAccountCreationScreen::OnAuthFailure(const AuthFailure& error) {
               << error.GetErrorString();
    if (!pending_username_.empty()) {
      // Don't leave a Linux user behind without its account.

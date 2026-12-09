@@ -2,7 +2,7 @@ From: dresden196 <50474030+dresden196@users.noreply.github.com>
 Subject: [PATCH] NickelOS: GTK 3 windows get ChromeOS's frame, GTK 4 windows keep only theirs
 
 diff --git a/components/exo/wayland/nickel_server_decoration.cc b/components/exo/wayland/nickel_server_decoration.cc
-index 063490e..3aaaa66 100644
+index 063490e717e85..3aaaa66f0a366 100644
 --- a/components/exo/wayland/nickel_server_decoration.cc
 +++ b/components/exo/wayland/nickel_server_decoration.cc
 @@ -10,7 +10,9 @@
@@ -196,7 +196,7 @@ index 063490e..3aaaa66 100644
 +
  }  // namespace exo::wayland
 diff --git a/components/exo/wayland/nickel_server_decoration.h b/components/exo/wayland/nickel_server_decoration.h
-index 3d41d0e..565f1fb 100644
+index 3d41d0ea2a9fd..565f1fb293840 100644
 --- a/components/exo/wayland/nickel_server_decoration.h
 +++ b/components/exo/wayland/nickel_server_decoration.h
 @@ -9,6 +9,10 @@
@@ -227,7 +227,7 @@ index 3d41d0e..565f1fb 100644
  
  #endif  // COMPONENTS_EXO_WAYLAND_NICKEL_SERVER_DECORATION_H_
 diff --git a/components/exo/wayland/xdg_shell.cc b/components/exo/wayland/xdg_shell.cc
-index 9628838..824d611 100644
+index 96288384b045f..824d611c55671 100644
 --- a/components/exo/wayland/xdg_shell.cc
 +++ b/components/exo/wayland/xdg_shell.cc
 @@ -20,6 +20,7 @@

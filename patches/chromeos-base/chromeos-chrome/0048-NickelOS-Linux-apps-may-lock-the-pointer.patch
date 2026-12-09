@@ -13,10 +13,10 @@ Linux apps lock it as on a Linux desktop. Exo's own limits stay: only the
 active window, ended when the focus moves, back with the focus.
 
 diff --git a/chrome/browser/ash/exo/chrome_security_delegate.cc b/chrome/browser/ash/exo/chrome_security_delegate.cc
-index 02ffe6b5d0ab7..5a24e51596b3b 100644
+index 1721c16275b97..bae38edacd3f3 100644
 --- a/chrome/browser/ash/exo/chrome_security_delegate.cc
 +++ b/chrome/browser/ash/exo/chrome_security_delegate.cc
-@@ -360,7 +360,14 @@ bool ChromeSecurityDelegate::CanSelfActivate(aura::Window* window) const {
+@@ -359,7 +359,14 @@ bool ChromeSecurityDelegate::CanSelfActivate(aura::Window* window) const {
  bool ChromeSecurityDelegate::CanLockPointer(aura::Window* window) const {
    // TODO(b/200896773): Move this out from exo's default security delegate
    // define in client's security delegates.

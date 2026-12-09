@@ -1,6 +1,6 @@
 title: Updates
 order: 100
-summary: How NickelOS updates. The Stable, Beta and Dev channels, A/B system partitions, signed updates from NickelOS's own server, falling back when an update won't boot, and what an update keeps.
+summary: How NickelOS updates. The Stable, Beta and Dev channels, A/B system partitions, falling back when an update won't boot, and what an update keeps.
 ---
 # Updates
 

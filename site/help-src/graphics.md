@@ -1,6 +1,6 @@
 title: Graphics
 order: 50
-summary: How Linux apps draw on NickelOS. Exo, ChromeOS's Wayland server, and the protocols it offers, X11 through sommelier and Xwayland, Mesa for Intel and AMD, NVIDIA's own driver, video decoding, and how to check which driver is in use.
+summary: How Linux apps draw on NickelOS. Exo, ChromeOS's Wayland server, X11 through sommelier and Xwayland, Mesa, NVIDIA's own driver, and video decoding.
 ---
 # Graphics
 

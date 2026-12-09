@@ -55,7 +55,7 @@ index 77c747e0b4225..81d1af74c3fbd 100644
  
  void UrlHandlerServiceProvider::OpenUrl(
 diff --git a/chrome/browser/resources/ash/settings/BUILD.gn b/chrome/browser/resources/ash/settings/BUILD.gn
-index bfcbcee5e2955..49b110de59504 100644
+index f1520cd2804cd..b5c291f61443b 100644
 --- a/chrome/browser/resources/ash/settings/BUILD.gn
 +++ b/chrome/browser/resources/ash/settings/BUILD.gn
 @@ -240,6 +240,7 @@ build_webui("build") {
@@ -221,7 +221,7 @@ index 0000000000000..6afe5738290e2
 +</cr-dialog>
 diff --git a/chrome/browser/resources/ash/settings/os_apps_page/nickel_android_apps.ts b/chrome/browser/resources/ash/settings/os_apps_page/nickel_android_apps.ts
 new file mode 100644
-index 0000000000000..bfc7cbb580226
+index 0000000000000..905d17bdf45a0
 --- /dev/null
 +++ b/chrome/browser/resources/ash/settings/os_apps_page/nickel_android_apps.ts
 @@ -0,0 +1,252 @@
@@ -490,7 +490,7 @@ index 045e7dbb8207b..1f051a04601f2 100644
        <settings-toggle-button id="nickelX11KeysToggle"
            pref="{{prefs.nickel.x11_key_forwarding}}"
 diff --git a/chrome/browser/resources/ash/settings/os_apps_page/os_apps_page.ts b/chrome/browser/resources/ash/settings/os_apps_page/os_apps_page.ts
-index 6e12c8ff07d41..7aac18dfee2fe 100644
+index 4a8a1ac2d5855..3f226d7e31cfa 100644
 --- a/chrome/browser/resources/ash/settings/os_apps_page/os_apps_page.ts
 +++ b/chrome/browser/resources/ash/settings/os_apps_page/os_apps_page.ts
 @@ -23,6 +23,7 @@ import './app_management_page/app_management_cros_shared_vars.css.js';
@@ -500,7 +500,7 @@ index 6e12c8ff07d41..7aac18dfee2fe 100644
 +import './nickel_android_apps.js';
  import './nickel_default_apps.js';
  
- import {PrefsMixin} from '/shared/settings/prefs/prefs_mixin.js';
+ import type {CrToggleElement} from 'chrome://resources/ash/common/cr_elements/cr_toggle/cr_toggle.js';
 diff --git a/chrome/browser/ui/webui/ash/settings/pages/apps/BUILD.gn b/chrome/browser/ui/webui/ash/settings/pages/apps/BUILD.gn
 index 02d406a452329..fad237096dc06 100644
 --- a/chrome/browser/ui/webui/ash/settings/pages/apps/BUILD.gn
@@ -859,10 +859,10 @@ index 0000000000000..b06263661ffdf
 +
 +#endif  // CHROME_BROWSER_UI_WEBUI_ASH_SETTINGS_PAGES_APPS_NICKEL_ANDROID_APPS_HANDLER_H_
 diff --git a/ui/chromeos/ui_chromeos_strings.grd b/ui/chromeos/ui_chromeos_strings.grd
-index 70c3c527a4742..61f080f965bc5 100644
+index 2127c1853e4f2..2aa46af752aa1 100644
 --- a/ui/chromeos/ui_chromeos_strings.grd
 +++ b/ui/chromeos/ui_chromeos_strings.grd
-@@ -2007,6 +2007,91 @@
+@@ -2010,6 +2010,91 @@
        <message name="IDS_SETTINGS_NICKEL_X11_KEYS_DESCRIPTION" desc="NickelOS: under the switch that lets older (X11) Linux apps see shortcut keys while other windows have the focus: what it is for and what those apps see.">
          Lets apps such as Discord use push-to-talk while you're in other windows. They see keys pressed with Ctrl, Alt or Search and function keys, never what you type.
        </message>

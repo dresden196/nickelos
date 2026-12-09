@@ -61,7 +61,7 @@ root() { vm ". /etc/profile >/dev/null 2>&1; echo 0 > /proc/self/oom_score_adj; 
 state() { vm "dbus-send --system --print-reply --dest=org.chromium.SessionManager /org/chromium/SessionManager org.chromium.SessionManagerInterface.RetrieveSessionState 2>/dev/null" | grep -oE 'string "[a-z]+"' | tail -1; }
 wait_log() { for i in $(seq 1 "${2:-40}"); do vm "grep -qs '$1' /var/log/chrome/chrome" && return 0; sleep 2; done; echo "TIMEOUT waiting for: $1"; return 1; }
 wait_state() { for i in $(seq 1 "${2:-30}"); do [ "$(state)" = "string \"$1\"" ] && return 0; sleep 3; done; echo "TIMEOUT waiting for session state $1 (now $(state))"; return 1; }
-wait_ssh() { sleep 15; for i in $(seq 1 90); do timeout 15 nickel-vmssh true 2>/dev/null && return 0; sleep 4; done; echo "SSH NEVER CAME UP"; exit 1; }
+. "$(dirname "$0")/vm-boot.sh"
 image_version() {
   losetup -f --show -P -r "$1" | { read -r l; m=$(mktemp -d); mount -o ro "${l}p3" "$m"
     sed -n 's/^CHROMEOS_RELEASE_VERSION=//p' "$m/etc/lsb-release"; umount "$m"; rmdir "$m"; losetup -d "$l"; }

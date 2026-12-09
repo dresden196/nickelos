@@ -14,7 +14,7 @@ ash::GetChannel()'s other callers are unchanged.
 
 ---
 diff --git a/chrome/browser/ash/login/mojo_system_info_dispatcher.cc b/chrome/browser/ash/login/mojo_system_info_dispatcher.cc
-index dbc1b21..c318601 100644
+index dbc1b21e23169..c318601b81ce7 100644
 --- a/chrome/browser/ash/login/mojo_system_info_dispatcher.cc
 +++ b/chrome/browser/ash/login/mojo_system_info_dispatcher.cc
 @@ -8,6 +8,7 @@
@@ -43,7 +43,7 @@ index dbc1b21..c318601 100644
    LoginScreen::Get()->GetModel()->SetSystemInfo(
        show, enforced, os_version_label_text_, enterprise_info_, bluetooth_name_,
 diff --git a/chrome/browser/ash/login/screens/core_oobe.cc b/chrome/browser/ash/login/screens/core_oobe.cc
-index ddc4695..b2f6617 100644
+index ddc46955e8599..b2f661788349d 100644
 --- a/chrome/browser/ash/login/screens/core_oobe.cc
 +++ b/chrome/browser/ash/login/screens/core_oobe.cc
 @@ -8,6 +8,7 @@

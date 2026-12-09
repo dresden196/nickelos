@@ -157,14 +157,14 @@ LAYOUT = """<!doctype html>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{title}</title>
 <meta name="description" content="{summary}">
-<meta name="color-scheme" content="light dark">
+{head_extra}<meta name="color-scheme" content="light dark">
 <meta name="theme-color" content="#f3f1ec" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#1c1b18" media="(prefers-color-scheme: dark)">
 <link rel="icon" href="/favicon.png?v=3" type="image/png" sizes="64x64">
 <link rel="icon" href="/favicon.ico?v=3" sizes="16x16 32x32 48x48">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png?v=3">
 <link rel="preload" href="/assets/fonts/GoogleSansFlex-nickelos.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/assets/css/site.css?v=5">
+<link rel="stylesheet" href="/assets/css/site.css?v=8">
 </head>
 <body>
 
@@ -305,13 +305,15 @@ def main():
         fields = dict(title=html.escape(title),
                       summary=html.escape(meta.get("summary", "")),
                       nav=nav, toc=toc_html, body=body)
-        page = with_email(LAYOUT.format(masthead=masthead("Guide"), **fields))
+        page = with_email(LAYOUT.format(masthead=masthead("Guide"),
+                                         head_extra='<link rel="canonical" href="%s%s">\n' % (SITE, meta["url"]),
+                                         **fields))
         dest = out if key == "index" else os.path.join(out, key)
         os.makedirs(dest, exist_ok=True)
         with open(os.path.join(dest, "index.html"), "w", encoding="utf-8") as f:
             f.write(page)
         # The copy NickelOS carries: the guide's own links, no Download.
-        rendered.append((key, with_email(LAYOUT.format(masthead=masthead("Guide", offline=True), **fields))))
+        rendered.append((key, with_email(LAYOUT.format(masthead=masthead("Guide", offline=True), head_extra="", **fields))))
     print("guide: %d pages" % len(pages))
     if offline_dir:
         write_offline(offline_dir, rendered)

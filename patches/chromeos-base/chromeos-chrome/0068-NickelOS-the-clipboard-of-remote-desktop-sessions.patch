@@ -21,7 +21,7 @@ clipboard through here.
 - NickelRemoteDesktop::IsActive(token).
 
 diff --git a/chrome/browser/ash/dbus/vm/BUILD.gn b/chrome/browser/ash/dbus/vm/BUILD.gn
-index e442ea883f44b..e87b1f1219d4a 100644
+index 4acf5ce945c4b..f32ec7dc0384e 100644
 --- a/chrome/browser/ash/dbus/vm/BUILD.gn
 +++ b/chrome/browser/ash/dbus/vm/BUILD.gn
 @@ -8,6 +8,8 @@ static_library("vm") {
@@ -270,7 +270,7 @@ index 1d60f52405548..83d404c7a6e8b 100644
    // Each returns false once the session has ended (the user stopped it).
    // Pointer positions are in the pixels of |source_id| (a screen or window
 diff --git a/chrome/browser/ash/dbus/vm/vm_applications_service_provider.cc b/chrome/browser/ash/dbus/vm/vm_applications_service_provider.cc
-index 91b8f20838e5e..b9a6130753780 100644
+index 7f88cbddabaa8..f1197a718df7a 100644
 --- a/chrome/browser/ash/dbus/vm/vm_applications_service_provider.cc
 +++ b/chrome/browser/ash/dbus/vm/vm_applications_service_provider.cc
 @@ -23,6 +23,7 @@
@@ -281,7 +281,7 @@ index 91b8f20838e5e..b9a6130753780 100644
  #include "chrome/browser/ash/dbus/vm/nickel_desktop_tools.h"
  #include "chrome/browser/ash/dbus/vm/nickel_global_shortcuts.h"
  #include "chrome/browser/ash/dbus/vm/nickel_inhibit.h"
-@@ -184,6 +185,11 @@ constexpr char kNickelX11KeysConnectMethod[] = "NickelX11KeysConnect";
+@@ -194,6 +195,11 @@ constexpr char kNickelX11KeysConnectMethod[] = "NickelX11KeysConnect";
  // (NickelDesktopTools).
  constexpr char kNickelPickColorMethod[] = "NickelPickColor";
  constexpr char kNickelSetWallpaperMethod[] = "NickelSetWallpaper";
@@ -293,7 +293,7 @@ index 91b8f20838e5e..b9a6130753780 100644
  
  }  // namespace
  
-@@ -350,6 +356,29 @@ void VmApplicationsServiceProvider::Start(
+@@ -360,6 +366,29 @@ void VmApplicationsServiceProvider::Start(
                            weak_ptr_factory_.GetWeakPtr()),
        base::BindOnce(&VmApplicationsServiceProvider::OnExported,
                       weak_ptr_factory_.GetWeakPtr()));
@@ -323,7 +323,7 @@ index 91b8f20838e5e..b9a6130753780 100644
  }
  
  void VmApplicationsServiceProvider::OnExported(
-@@ -885,6 +914,91 @@ void VmApplicationsServiceProvider::NickelPickColor(
+@@ -909,6 +938,91 @@ void VmApplicationsServiceProvider::NickelPickColor(
        method_call, std::move(response_sender)));
  }
  

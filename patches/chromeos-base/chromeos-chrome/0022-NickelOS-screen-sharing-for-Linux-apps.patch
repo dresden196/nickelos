@@ -20,7 +20,7 @@ VmApplicationsService:
 - NickelScreenCastStop(source).
 
 diff --git a/chrome/browser/ash/dbus/vm/BUILD.gn b/chrome/browser/ash/dbus/vm/BUILD.gn
-index aaf99967080d5..e655745a6afc8 100644
+index 59e58b3541237..03afde2031c14 100644
 --- a/chrome/browser/ash/dbus/vm/BUILD.gn
 +++ b/chrome/browser/ash/dbus/vm/BUILD.gn
 @@ -6,6 +6,8 @@ assert(is_chromeos)
@@ -399,7 +399,7 @@ index 0000000000000..dc920e0ea3839
 +
 +#endif  // CHROME_BROWSER_ASH_DBUS_VM_NICKEL_SCREEN_CAST_H_
 diff --git a/chrome/browser/ash/dbus/vm/vm_applications_service_provider.cc b/chrome/browser/ash/dbus/vm/vm_applications_service_provider.cc
-index 84eddc00cd92a..221a0ed3f0ca4 100644
+index 00da4bdaf5004..c123fe2e85912 100644
 --- a/chrome/browser/ash/dbus/vm/vm_applications_service_provider.cc
 +++ b/chrome/browser/ash/dbus/vm/vm_applications_service_provider.cc
 @@ -19,6 +19,7 @@
@@ -410,7 +410,7 @@ index 84eddc00cd92a..221a0ed3f0ca4 100644
  #include "chrome/browser/ash/exo/chrome_security_delegate.h"
  #include "chrome/browser/ash/guest_os/guest_id.h"
  #include "chrome/browser/ash/guest_os/guest_os_mime_types_service.h"
-@@ -135,6 +136,10 @@ void DialogListener::MultiFilesSelected(
+@@ -138,6 +139,10 @@ void DialogListener::MultiFilesSelected(
  constexpr char kNickelSessionEndingMethod[] = "NickelSessionEnding";
  // NickelOS: called by nickel-open (see NickelOpenPath).
  constexpr char kNickelOpenPathMethod[] = "NickelOpenPath";
@@ -421,7 +421,7 @@ index 84eddc00cd92a..221a0ed3f0ca4 100644
  
  }  // namespace
  
-@@ -185,6 +190,28 @@ void VmApplicationsServiceProvider::Start(
+@@ -188,6 +193,28 @@ void VmApplicationsServiceProvider::Start(
                            weak_ptr_factory_.GetWeakPtr()),
        base::BindOnce(&VmApplicationsServiceProvider::OnExported,
                       weak_ptr_factory_.GetWeakPtr()));
@@ -450,7 +450,7 @@ index 84eddc00cd92a..221a0ed3f0ca4 100644
  }
  
  void VmApplicationsServiceProvider::OnExported(
-@@ -284,6 +311,84 @@ void VmApplicationsServiceProvider::NickelOpenPath(
+@@ -301,6 +328,84 @@ void VmApplicationsServiceProvider::NickelOpenPath(
    std::move(response_sender).Run(dbus::Response::FromMethodCall(method_call));
  }
  

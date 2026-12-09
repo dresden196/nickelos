@@ -18,10 +18,10 @@ settings) stays pinned as the first tab.
   prompt.
 
 diff --git a/chrome/browser/ash/guest_os/guest_os_terminal.cc b/chrome/browser/ash/guest_os/guest_os_terminal.cc
-index b0a134935ca3b..1f80964ab6170 100644
+index a9415876ce762..1406a35f0509d 100644
 --- a/chrome/browser/ash/guest_os/guest_os_terminal.cc
 +++ b/chrome/browser/ash/guest_os/guest_os_terminal.cc
-@@ -208,6 +208,19 @@ void LaunchTerminalHome(Profile* profile, int64_t display_id, int restore_id) {
+@@ -205,6 +205,19 @@ void LaunchTerminalHome(Profile* profile, int64_t display_id, int restore_id) {
                          GURL(GetTerminalHomeUrl()));
  }
  
@@ -60,7 +60,7 @@ index 0e016ee0f0a25..f611cd49297fe 100644
                             int64_t display_id,
                             int restore_id,
 diff --git a/chrome/browser/extensions/api/terminal/terminal_private_api.cc b/chrome/browser/extensions/api/terminal/terminal_private_api.cc
-index 521812409c8c6..ec46f4dfc1608 100644
+index 92bf843124061..2c72dcdd332a4 100644
 --- a/chrome/browser/extensions/api/terminal/terminal_private_api.cc
 +++ b/chrome/browser/extensions/api/terminal/terminal_private_api.cc
 @@ -109,6 +109,37 @@ const char kSwitchContainerFeatures[] = "container_features";
@@ -113,10 +113,10 @@ index 521812409c8c6..ec46f4dfc1608 100644
      // Ensure vms are allowed before starting terminal.
      if (!virtual_machines::AreVirtualMachinesAllowedByPolicy()) {
 diff --git a/chrome/browser/web_applications/app_service/web_app_publisher_helper.cc b/chrome/browser/web_applications/app_service/web_app_publisher_helper.cc
-index e5c575d7a5a15..00c6e9ee95c7f 100644
+index 40f06b7cf6f92..cfb9d8ee34ae4 100644
 --- a/chrome/browser/web_applications/app_service/web_app_publisher_helper.cc
 +++ b/chrome/browser/web_applications/app_service/web_app_publisher_helper.cc
-@@ -1176,7 +1176,7 @@ void WebAppPublisherHelper::LaunchAppWithParams(
+@@ -1196,7 +1196,7 @@ void WebAppPublisherHelper::LaunchAppWithParams(
  #if BUILDFLAG(IS_CHROMEOS)
    // Terminal SWA has custom launch code and manages its own restore data.
    if (params.app_id == guest_os::kTerminalSystemAppId) {

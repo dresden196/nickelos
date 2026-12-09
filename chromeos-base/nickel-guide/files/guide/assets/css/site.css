@@ -21,7 +21,7 @@
   --rule: #d6cfc2;
   --ink: #22211d;            /* graphite */
   --ink-2: #4a4740;
-  --ink-3: #6f6a60;
+  --ink-3: #656056;
   --blue: #2f56a0;
   --teal: #22a99c;
   --teal-ink: #11716a;       /* teal dark enough for text */
@@ -109,7 +109,7 @@ h3 { font-size: 1.15rem; }
 
 /* The ChromeOS keyword pill, plated: warm silver with a stamped rim. */
 .plate {
-  padding: 0 0.28em;
+  padding: 0 0.28em; white-space: nowrap;
   border-radius: 0.5em;
   background: linear-gradient(180deg, #f7f5f0, #d9d3c7);
   box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.7), inset 0 -2px 0 rgba(34, 33, 29, 0.08), 0 0 0 1px var(--rule);
@@ -118,6 +118,9 @@ h3 { font-size: 1.15rem; }
 @media (prefers-color-scheme: dark) {
   .plate { background: linear-gradient(180deg, #3a3832, #2b2a25); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.06), 0 0 0 1px var(--rule); }
 }
+
+/* The pill keeps its words together, except where a line can't hold them. */
+@media (max-width: 360px) { .plate { white-space: normal; } }
 
 /* ---- Hero -------------------------------------------------------------- */
 
@@ -321,15 +324,15 @@ h3 { font-size: 1.15rem; }
 
 /* ---- The top bar's Download button ------------------------------------ */
 
-/* The project on GitHub and the Download button, together on the right. */
+/* The project on GitHub and Discord, and the Download button, together on the right. */
 .masthead-actions { display: flex; align-items: center; gap: 12px; flex: none; }
-.masthead-github {
+.masthead-icon {
   display: inline-flex; align-items: center; justify-content: center; flex: none;
   width: 38px; height: 38px; border-radius: 999px; color: var(--ink-2);
   transition: color 0.15s ease, background-color 0.15s ease;
 }
-.masthead-github svg { width: 22px; height: 22px; }
-.masthead-github:hover { color: var(--ink); background: var(--paper-2); }
+.masthead-icon svg { width: 22px; height: 22px; }
+.masthead-icon:hover { color: var(--ink); background: var(--paper-2); }
 @media (max-width: 760px) { .masthead-actions { margin-left: auto; } }
 
 .masthead-download {
@@ -343,6 +346,17 @@ h3 { font-size: 1.15rem; }
 .masthead-download svg { width: 16px; height: 16px; }
 .masthead-download:hover { background: var(--ink); }
 .masthead-download:active { transform: translateY(1px); }
+/* Phones: the icons sit closer, and on the narrowest the button is its arrow
+   (the word stays for screen readers). */
+@media (max-width: 420px) {
+  .masthead-actions { gap: 4px; }
+  .masthead-icon { width: 34px; height: 34px; }
+  .masthead-icon svg { width: 20px; height: 20px; }
+}
+@media (max-width: 359px) {
+  .masthead-download { padding: 9px 11px; }
+  .masthead-download span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+}
 .masthead-download[aria-current="page"] { background: var(--ink); }
 .masthead nav a[aria-current="page"] { color: var(--ink); font-weight: 600; }
 @media (max-width: 760px) { .masthead-download { margin-left: auto; } }

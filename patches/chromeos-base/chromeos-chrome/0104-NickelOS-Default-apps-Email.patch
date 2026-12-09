@@ -28,7 +28,7 @@ nothing.
 
 ---
 diff --git a/ash/ash_prefs.cc b/ash/ash_prefs.cc
-index 5c4d656..7f9da4a 100644
+index 80c42d739495f..665bb5f10ad5a 100644
 --- a/ash/ash_prefs.cc
 +++ b/ash/ash_prefs.cc
 @@ -180,6 +180,7 @@ void RegisterProfilePrefs(PrefRegistrySimple* registry,
@@ -40,7 +40,7 @@ index 5c4d656..7f9da4a 100644
    OnboardingNudgeController::RegisterProfilePrefs(registry);
    PaletteTray::RegisterProfilePrefs(registry);
 diff --git a/ash/constants/nickel_pref_names.h b/ash/constants/nickel_pref_names.h
-index 35dfdf9..0cc122a 100644
+index 35dfdf9c7be83..0cc122a84412f 100644
 --- a/ash/constants/nickel_pref_names.h
 +++ b/ash/constants/nickel_pref_names.h
 @@ -28,6 +28,10 @@ inline constexpr char kNickelSetupPendingAvatars[] =
@@ -55,10 +55,10 @@ index 35dfdf9..0cc122a 100644
  }  // namespace ash::prefs
  
 diff --git a/chrome/app/os_settings_strings.grdp b/chrome/app/os_settings_strings.grdp
-index dbafa90..3d0850d 100644
+index 8db0575bc1462..4f6c3743d0aa0 100644
 --- a/chrome/app/os_settings_strings.grdp
 +++ b/chrome/app/os_settings_strings.grdp
-@@ -7245,6 +7245,12 @@ Press &amp; hold keyboard keys to see accent marks and special characters. This
+@@ -4180,6 +4180,12 @@
    <message name="IDS_SETTINGS_NICKEL_DEFAULT_APPS_TEXT" desc="NickelOS: a kind of file in the Default apps card.">
      Text files
    </message>
@@ -72,7 +72,7 @@ index dbafa90..3d0850d 100644
      Documents
    </message>
 diff --git a/chrome/browser/ash/dbus/vm/BUILD.gn b/chrome/browser/ash/dbus/vm/BUILD.gn
-index 5a051dd..9ffa8bb 100644
+index 805df17a0f4f4..7c1087161708d 100644
 --- a/chrome/browser/ash/dbus/vm/BUILD.gn
 +++ b/chrome/browser/ash/dbus/vm/BUILD.gn
 @@ -50,6 +50,8 @@ static_library("vm") {
@@ -85,7 +85,7 @@ index 5a051dd..9ffa8bb 100644
      "//ash/resources/vector_icons",
      "//ash/webui/settings/public/constants:mojom",
 diff --git a/chrome/browser/ash/dbus/vm/vm_applications_service_provider.cc b/chrome/browser/ash/dbus/vm/vm_applications_service_provider.cc
-index bdc7f55..7e50834 100644
+index 59000667681e1..29e84cbe8fd28 100644
 --- a/chrome/browser/ash/dbus/vm/vm_applications_service_provider.cc
 +++ b/chrome/browser/ash/dbus/vm/vm_applications_service_provider.cc
 @@ -24,7 +24,15 @@
@@ -104,7 +104,7 @@ index bdc7f55..7e50834 100644
  #include "chrome/browser/ash/dbus/vm/nickel_clipboard.h"
  #include "chrome/browser/ash/dbus/vm/nickel_desktop_tools.h"
  #include "chrome/browser/ash/dbus/vm/nickel_global_shortcuts.h"
-@@ -155,6 +163,8 @@ void DialogListener::MultiFilesSelected(
+@@ -165,6 +173,8 @@ void DialogListener::MultiFilesSelected(
  constexpr char kNickelSessionEndingMethod[] = "NickelSessionEnding";
  // NickelOS: called by nickel-open (see NickelOpenPath).
  constexpr char kNickelOpenPathMethod[] = "NickelOpenPath";
@@ -113,7 +113,7 @@ index bdc7f55..7e50834 100644
  // NickelOS: called by the ScreenCast portal's backend (NickelScreenCast).
  constexpr char kNickelScreenCastChooseMethod[] = "NickelScreenCastChoose";
  constexpr char kNickelScreenCastPrimaryMethod[] = "NickelScreenCastPrimary";
-@@ -294,6 +304,12 @@ void VmApplicationsServiceProvider::Start(
+@@ -304,6 +314,12 @@ void VmApplicationsServiceProvider::Start(
            weak_ptr_factory_.GetWeakPtr()),
        base::BindOnce(&VmApplicationsServiceProvider::OnExported,
                       weak_ptr_factory_.GetWeakPtr()));
@@ -126,7 +126,7 @@ index bdc7f55..7e50834 100644
    exported_object->ExportMethod(
        vm_tools::apps::kVmApplicationsServiceInterface,
        kNickelAdminAuthAskMethod,
-@@ -674,6 +690,47 @@ void VmApplicationsServiceProvider::NickelRemoteDesktopAsk(
+@@ -698,6 +714,54 @@ void VmApplicationsServiceProvider::NickelRemoteDesktopAsk(
            method_call, std::move(response_sender)));
  }
  
@@ -147,7 +147,14 @@ index bdc7f55..7e50834 100644
 +    return;
 +  }
 +  const GURL url(spec);
-+  Profile* profile = ProfileManager::GetPrimaryUserProfile();
++  const session_manager::Session* primary_session =
++      session_manager::SessionManager::Get()->GetPrimarySession();
++  Profile* profile =
++      primary_session
++          ? Profile::FromBrowserContext(
++                BrowserContextHelper::Get()->GetBrowserContextByAccountId(
++                    primary_session->account_id()))
++          : nullptr;
 +  if (!profile) {
 +    std::move(response_sender)
 +        .Run(dbus::ErrorResponse::FromMethodCall(method_call, DBUS_ERROR_FAILED,
@@ -175,7 +182,7 @@ index bdc7f55..7e50834 100644
  // (request id, polkit's message, its icon name, its details, the
  // administrators, an error to show when asking again); the answer is the
 diff --git a/chrome/browser/ash/dbus/vm/vm_applications_service_provider.h b/chrome/browser/ash/dbus/vm/vm_applications_service_provider.h
-index 4018539..2990ceb 100644
+index 40185398a25b1..2990ceb26e9ee 100644
 --- a/chrome/browser/ash/dbus/vm/vm_applications_service_provider.h
 +++ b/chrome/browser/ash/dbus/vm/vm_applications_service_provider.h
 @@ -86,6 +86,8 @@ class VmApplicationsServiceProvider
@@ -188,7 +195,7 @@ index 4018539..2990ceb 100644
                            dbus::ExportedObject::ResponseSender response_sender);
    void NickelAdminAuthClose(
 diff --git a/chrome/browser/ash/guest_os/guest_os_registry_service.cc b/chrome/browser/ash/guest_os/guest_os_registry_service.cc
-index 217dd2c..d658903 100644
+index ef0884665f721..6fb6c84600e0c 100644
 --- a/chrome/browser/ash/guest_os/guest_os_registry_service.cc
 +++ b/chrome/browser/ash/guest_os/guest_os_registry_service.cc
 @@ -10,6 +10,9 @@
@@ -239,7 +246,7 @@ index 217dd2c..d658903 100644
    switch (vm_type) {
      case VmType::TERMINA:
      // NickelOS host apps: crostini::LaunchCrostiniApp hands them to
-@@ -637,7 +666,18 @@ std::optional<GuestOsUrlHandler> GuestOsRegistryService::GetHandler(
+@@ -638,7 +667,18 @@ std::optional<GuestOsUrlHandler> GuestOsRegistryService::GetHandler(
  
    std::map<std::string, Registration> apps = GetEnabledApps();
    const Registration* result = nullptr;
@@ -259,7 +266,7 @@ index 217dd2c..d658903 100644
          (!result || registration.LastLaunchTime() > result->LastLaunchTime())) {
        result = &registration;
 diff --git a/chrome/browser/resources/ash/settings/os_apps_page/nickel_default_apps.ts b/chrome/browser/resources/ash/settings/os_apps_page/nickel_default_apps.ts
-index e95a451..1a22250 100644
+index e95a451b36223..1a22250b15c8a 100644
 --- a/chrome/browser/resources/ash/settings/os_apps_page/nickel_default_apps.ts
 +++ b/chrome/browser/resources/ash/settings/os_apps_page/nickel_default_apps.ts
 @@ -37,6 +37,7 @@ const KIND_NAMES: Record<string, string> = {
@@ -271,7 +278,7 @@ index e95a451..1a22250 100644
    presentations: 'nickelDefaultAppsPresentations',
    screenshot: 'nickelDefaultAppsScreenshots',
 diff --git a/chrome/browser/ui/webui/ash/settings/pages/apps/BUILD.gn b/chrome/browser/ui/webui/ash/settings/pages/apps/BUILD.gn
-index 804528a..265ad67 100644
+index 804528acb8189..265ad679adc7d 100644
 --- a/chrome/browser/ui/webui/ash/settings/pages/apps/BUILD.gn
 +++ b/chrome/browser/ui/webui/ash/settings/pages/apps/BUILD.gn
 @@ -32,6 +32,8 @@ static_library("apps") {
@@ -284,7 +291,7 @@ index 804528a..265ad67 100644
      "//chrome/app:generated_resources",
      "//chrome/browser/apps/app_service",
 diff --git a/chrome/browser/ui/webui/ash/settings/pages/apps/apps_section.cc b/chrome/browser/ui/webui/ash/settings/pages/apps/apps_section.cc
-index c1d9946..c747560 100644
+index c1d99460c78b9..c747560c5c0d6 100644
 --- a/chrome/browser/ui/webui/ash/settings/pages/apps/apps_section.cc
 +++ b/chrome/browser/ui/webui/ash/settings/pages/apps/apps_section.cc
 @@ -265,6 +265,7 @@ void AddAppManagementStrings(content::WebUIDataSource* html_source) {
@@ -296,7 +303,7 @@ index c1d9946..c747560 100644
         IDS_SETTINGS_NICKEL_DEFAULT_APPS_DOCUMENTS},
        {"nickelDefaultAppsSpreadsheets",
 diff --git a/chrome/browser/ui/webui/ash/settings/pages/apps/nickel_default_apps_handler.cc b/chrome/browser/ui/webui/ash/settings/pages/apps/nickel_default_apps_handler.cc
-index 4c8c0f9..8fce7b3 100644
+index 87830c886d0c1..1360e32bf9163 100644
 --- a/chrome/browser/ui/webui/ash/settings/pages/apps/nickel_default_apps_handler.cc
 +++ b/chrome/browser/ui/webui/ash/settings/pages/apps/nickel_default_apps_handler.cc
 @@ -12,17 +12,27 @@
@@ -452,7 +459,7 @@ index 4c8c0f9..8fce7b3 100644
      const std::string& tool = args[2].GetString();
      profile_->GetPrefs()->SetString(ash::prefs::kNickelScreenshotTool,
 diff --git a/chrome/common/chrome_content_client.cc b/chrome/common/chrome_content_client.cc
-index 601ff3c..767effe 100644
+index c845ef3303c75..2fbfaa79a234f 100644
 --- a/chrome/common/chrome_content_client.cc
 +++ b/chrome/common/chrome_content_client.cc
 @@ -258,12 +258,10 @@ void ChromeContentClient::AddAdditionalSchemes(Schemes* schemes) {

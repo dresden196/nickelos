@@ -1,0 +1,52 @@
+From 55cf8ac3ee9a9e0c8db99f7d6b12a343949a7144 Mon Sep 17 00:00:00 2001
+From: Suleiman Souhlal <suleiman@google.com>
+Date: Tue, 18 Mar 2025 13:45:06 +0900
+Subject: [PATCH 05/11] CHROMIUM: Fix "out of LSM static calls!?" warning at
+ boot.
+
+Upstream commit d51e783c17ba started counting LSMs, but the chromiumos
+LSM isn't taken into account, so add it.
+
+We would end up not loading one LSM because of it.
+
+Fixes: 55214e311929 ("CHROMIUM: LSM: chromiumos security module")
+
+BUG=b:404402917
+TEST=Booted without warning.
+
+Change-Id: I3dc76c3b133fe0b8037ac51e1367c84cdceb35f4
+Signed-off-by: Suleiman Souhlal <suleiman@google.com>
+Reviewed-on: https://chromium-review.googlesource.com/c/chromiumos/third_party/kernel/+/6365834
+Reviewed-by: Sergey Senozhatsky <senozhatsky@chromium.org>
+Reviewed-by: Tzung-Bi Shih <tzungbi@chromium.org>
+---
+ include/linux/lsm_count.h | 9 ++++++++-
+ 1 file changed, 8 insertions(+), 1 deletion(-)
+
+diff --git a/include/linux/lsm_count.h b/include/linux/lsm_count.h
+index 16eb49761..763dc4396 100644
+--- a/include/linux/lsm_count.h
++++ b/include/linux/lsm_count.h
+@@ -102,6 +102,12 @@
+ #define IPE_ENABLED
+ #endif
+ 
++#if IS_ENABLED(CONFIG_SECURITY_CHROMIUMOS)
++#define CHROMIUMOS_ENABLED 1,
++#else
++#define CHROMIUMOS_ENABLED
++#endif
++
+ /*
+  *  There is a trailing comma that we need to be accounted for. This is done by
+  *  using a skipped argument in __COUNT_LSMS
+@@ -124,7 +130,8 @@
+ 		LANDLOCK_ENABLED	\
+ 		IMA_ENABLED		\
+ 		EVM_ENABLED		\
+-		IPE_ENABLED)
++		IPE_ENABLED		\
++		CHROMIUMOS_ENABLED)
+ 
+ #else
+ 

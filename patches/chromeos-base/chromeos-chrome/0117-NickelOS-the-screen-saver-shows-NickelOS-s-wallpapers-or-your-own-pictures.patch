@@ -22,9 +22,10 @@ landscape screen still fits whole.
 
 ---
 diff --git a/ash/ambient/ambient_controller.cc b/ash/ambient/ambient_controller.cc
+index f31d3b2d4a28b..c3d77e4ebcb66 100644
 --- a/ash/ambient/ambient_controller.cc
 +++ b/ash/ambient/ambient_controller.cc
-@@ -206,6 +206,9 @@
+@@ -205,6 +205,9 @@ void AmbientController::RegisterProfilePrefs(PrefRegistrySimple* registry) {
    // off until turned on; Fahrenheit where the language is American English,
    // as on Google's servers, else Celsius.
    registry->RegisterBooleanPref(prefs::kNickelScreenSaverWeather, false);
@@ -34,7 +35,7 @@ diff --git a/ash/ambient/ambient_controller.cc b/ash/ambient/ambient_controller.
    const std::string locale = base::i18n::GetConfiguredLocale();
    registry->RegisterBooleanPref(
        prefs::kNickelScreenSaverCelsius,
-@@ -922,6 +925,13 @@
+@@ -921,6 +924,13 @@ void AmbientController::AddConsumerPrefObservers() {
        base::BindRepeating(&AmbientController::OnAmbientUiSettingsChanged,
                            weak_ptr_factory_.GetWeakPtr()));
  
@@ -48,7 +49,7 @@ diff --git a/ash/ambient/ambient_controller.cc b/ash/ambient/ambient_controller.
    pref_change_registrar_->Add(
        ambient::prefs::kAmbientModeAnimationPlaybackSpeed,
        base::BindRepeating(&AmbientController::OnAnimationPlaybackSpeedChanged,
-@@ -1036,6 +1046,12 @@
+@@ -1035,6 +1045,12 @@ void AmbientController::OnPhotoRefreshIntervalPrefChanged() {
            ambient::prefs::kAmbientModePhotoRefreshIntervalSeconds)));
  }
  
@@ -62,9 +63,10 @@ diff --git a/ash/ambient/ambient_controller.cc b/ash/ambient/ambient_controller.
    DVLOG(4) << "AmbientUiSettings changed to "
             << GetCurrentUiSettings().ToString();
 diff --git a/ash/ambient/ambient_controller.h b/ash/ambient/ambient_controller.h
+index 73895575060a1..d8807ab155246 100644
 --- a/ash/ambient/ambient_controller.h
 +++ b/ash/ambient/ambient_controller.h
-@@ -266,6 +266,9 @@
+@@ -266,6 +266,9 @@ class ASH_EXPORT AmbientController
    void OnLockScreenBackgroundTimeoutPrefChanged();
    void OnPhotoRefreshIntervalPrefChanged();
    void OnAmbientUiSettingsChanged();
@@ -75,9 +77,10 @@ diff --git a/ash/ambient/ambient_controller.h b/ash/ambient/ambient_controller.h
  
    // Resets the resources allocated by the ambient controller.
 diff --git a/ash/ambient/ambient_managed_slideshow_ui_launcher.cc b/ash/ambient/ambient_managed_slideshow_ui_launcher.cc
+index 9dcb466625595..be4adf116d6af 100644
 --- a/ash/ambient/ambient_managed_slideshow_ui_launcher.cc
 +++ b/ash/ambient/ambient_managed_slideshow_ui_launcher.cc
-@@ -95,7 +95,12 @@
+@@ -95,7 +95,12 @@ std::unique_ptr<views::View> AmbientManagedSlideshowUiLauncher::CreateView() {
    PhotoViewConfig config{
        .peripheral_ui_visible =
            !screensaver_images_policy_handler_->folder().empty(),
@@ -92,6 +95,7 @@ diff --git a/ash/ambient/ambient_managed_slideshow_ui_launcher.cc b/ash/ambient/
    return std::make_unique<PhotoView>(delegate_, config);
  }
 diff --git a/ash/ambient/managed/screensaver_images_policy_handler.cc b/ash/ambient/managed/screensaver_images_policy_handler.cc
+index 43694bf09e6c3..7c82c64b98180 100644
 --- a/ash/ambient/managed/screensaver_images_policy_handler.cc
 +++ b/ash/ambient/managed/screensaver_images_policy_handler.cc
 @@ -8,15 +8,18 @@
@@ -128,7 +132,7 @@ diff --git a/ash/ambient/managed/screensaver_images_policy_handler.cc b/ash/ambi
  #include "components/prefs/pref_registry_simple.h"
  #include "components/prefs/pref_service.h"
  #include "components/user_manager/user_type.h"
-@@ -153,14 +158,76 @@
+@@ -153,14 +158,76 @@ std::vector<base::FilePath> FindImagesInFolder(const base::FilePath& folder) {
    return images;
  }
  
@@ -211,7 +215,7 @@ diff --git a/ash/ambient/managed/screensaver_images_policy_handler.cc b/ash/ambi
    if (images.size() < 2 && !wallpaper.empty() &&
        base::PathExists(wallpaper)) {
      images.resize(2, wallpaper);
-@@ -191,22 +258,49 @@
+@@ -191,22 +258,49 @@ void ScreensaverImagesPolicyHandler::FindFolderImages() {
    // The default wallpaper as the wallpaper itself shows it: the size for
    // this screen, dark or light (Chrome 0112).
    base::FilePath wallpaper;
@@ -266,9 +270,10 @@ diff --git a/ash/ambient/managed/screensaver_images_policy_handler.cc b/ash/ambi
    // the one showing: it would start over. Unless the last list had too few
    // pictures to show at all, when it is what makes one possible.
 diff --git a/ash/ambient/managed/screensaver_images_policy_handler.h b/ash/ambient/managed/screensaver_images_policy_handler.h
+index ab85414d3a2b9..39d6ed84678c3 100644
 --- a/ash/ambient/managed/screensaver_images_policy_handler.h
 +++ b/ash/ambient/managed/screensaver_images_policy_handler.h
-@@ -47,6 +47,10 @@
+@@ -47,6 +47,10 @@ class ASH_EXPORT ScreensaverImagesPolicyHandler {
  
    // The folder of CreateForFolder, else empty.
    const base::FilePath& folder() const { return folder_; }
@@ -279,7 +284,7 @@ diff --git a/ash/ambient/managed/screensaver_images_policy_handler.h b/ash/ambie
    ScreensaverImagesPolicyHandler(const ScreensaverImagesPolicyHandler&) =
        delete;
    ScreensaverImagesPolicyHandler& operator=(
-@@ -84,6 +88,7 @@
+@@ -84,6 +88,7 @@ class ASH_EXPORT ScreensaverImagesPolicyHandler {
    base::FilePath folder_;
    std::vector<base::FilePath> folder_images_;
    bool finding_folder_images_ = false;
@@ -288,9 +293,10 @@ diff --git a/ash/ambient/managed/screensaver_images_policy_handler.h b/ash/ambie
    base::WeakPtrFactory<ScreensaverImagesPolicyHandler> weak_ptr_factory_{this};
  };
 diff --git a/ash/constants/nickel_pref_names.h b/ash/constants/nickel_pref_names.h
+index cc19d7f63a7c7..6e8684fc486e0 100644
 --- a/ash/constants/nickel_pref_names.h
 +++ b/ash/constants/nickel_pref_names.h
-@@ -40,6 +40,11 @@
+@@ -40,6 +40,11 @@ inline constexpr char kNickelScreenSaverWeather[] =
      "nickel.screen_saver.weather";
  inline constexpr char kNickelScreenSaverCelsius[] =
      "nickel.screen_saver.celsius";
@@ -303,9 +309,10 @@ diff --git a/ash/constants/nickel_pref_names.h b/ash/constants/nickel_pref_names
  }  // namespace ash::prefs
  
 diff --git a/ash/webui/personalization_app/mojom/personalization_app.mojom b/ash/webui/personalization_app/mojom/personalization_app.mojom
+index 07b28c76d924f..2c91ce3ba1aa1 100644
 --- a/ash/webui/personalization_app/mojom/personalization_app.mojom
 +++ b/ash/webui/personalization_app/mojom/personalization_app.mojom
-@@ -691,6 +691,10 @@
+@@ -691,6 +691,10 @@ interface AmbientObserver {
    // NickelOS: whether the screen saver shows the weather (off until the user
    // turns it on).
    OnNickelWeatherEnabledChanged(bool enabled);
@@ -316,7 +323,7 @@ diff --git a/ash/webui/personalization_app/mojom/personalization_app.mojom b/ash
  };
  
  // Provides APIs to expose Ambient mode settings.
-@@ -751,6 +755,10 @@
+@@ -751,6 +755,10 @@ interface AmbientProvider {
  
    // NickelOS: shows the weather on the screen saver, or not.
    SetNickelWeatherEnabled(bool enabled);
@@ -328,9 +335,10 @@ diff --git a/ash/webui/personalization_app/mojom/personalization_app.mojom b/ash
  
  // The supported preset colors for keyboard backlight.
 diff --git a/ash/webui/personalization_app/personalization_app_ui.cc b/ash/webui/personalization_app/personalization_app_ui.cc
+index b232b087004b3..2b8d537e50fb5 100644
 --- a/ash/webui/personalization_app/personalization_app_ui.cc
 +++ b/ash/webui/personalization_app/personalization_app_ui.cc
-@@ -243,6 +243,14 @@
+@@ -243,6 +243,14 @@ void AddStrings(content::WebUIDataSource* source) {
         IDS_PERSONALIZATION_APP_AMBIENT_MODE_NICKEL_PICTURES_DESC},
        {"ambientModeNickelPicturesHint",
         IDS_PERSONALIZATION_APP_AMBIENT_MODE_NICKEL_PICTURES_HINT},
@@ -346,9 +354,10 @@ diff --git a/ash/webui/personalization_app/personalization_app_ui.cc b/ash/webui
         IDS_PERSONALIZATION_APP_AMBIENT_MODE_NICKEL_WEATHER_TOGGLE},
        {"ambientModeNickelWeatherSource",
 diff --git a/ash/webui/personalization_app/resources/js/ambient/ambient_actions.ts b/ash/webui/personalization_app/resources/js/ambient/ambient_actions.ts
+index 93eed106a06c6..5be3cd004e76f 100644
 --- a/ash/webui/personalization_app/resources/js/ambient/ambient_actions.ts
 +++ b/ash/webui/personalization_app/resources/js/ambient/ambient_actions.ts
-@@ -28,6 +28,7 @@
+@@ -28,6 +28,7 @@ export enum AmbientActionName {
    SET_GEOLOCATION_PERMISSION_ENABLED = 'set_geolocation_permission_enabled',
    SET_GEOLOCATION_IS_USER_MODIFIABLE = 'set_geolocation_is_user_modifiable',
    SET_NICKEL_WEATHER_ENABLED = 'set_nickel_weather_enabled',
@@ -356,7 +365,7 @@ diff --git a/ash/webui/personalization_app/resources/js/ambient/ambient_actions.
  }
  
  export type AmbientActions =
-@@ -36,7 +37,7 @@
+@@ -36,7 +37,7 @@ export type AmbientActions =
      SetScreenSaverDurationAction|SetTopicSourceAction|SetTemperatureUnitAction|
      SetAmbientUiVisibilityAction|SetShouldShowTimeOfDayBannerAction|
      SetGeolocationPermissionEnabledAction|SetGeolocationIsUserModifiableAction|
@@ -365,7 +374,7 @@ diff --git a/ash/webui/personalization_app/resources/js/ambient/ambient_actions.
  
  export interface SetAlbumsAction extends Action {
    name: AmbientActionName.SET_ALBUMS;
-@@ -118,6 +119,13 @@
+@@ -118,6 +119,13 @@ export interface SetNickelWeatherEnabledAction extends Action {
    enabled: boolean;
  }
  
@@ -379,7 +388,7 @@ diff --git a/ash/webui/personalization_app/resources/js/ambient/ambient_actions.
  
  /**
   * Sets the current value of the albums.
-@@ -214,6 +222,11 @@
+@@ -214,6 +222,11 @@ export function setNickelWeatherEnabledAction(enabled: boolean):
    return {name: AmbientActionName.SET_NICKEL_WEATHER_ENABLED, enabled};
  }
  
@@ -392,9 +401,10 @@ diff --git a/ash/webui/personalization_app/resources/js/ambient/ambient_actions.
      SetGeolocationIsUserModifiableAction {
    return {
 diff --git a/ash/webui/personalization_app/resources/js/ambient/ambient_controller.ts b/ash/webui/personalization_app/resources/js/ambient/ambient_controller.ts
+index d7917614307d4..581e3f8764ecd 100644
 --- a/ash/webui/personalization_app/resources/js/ambient/ambient_controller.ts
 +++ b/ash/webui/personalization_app/resources/js/ambient/ambient_controller.ts
-@@ -7,7 +7,7 @@
+@@ -7,7 +7,7 @@ import {assert} from 'chrome://resources/js/assert.js';
  import type {AmbientModeAlbum, AmbientProviderInterface, AmbientTheme, TemperatureUnit, TopicSource} from '../../personalization_app.mojom-webui.js';
  import type {PersonalizationStore} from '../personalization_store.js';
  
@@ -403,7 +413,7 @@ diff --git a/ash/webui/personalization_app/resources/js/ambient/ambient_controll
  import {getAmbientProvider} from './ambient_interface_provider.js';
  import {isValidTopicSourceAndTheme} from './utils.js';
  
-@@ -83,6 +83,15 @@
+@@ -83,6 +83,15 @@ export function setNickelWeatherEnabled(
    provider.setNickelWeatherEnabled(enabled);
  }
  
@@ -420,9 +430,10 @@ diff --git a/ash/webui/personalization_app/resources/js/ambient/ambient_controll
  export function setTemperatureUnit(
      temperatureUnit: TemperatureUnit, provider: AmbientProviderInterface,
 diff --git a/ash/webui/personalization_app/resources/js/ambient/ambient_observer.ts b/ash/webui/personalization_app/resources/js/ambient/ambient_observer.ts
+index b634f7a302ff3..9a45a502af66e 100644
 --- a/ash/webui/personalization_app/resources/js/ambient/ambient_observer.ts
 +++ b/ash/webui/personalization_app/resources/js/ambient/ambient_observer.ts
-@@ -13,7 +13,7 @@
+@@ -13,7 +13,7 @@ import {Paths} from '../personalization_router_element.js';
  import {PersonalizationStore} from '../personalization_store.js';
  import {isRecentHighlightsAlbum} from '../utils.js';
  
@@ -431,7 +442,7 @@ diff --git a/ash/webui/personalization_app/resources/js/ambient/ambient_observer
  import {getAmbientProvider} from './ambient_interface_provider.js';
  import {AmbientThemePreviewMap} from './utils.js';
  
-@@ -155,4 +155,9 @@
+@@ -155,4 +155,9 @@ export class AmbientObserver implements AmbientObserverInterface {
      const store = PersonalizationStore.getInstance();
      store.dispatch(setNickelWeatherEnabledAction(enabled));
    }
@@ -442,9 +453,10 @@ diff --git a/ash/webui/personalization_app/resources/js/ambient/ambient_observer
 +  }
  }
 diff --git a/ash/webui/personalization_app/resources/js/ambient/ambient_preview_base.ts b/ash/webui/personalization_app/resources/js/ambient/ambient_preview_base.ts
+index b25b1943018dd..ebdc5b2883995 100644
 --- a/ash/webui/personalization_app/resources/js/ambient/ambient_preview_base.ts
 +++ b/ash/webui/personalization_app/resources/js/ambient/ambient_preview_base.ts
-@@ -48,6 +48,10 @@
+@@ -48,6 +48,10 @@ export class AmbientPreviewBase extends WithPersonalizationStore {
            return isNickelPicturesScreenSaver();
          },
        },
@@ -455,7 +467,7 @@ diff --git a/ash/webui/personalization_app/resources/js/ambient/ambient_preview_
        albums_: {
          type: Array,
          value: null,
-@@ -91,6 +95,7 @@
+@@ -91,6 +95,7 @@ export class AmbientPreviewBase extends WithPersonalizationStore {
    declare protected previewImages_: Url[]|null;
    declare protected previewAlbums_: AmbientModeAlbum[]|null;
    declare protected isNickelPictures_: boolean;
@@ -463,7 +475,7 @@ diff --git a/ash/webui/personalization_app/resources/js/ambient/ambient_preview_
    declare protected topicSource_: TopicSource|null;
  
    declare private albums_: AmbientModeAlbum[]|null;
-@@ -113,6 +118,8 @@
+@@ -113,6 +118,8 @@ export class AmbientPreviewBase extends WithPersonalizationStore {
      this.watch('albums_', state => state.ambient.albums);
      this.watch('previewImages_', state => state.ambient.previews);
      this.watch('topicSource_', state => state.ambient.topicSource);
@@ -472,7 +484,7 @@ diff --git a/ash/webui/personalization_app/resources/js/ambient/ambient_preview_
      this.updateFromStore();
    }
  
-@@ -202,7 +209,9 @@
+@@ -202,7 +209,9 @@ export class AmbientPreviewBase extends WithPersonalizationStore {
      // NickelOS: a local account's own pictures have no album picture: the
      // slideshow theme's.
      if (this.isNickelPictures_) {
@@ -483,7 +495,7 @@ diff --git a/ash/webui/personalization_app/resources/js/ambient/ambient_preview_
      }
      // Replace the resolution suffix appended at the end of the images
      // with a new resolution suffix of 512px so that we do not download very
-@@ -218,14 +227,18 @@
+@@ -218,14 +227,18 @@ export class AmbientPreviewBase extends WithPersonalizationStore {
  
    private getAlbumTitle_(): string {
      if (this.isNickelPictures_) {
@@ -505,6 +517,7 @@ diff --git a/ash/webui/personalization_app/resources/js/ambient/ambient_preview_
      if (!isNonEmptyArray(this.previewAlbums_) || this.topicSource_ === null) {
        return '';
 diff --git a/ash/webui/personalization_app/resources/js/ambient/ambient_preview_large_element.html b/ash/webui/personalization_app/resources/js/ambient/ambient_preview_large_element.html
+index 7ab6f14fd30bf..cc646ef23dccd 100644
 --- a/ash/webui/personalization_app/resources/js/ambient/ambient_preview_large_element.html
 +++ b/ash/webui/personalization_app/resources/js/ambient/ambient_preview_large_element.html
 @@ -293,7 +293,7 @@
@@ -532,6 +545,7 @@ diff --git a/ash/webui/personalization_app/resources/js/ambient/ambient_preview_
            </div>
          </template>
 diff --git a/ash/webui/personalization_app/resources/js/ambient/ambient_preview_small_element.html b/ash/webui/personalization_app/resources/js/ambient/ambient_preview_small_element.html
+index e508028516972..f45c316c142be 100644
 --- a/ash/webui/personalization_app/resources/js/ambient/ambient_preview_small_element.html
 +++ b/ash/webui/personalization_app/resources/js/ambient/ambient_preview_small_element.html
 @@ -98,7 +98,7 @@
@@ -559,9 +573,10 @@ diff --git a/ash/webui/personalization_app/resources/js/ambient/ambient_preview_
          </h2>
          <div id="buttonContainer">
 diff --git a/ash/webui/personalization_app/resources/js/ambient/ambient_reducers.ts b/ash/webui/personalization_app/resources/js/ambient/ambient_reducers.ts
+index a6fdd03822e35..c35d0b20f0f0a 100644
 --- a/ash/webui/personalization_app/resources/js/ambient/ambient_reducers.ts
 +++ b/ash/webui/personalization_app/resources/js/ambient/ambient_reducers.ts
-@@ -149,6 +149,17 @@
+@@ -149,6 +149,17 @@ export function geolocationIsUserModifiableReducer(
  }
  
  
@@ -579,16 +594,17 @@ diff --git a/ash/webui/personalization_app/resources/js/ambient/ambient_reducers
  export function nickelWeatherEnabledReducer(
      state: AmbientState['nickelWeatherEnabled'], action: Actions,
      _: PersonalizationState): AmbientState['nickelWeatherEnabled'] {
-@@ -175,4 +186,5 @@
+@@ -175,4 +186,5 @@ export const ambientReducers:
        geolocationPermissionEnabled: geolocationPermissionEnabledReducer,
        geolocationIsUserModifiable: geolocationIsUserModifiableReducer,
        nickelWeatherEnabled: nickelWeatherEnabledReducer,
 +      nickelOwnPictures: nickelOwnPicturesReducer,
      };
 diff --git a/ash/webui/personalization_app/resources/js/ambient/ambient_state.ts b/ash/webui/personalization_app/resources/js/ambient/ambient_state.ts
+index bf9ca44b8364c..570d41f6902bc 100644
 --- a/ash/webui/personalization_app/resources/js/ambient/ambient_state.ts
 +++ b/ash/webui/personalization_app/resources/js/ambient/ambient_state.ts
-@@ -27,6 +27,9 @@
+@@ -27,6 +27,9 @@ export interface AmbientState {
    geolocationIsUserModifiable: boolean|null;
    // NickelOS: whether the screen saver shows the weather.
    nickelWeatherEnabled: boolean|null;
@@ -598,7 +614,7 @@ diff --git a/ash/webui/personalization_app/resources/js/ambient/ambient_state.ts
  }
  
  export function emptyState(): AmbientState {
-@@ -44,5 +47,6 @@
+@@ -44,5 +47,6 @@ export function emptyState(): AmbientState {
      geolocationPermissionEnabled: null,
      geolocationIsUserModifiable: null,
      nickelWeatherEnabled: null,
@@ -606,6 +622,7 @@ diff --git a/ash/webui/personalization_app/resources/js/ambient/ambient_state.ts
    };
  }
 diff --git a/ash/webui/personalization_app/resources/js/ambient/ambient_subpage_element.html b/ash/webui/personalization_app/resources/js/ambient/ambient_subpage_element.html
+index cfed9195d2a5e..9a96f94ed7fed 100644
 --- a/ash/webui/personalization_app/resources/js/ambient/ambient_subpage_element.html
 +++ b/ash/webui/personalization_app/resources/js/ambient/ambient_subpage_element.html
 @@ -24,11 +24,18 @@
@@ -667,6 +684,7 @@ diff --git a/ash/webui/personalization_app/resources/js/ambient/ambient_subpage_
              </div>
            </template>
 diff --git a/ash/webui/personalization_app/resources/js/ambient/ambient_subpage_element.ts b/ash/webui/personalization_app/resources/js/ambient/ambient_subpage_element.ts
+index 465242676926c..5123961bf0a9a 100644
 --- a/ash/webui/personalization_app/resources/js/ambient/ambient_subpage_element.ts
 +++ b/ash/webui/personalization_app/resources/js/ambient/ambient_subpage_element.ts
 @@ -7,6 +7,7 @@
@@ -677,7 +695,7 @@ diff --git a/ash/webui/personalization_app/resources/js/ambient/ambient_subpage_
  import 'chrome://resources/ash/common/personalization/common.css.js';
  import './albums_subpage_element.js';
  import './ambient_preview_small_element.js';
-@@ -15,6 +16,7 @@
+@@ -15,6 +16,7 @@ import './ambient_weather_element.js';
  import './toggle_row_element.js';
  import './topic_source_list_element.js';
  
@@ -685,7 +703,7 @@ diff --git a/ash/webui/personalization_app/resources/js/ambient/ambient_subpage_
  import {assert} from 'chrome://resources/js/assert.js';
  import {afterNextRender} from 'chrome://resources/polymer/v3_0/polymer/polymer_bundled.min.js';
  
-@@ -24,7 +26,7 @@
+@@ -24,7 +26,7 @@ import {isAmbientModeAllowed, isNickelPicturesScreenSaver} from '../load_time_bo
  import {Paths, ScrollableTarget} from '../personalization_router_element.js';
  import {WithPersonalizationStore} from '../personalization_store.js';
  
@@ -694,7 +712,7 @@ diff --git a/ash/webui/personalization_app/resources/js/ambient/ambient_subpage_
  import {getAmbientProvider} from './ambient_interface_provider.js';
  import {AmbientObserver} from './ambient_observer.js';
  import {getTemplate} from './ambient_subpage_element.html.js';
-@@ -90,6 +92,10 @@
+@@ -90,6 +92,10 @@ export class AmbientSubpageElement extends WithPersonalizationStore {
            return isNickelPicturesScreenSaver();
          },
        },
@@ -705,7 +723,7 @@ diff --git a/ash/webui/personalization_app/resources/js/ambient/ambient_subpage_
      };
    }
  
-@@ -105,6 +111,7 @@
+@@ -105,6 +111,7 @@ export class AmbientSubpageElement extends WithPersonalizationStore {
    declare private loading_: boolean;
    declare private isOnline_: boolean;
    declare private isNickelPictures_: boolean;
@@ -713,7 +731,7 @@ diff --git a/ash/webui/personalization_app/resources/js/ambient/ambient_subpage_
  
    // Refetch albums if the user is currently viewing ambient subpage, focuses
    // another window, and then re-focuses personalization app.
-@@ -152,11 +159,27 @@
+@@ -152,11 +159,27 @@ export class AmbientSubpageElement extends WithPersonalizationStore {
          'topicSource_', state => state.ambient.topicSource);
      this.watch<AmbientSubpageElement['duration_']>(
          'duration_', state => state.ambient.duration);
@@ -742,21 +760,22 @@ diff --git a/ash/webui/personalization_app/resources/js/ambient/ambient_subpage_
      super.disconnectedCallback();
      window.removeEventListener('focus', this.onFocus_);
 diff --git a/chrome/browser/ash/system_web_apps/apps/personalization_app/personalization_app_ambient_provider_impl.cc b/chrome/browser/ash/system_web_apps/apps/personalization_app/personalization_app_ambient_provider_impl.cc
+index b2f469ad78c41..ceca16c68fa06 100644
 --- a/chrome/browser/ash/system_web_apps/apps/personalization_app/personalization_app_ambient_provider_impl.cc
 +++ b/chrome/browser/ash/system_web_apps/apps/personalization_app/personalization_app_ambient_provider_impl.cc
-@@ -94,6 +94,11 @@
+@@ -94,6 +94,11 @@ PersonalizationAppAmbientProviderImpl::PersonalizationAppAmbientProviderImpl(
+       base::BindRepeating(&PersonalizationAppAmbientProviderImpl::
                                OnNickelWeatherEnabledChanged,
                            base::Unretained(this)));
-   pref_change_registrar_.Add(
++  pref_change_registrar_.Add(
 +      ash::prefs::kNickelScreenSaverOwnPictures,
 +      base::BindRepeating(&PersonalizationAppAmbientProviderImpl::
 +                              OnNickelOwnPicturesChanged,
 +                          base::Unretained(this)));
-+  pref_change_registrar_.Add(
+   pref_change_registrar_.Add(
        ash::prefs::kUserGeolocationAccessLevel,
        base::BindRepeating(&PersonalizationAppAmbientProviderImpl::
-                               NotifyGeolocationPermissionChanged,
-@@ -179,6 +184,8 @@
+@@ -180,6 +185,8 @@ void PersonalizationAppAmbientProviderImpl::SetAmbientObserver(
  
    // NickelOS: and whether the screen saver shows the weather.
    OnNickelWeatherEnabledChanged();
@@ -765,7 +784,7 @@ diff --git a/chrome/browser/ash/system_web_apps/apps/personalization_app/persona
  
    ResetLocalSettings();
  }
-@@ -266,6 +273,21 @@
+@@ -267,6 +274,21 @@ void PersonalizationAppAmbientProviderImpl::SetNickelWeatherEnabled(
                                     enabled);
  }
  
@@ -788,9 +807,10 @@ diff --git a/chrome/browser/ash/system_web_apps/apps/personalization_app/persona
    if (!ambient_observer_remote_.is_bound()) {
      return;
 diff --git a/chrome/browser/ash/system_web_apps/apps/personalization_app/personalization_app_ambient_provider_impl.h b/chrome/browser/ash/system_web_apps/apps/personalization_app/personalization_app_ambient_provider_impl.h
+index 1f2505a429b5f..a3305e722fc09 100644
 --- a/chrome/browser/ash/system_web_apps/apps/personalization_app/personalization_app_ambient_provider_impl.h
 +++ b/chrome/browser/ash/system_web_apps/apps/personalization_app/personalization_app_ambient_provider_impl.h
-@@ -57,6 +57,7 @@
+@@ -57,6 +57,7 @@ class PersonalizationAppAmbientProviderImpl
    void SetScreenSaverDuration(int minutes) override;
    void SetTopicSource(mojom::TopicSource topic_source) override;
    void SetNickelWeatherEnabled(bool enabled) override;
@@ -798,7 +818,7 @@ diff --git a/chrome/browser/ash/system_web_apps/apps/personalization_app/persona
    void SetTemperatureUnit(
        ash::AmbientModeTemperatureUnit temperature_unit) override;
    void SetAlbumSelected(const std::string& id,
-@@ -79,6 +80,7 @@
+@@ -79,6 +80,7 @@ class PersonalizationAppAmbientProviderImpl
    void OnScreenSaverDurationChanged();
    void OnTemperatureUnitChanged();
    void OnNickelWeatherEnabledChanged();
@@ -807,9 +827,10 @@ diff --git a/chrome/browser/ash/system_web_apps/apps/personalization_app/persona
    void OnAlbumsChanged();
    void OnRecentHighlightsPreviewsChanged();
 diff --git a/chromeos/chromeos_strings.grd b/chromeos/chromeos_strings.grd
+index 01a37bf50b6ca..109b951765c57 100644
 --- a/chromeos/chromeos_strings.grd
 +++ b/chromeos/chromeos_strings.grd
-@@ -2794,6 +2794,18 @@
+@@ -2775,6 +2775,18 @@
          <message name="IDS_PERSONALIZATION_APP_AMBIENT_MODE_NICKEL_PICTURES_HINT" desc="NickelOS: explains, under the image source in the screen saver settings, what a local account's screen saver shows.">
            The screen saver shows the pictures in your Pictures folder and the folders in it. Add at least 2.
          </message>

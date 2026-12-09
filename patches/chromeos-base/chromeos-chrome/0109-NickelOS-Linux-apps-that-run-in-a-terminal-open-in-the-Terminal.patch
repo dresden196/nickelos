@@ -12,9 +12,10 @@ files), which runs the command on the device instead of a prompt (0003).
 
 ---
 diff --git a/chrome/browser/ash/crostini/crostini_util.cc b/chrome/browser/ash/crostini/crostini_util.cc
+index c7b3aa98c50dd..540204a039acd 100644
 --- a/chrome/browser/ash/crostini/crostini_util.cc
 +++ b/chrome/browser/ash/crostini/crostini_util.cc
-@@ -234,6 +234,28 @@
+@@ -234,6 +234,28 @@ void LaunchNickelApp(
    RecordAppLaunchHistogram(CrostiniAppLaunchAppType::kRegisteredApp);
    guest_os::GuestOsRegistryServiceFactory::GetForProfile(profile)->AppLaunched(
        app_id);

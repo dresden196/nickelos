@@ -107,12 +107,20 @@ if [ -n "$dry" ]; then
 	exit 0
 fi
 
-pending=/srv/nickel/update/pending/nickelos-$VERSION-stable-full
+# The release's channel (nickel-release prepare, NICKEL_RELEASE_CHANNEL):
+# 1.1's Beta release looked for a stable payload here and found none.
+# shellcheck disable=SC2029
+channel=$(ssh "$HOST" "sed -n 's/^CHANNEL=//p' $REMOTE/release.env")
+channel=${channel:-stable}
+pending=/srv/nickel/update/pending/nickelos-$VERSION-$channel-full
 "$here/../update/nickel-update-sign" "$UPDATE_KEY" "$HOST:$pending" --finish
 
-# shellcheck disable=SC2029
-ssh "$HOST" "systemd-run --unit nickel-release-iso-${VERSION//./-} -p StandardOutput=truncate:/srv/nickel/logs/release-iso-$VERSION.log -p StandardError=inherit $TOOLS/release/nickel-release iso $VERSION" >/dev/null
+# A Beta release has no ISO (nickel-release push leaves download/ alone).
+if [ "$channel" = stable ]; then
+	# shellcheck disable=SC2029
+	ssh "$HOST" "systemd-run --unit nickel-release-iso-${VERSION//./-} -p StandardOutput=truncate:/srv/nickel/logs/release-iso-$VERSION.log -p StandardError=inherit $TOOLS/release/nickel-release iso $VERSION" >/dev/null
+fi
 echo
-echo "NickelOS $VERSION is signed: Secure Boot, and the update payload on stable."
+echo "NickelOS $VERSION is signed: Secure Boot, and the update payload on $channel."
 echo "The ISO is building on $HOST (/srv/nickel/logs/release-iso-$VERSION.log, about 15 minutes)."
 echo "Nothing is public yet: nickel-release push, then server-access open."

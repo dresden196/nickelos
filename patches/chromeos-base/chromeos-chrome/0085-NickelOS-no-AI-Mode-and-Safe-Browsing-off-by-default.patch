@@ -32,10 +32,10 @@ index c23cef8903ea8..1859914b9de4c 100644
  BASE_FEATURE(kAimServerEligibilityEnabled, base::FEATURE_ENABLED_BY_DEFAULT);
  
 diff --git a/components/safe_browsing/core/common/safe_browsing_prefs.cc b/components/safe_browsing/core/common/safe_browsing_prefs.cc
-index ed4747e5ffc10..3ea8fd16d82db 100644
+index 71ef1f8222390..115b29e377281 100644
 --- a/components/safe_browsing/core/common/safe_browsing_prefs.cc
 +++ b/components/safe_browsing/core/common/safe_browsing_prefs.cc
-@@ -275,8 +275,11 @@ void RegisterProfilePrefs(PrefRegistrySimple* registry) {
+@@ -361,8 +361,11 @@ void RegisterProfilePrefs(PrefRegistrySimple* registry) {
        prefs::kSafeBrowsingEsbProtegoPingWithTokenLastLogTime, base::Time());
    registry->RegisterTimePref(
        prefs::kSafeBrowsingEsbProtegoPingWithoutTokenLastLogTime, base::Time());

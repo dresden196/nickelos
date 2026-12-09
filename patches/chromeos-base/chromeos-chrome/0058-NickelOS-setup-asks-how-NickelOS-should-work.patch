@@ -26,7 +26,7 @@ nickel.setup.experience (ash/constants/nickel_pref_names.h) for what comes
 next, the apps each experience suggests.
 
 diff --git a/ash/ash_prefs.cc b/ash/ash_prefs.cc
-index a8278f12604ac..b6dedc4df7dac 100644
+index 39a94b7d48b2c..5c0783886ad2e 100644
 --- a/ash/ash_prefs.cc
 +++ b/ash/ash_prefs.cc
 @@ -37,6 +37,7 @@
@@ -45,7 +45,7 @@ index a8278f12604ac..b6dedc4df7dac 100644
    NightLightControllerImpl::RegisterProfilePrefs(registry);
    OnboardingNudgeController::RegisterProfilePrefs(registry);
    PaletteTray::RegisterProfilePrefs(registry);
-@@ -260,6 +262,8 @@ void RegisterProfilePrefs(PrefRegistrySimple* registry,
+@@ -259,6 +261,8 @@ void RegisterProfilePrefs(PrefRegistrySimple* registry,
  }  // namespace
  
  void RegisterLocalStatePrefs(PrefRegistrySimple* registry, bool for_test) {
@@ -55,7 +55,7 @@ index a8278f12604ac..b6dedc4df7dac 100644
    WallpaperPrefManager::RegisterLocalStatePrefs(registry);
    ColorPaletteController::RegisterLocalStatePrefs(registry);
 diff --git a/ash/constants/BUILD.gn b/ash/constants/BUILD.gn
-index 3f3b22ecc7d8c..1baee4f5aa69a 100644
+index 509421fbc123d..df79dafb9fb60 100644
 --- a/ash/constants/BUILD.gn
 +++ b/ash/constants/BUILD.gn
 @@ -20,6 +20,7 @@ component("constants") {
@@ -96,10 +96,10 @@ index 0000000000000..c3770c138a0f3
 +
 +#endif  // ASH_CONSTANTS_NICKEL_PREF_NAMES_H_
 diff --git a/chrome/browser/ash/login/screens/BUILD.gn b/chrome/browser/ash/login/screens/BUILD.gn
-index 1863f84a555a5..d7ec0ee81388e 100644
+index 209e826c18527..3e602ba7b5bc4 100644
 --- a/chrome/browser/ash/login/screens/BUILD.gn
 +++ b/chrome/browser/ash/login/screens/BUILD.gn
-@@ -104,6 +104,8 @@ static_library("screens") {
+@@ -100,6 +100,8 @@ static_library("screens") {
      "network_screen.h",
      "local_account_creation_screen.cc",
      "local_account_creation_screen.h",
@@ -108,7 +108,7 @@ index 1863f84a555a5..d7ec0ee81388e 100644
      "offline_login_screen.cc",
      "offline_login_screen.h",
      "online_authentication_screen.cc",
-@@ -230,6 +232,9 @@ static_library("screens") {
+@@ -227,6 +229,9 @@ static_library("screens") {
    ]
  
    deps = [
@@ -360,10 +360,10 @@ index 0000000000000..b804bc050ba49
 +
 +#endif  // CHROME_BROWSER_ASH_LOGIN_SCREENS_NICKEL_SETUP_SCREEN_H_
 diff --git a/chrome/browser/ash/login/session/user_session_manager.cc b/chrome/browser/ash/login/session/user_session_manager.cc
-index 92906c3845a36..276cb35e8f54f 100644
+index ad7ad8f72b9ab..224acd69aac81 100644
 --- a/chrome/browser/ash/login/session/user_session_manager.cc
 +++ b/chrome/browser/ash/login/session/user_session_manager.cc
-@@ -85,6 +85,7 @@
+@@ -84,6 +84,7 @@
  #include "chrome/browser/ash/login/saml/password_sync_token_verifier.h"
  #include "chrome/browser/ash/login/saml/password_sync_token_verifier_factory.h"
  #include "chrome/browser/ash/login/screens/display_size_screen.h"
@@ -371,7 +371,7 @@ index 92906c3845a36..276cb35e8f54f 100644
  #include "chrome/browser/ash/login/screens/drive_pinning_screen.h"
  #include "chrome/browser/ash/login/screens/sync_consent_screen.h"
  #include "chrome/browser/ash/login/security_token_session_controller_factory.h"
-@@ -2359,6 +2360,8 @@ void UserSessionManager::ShowNotificationsIfNeeded(Profile* profile) {
+@@ -2286,6 +2287,8 @@ void UserSessionManager::ShowNotificationsIfNeeded(Profile* profile) {
  
  void UserSessionManager::PerformPostBrowserLaunchOOBEActions(Profile* profile) {
    SyncConsentScreen::MaybeLaunchSyncConsentSettings(profile);
@@ -381,10 +381,10 @@ index 92906c3845a36..276cb35e8f54f 100644
      DisplaySizeScreen::MaybeUpdateZoomFactor(profile);
    }
 diff --git a/chrome/browser/ash/login/wizard_controller.cc b/chrome/browser/ash/login/wizard_controller.cc
-index ef870bd123fe3..0b015da8e677f 100644
+index 8496bf92eeba4..981113bd24c86 100644
 --- a/chrome/browser/ash/login/wizard_controller.cc
 +++ b/chrome/browser/ash/login/wizard_controller.cc
-@@ -211,6 +211,7 @@
+@@ -209,6 +209,7 @@
  #include "chrome/browser/ui/webui/ash/login/multidevice_setup_screen_handler.h"
  #include "chrome/browser/ui/webui/ash/login/network_screen_handler.h"
  #include "chrome/browser/ui/webui/ash/login/local_account_creation_screen_handler.h"
@@ -392,7 +392,7 @@ index ef870bd123fe3..0b015da8e677f 100644
  #include "chrome/browser/ui/webui/ash/login/offline_login_screen_handler.h"
  #include "chrome/browser/ui/webui/ash/login/online_authentication_screen_handler.h"
  #include "chrome/browser/ui/webui/ash/login/oobe_ui.h"
-@@ -911,6 +912,10 @@ WizardController::CreateScreens() {
+@@ -915,6 +916,10 @@ WizardController::CreateScreens() {
        oobe_ui->GetView<LocalAccountCreationScreenHandler>()->AsWeakPtr(),
        base::BindRepeating(&WizardController::OnLocalAccountCreationScreenExit,
                            weak_factory_.GetWeakPtr())));
@@ -403,7 +403,7 @@ index ef870bd123fe3..0b015da8e677f 100644
  
    append(std::make_unique<TpmErrorScreen>(
        &local_state_.get(),
-@@ -2610,6 +2615,14 @@ void WizardController::OnRecoveryEligibilityScreenExit(
+@@ -2605,6 +2610,14 @@ void WizardController::OnRecoveryEligibilityScreenExit(
    }
  }
  
@@ -418,7 +418,7 @@ index ef870bd123fe3..0b015da8e677f 100644
  void WizardController::OnTermsOfServiceScreenExit(
      TermsOfServiceScreen::Result result) {
    OnScreenExit(TermsOfServiceScreenView::kScreenId,
-@@ -3654,6 +3667,12 @@ void WizardController::AdvanceToScreen(OobeScreenId screen_id) {
+@@ -3661,6 +3674,12 @@ void WizardController::AdvanceToScreen(OobeScreenId screen_id) {
        screen_id == GaiaView::kScreenId) {
      screen_id = LocalAccountCreationView::kScreenId;
    }
@@ -431,7 +431,7 @@ index ef870bd123fe3..0b015da8e677f 100644
    if (!CanNavigateTo(screen_id)) {
      LOG(WARNING) << "Cannot advance to screen : " << screen_id
                   << " as it's priority is less than the current screen : "
-@@ -3770,6 +3789,7 @@ void WizardController::AdvanceToScreen(OobeScreenId screen_id) {
+@@ -3777,6 +3796,7 @@ void WizardController::AdvanceToScreen(OobeScreenId screen_id) {
               screen_id == RecoveryEligibilityView::kScreenId ||
               screen_id == OfflineLoginView::kScreenId ||
               screen_id == LocalAccountCreationView::kScreenId ||
@@ -439,7 +439,7 @@ index ef870bd123fe3..0b015da8e677f 100644
               screen_id == OsInstallScreenView::kScreenId ||
               screen_id == OsTrialScreenView::kScreenId ||
               screen_id == ParentalHandoffScreenView::kScreenId ||
-@@ -3905,6 +3925,7 @@ void WizardController::SkipEnrollmentPromptsForTesting() {
+@@ -3912,6 +3932,7 @@ void WizardController::SkipEnrollmentPromptsForTesting() {
  bool WizardController::IsSigninScreen(OobeScreenId screen_id) {
    return screen_id == UserCreationView::kScreenId ||
           screen_id == LocalAccountCreationView::kScreenId ||
@@ -448,10 +448,10 @@ index ef870bd123fe3..0b015da8e677f 100644
           screen_id == SignInFatalErrorView::kScreenId;
  }
 diff --git a/chrome/browser/ash/login/wizard_controller.h b/chrome/browser/ash/login/wizard_controller.h
-index 88e46195cbbdf..793e0b55568c0 100644
+index 3abadf371c427..39f9642e25f9b 100644
 --- a/chrome/browser/ash/login/wizard_controller.h
 +++ b/chrome/browser/ash/login/wizard_controller.h
-@@ -54,6 +54,7 @@
+@@ -53,6 +53,7 @@
  #include "chrome/browser/ash/login/screens/multidevice_setup_screen.h"
  #include "chrome/browser/ash/login/screens/network_screen.h"
  #include "chrome/browser/ash/login/screens/local_account_creation_screen.h"
@@ -459,7 +459,7 @@ index 88e46195cbbdf..793e0b55568c0 100644
  #include "chrome/browser/ash/login/screens/offline_login_screen.h"
  #include "chrome/browser/ash/login/screens/online_authentication_screen.h"
  #include "chrome/browser/ash/login/screens/os_install_screen.h"
-@@ -513,6 +514,7 @@ class WizardController : public OobeUI::Observer {
+@@ -525,6 +526,7 @@ class WizardController : public OobeUI::Observer {
    void OnOfflineLoginScreenExit(OfflineLoginScreen::Result result);
    void OnLocalAccountCreationScreenExit(
        LocalAccountCreationScreen::Result result);
@@ -467,7 +467,7 @@ index 88e46195cbbdf..793e0b55568c0 100644
    void OnOsInstallScreenExit();
    void OnOsTrialScreenExit(OsTrialScreen::Result result);
    void OnConsolidatedConsentScreenExit(
-@@ -691,6 +693,9 @@ class WizardController : public OobeUI::Observer {
+@@ -705,6 +707,9 @@ class WizardController : public OobeUI::Observer {
    // True if full OOBE flow should be shown.
    bool is_out_of_box_ = false;
  
@@ -478,10 +478,10 @@ index 88e46195cbbdf..793e0b55568c0 100644
    OobeScreenId first_screen_for_testing_ = ash::OOBE_SCREEN_UNKNOWN;
  
 diff --git a/chrome/browser/resources/chromeos/login/BUILD.gn b/chrome/browser/resources/chromeos/login/BUILD.gn
-index 77ad4aeb0cb49..e65cbab2cfa60 100644
+index b316bb583b9f6..88feb8c8a0d09 100644
 --- a/chrome/browser/resources/chromeos/login/BUILD.gn
 +++ b/chrome/browser/resources/chromeos/login/BUILD.gn
-@@ -129,6 +129,7 @@ build_webui("build") {
+@@ -128,6 +128,7 @@ build_webui("build") {
      "screens/common/smart_privacy_protection.ts",
      "screens/common/split_modifier_keyboard_info.ts",
      "screens/common/sync_consent.ts",
@@ -490,7 +490,7 @@ index 77ad4aeb0cb49..e65cbab2cfa60 100644
      "screens/common/touchpad_scroll.ts",
      "screens/common/tpm_error.ts",
 diff --git a/chrome/browser/resources/chromeos/login/screens.ts b/chrome/browser/resources/chromeos/login/screens.ts
-index eb917e4b0d3d5..42a1146a3759c 100644
+index 4500d514da6a4..75a5f3d1cbf85 100644
 --- a/chrome/browser/resources/chromeos/login/screens.ts
 +++ b/chrome/browser/resources/chromeos/login/screens.ts
 @@ -45,6 +45,7 @@ import './screens/common/signin_fatal_error.js';
@@ -501,7 +501,7 @@ index eb917e4b0d3d5..42a1146a3759c 100644
  import './screens/common/theme_selection.js';
  import './screens/common/touchpad_scroll.js';
  import './screens/common/tpm_error.js';
-@@ -199,6 +200,8 @@ export const commonScreensList: OobeTypes.ScreensList = [
+@@ -198,6 +199,8 @@ export const commonScreensList: OobeTypes.ScreensList = [
      condition: 'isSplitModifierKeyboardInfoEnabled',
    },
    {tag: 'sync-consent-element', id: 'sync-consent'},
@@ -686,10 +686,10 @@ index 0000000000000..6b458adbff3d8
 +
 +customElements.define(NickelSetup.is, NickelSetup);
 diff --git a/chrome/browser/ui/webui/ash/login/BUILD.gn b/chrome/browser/ui/webui/ash/login/BUILD.gn
-index 95384484046e4..d6f4413260831 100644
+index 348a42cf42dc3..07397c7cda5ff 100644
 --- a/chrome/browser/ui/webui/ash/login/BUILD.gn
 +++ b/chrome/browser/ui/webui/ash/login/BUILD.gn
-@@ -113,6 +113,8 @@ static_library("login") {
+@@ -111,6 +111,8 @@ static_library("login") {
      "network_state_informer.h",
      "local_account_creation_screen_handler.cc",
      "local_account_creation_screen_handler.h",
@@ -698,7 +698,7 @@ index 95384484046e4..d6f4413260831 100644
      "offline_login_screen_handler.cc",
      "offline_login_screen_handler.h",
      "online_authentication_screen_handler.cc",
-@@ -342,6 +344,7 @@ static_library("login") {
+@@ -341,6 +343,7 @@ static_library("login") {
      "//ui/base:features",
      "//ui/chromeos",
      "//ui/chromeos/resources",
@@ -809,10 +809,10 @@ index 0000000000000..4bb1b69331f7e
 +
 +#endif  // CHROME_BROWSER_UI_WEBUI_ASH_LOGIN_NICKEL_SETUP_SCREEN_HANDLER_H_
 diff --git a/chrome/browser/ui/webui/ash/login/oobe_ui.cc b/chrome/browser/ui/webui/ash/login/oobe_ui.cc
-index 6331ce9f85672..5706cbcd07834 100644
+index be0c40dfeface..c83ca3ff2d02a 100644
 --- a/chrome/browser/ui/webui/ash/login/oobe_ui.cc
 +++ b/chrome/browser/ui/webui/ash/login/oobe_ui.cc
-@@ -100,6 +100,7 @@
+@@ -99,6 +99,7 @@
  #include "chrome/browser/ui/webui/ash/login/network_screen_handler.h"
  #include "chrome/browser/ui/webui/ash/login/network_state_informer.h"
  #include "chrome/browser/ui/webui/ash/login/local_account_creation_screen_handler.h"
@@ -820,7 +820,7 @@ index 6331ce9f85672..5706cbcd07834 100644
  #include "chrome/browser/ui/webui/ash/login/offline_login_screen_handler.h"
  #include "chrome/browser/ui/webui/ash/login/online_authentication_screen_handler.h"
  #include "chrome/browser/ui/webui/ash/login/oobe_display_chooser.h"
-@@ -530,6 +531,7 @@ void OobeUI::ConfigureOobeDisplay(
+@@ -523,6 +524,7 @@ void OobeUI::ConfigureOobeDisplay(
  
    AddScreenHandler(std::make_unique<OfflineLoginScreenHandler>());
    AddScreenHandler(std::make_unique<LocalAccountCreationScreenHandler>());
@@ -829,10 +829,10 @@ index 6331ce9f85672..5706cbcd07834 100644
    AddWebUIHandler(std::make_unique<SshConfiguredHandler>());
  
 diff --git a/ui/chromeos/ui_chromeos_strings.grd b/ui/chromeos/ui_chromeos_strings.grd
-index 7d5b84ecd5d83..6dd1ea3db1a48 100644
+index ed494bccf6e6e..4285f1ca4396b 100644
 --- a/ui/chromeos/ui_chromeos_strings.grd
 +++ b/ui/chromeos/ui_chromeos_strings.grd
-@@ -2159,6 +2159,31 @@
+@@ -2162,6 +2162,31 @@
        <message name="IDS_SETTINGS_NICKEL_CLOUD_FINISH" desc="NickelOS: in the dialog that adds a cloud storage account, the button that closes it after the account was added.">
          Done
        </message>

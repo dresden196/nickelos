@@ -1,8 +1,8 @@
 diff --git a/chrome/app/os_settings_strings.grdp b/chrome/app/os_settings_strings.grdp
-index dfda2877ac3b7..d7df690682c12 100644
+index 96d9b96355f6c..363714231592b 100644
 --- a/chrome/app/os_settings_strings.grdp
 +++ b/chrome/app/os_settings_strings.grdp
-@@ -5163,10 +5163,73 @@ Press an assigned switch or key to remove assignment.
+@@ -2572,10 +2572,73 @@
      Connected devices
    </message>
    <message name="IDS_OS_SETTINGS_MULTIDEVICE_MENU_ITEM_DESCRIPTION" desc="Description for the Multidevice menu item in the left menu when no phone connected.">
@@ -79,7 +79,7 @@ index dfda2877ac3b7..d7df690682c12 100644
    <message name="IDS_OS_SETTINGS_MULTIDEVICE_MENU_ITEM_DESCRIPTION_PHONE_CONNECTED" desc="Description for the Multidevice menu item in the left menu when there is a phone connected.">
      Connected to <ph name="HOST_DEVICE_NAME">$1<ex>Android phone</ex></ph>
 diff --git a/chrome/browser/resources/ash/settings/BUILD.gn b/chrome/browser/resources/ash/settings/BUILD.gn
-index a3131fd94433f..d10cbb07755dc 100644
+index b582a666aed06..6fca7a670f13e 100644
 --- a/chrome/browser/resources/ash/settings/BUILD.gn
 +++ b/chrome/browser/resources/ash/settings/BUILD.gn
 @@ -165,6 +165,7 @@ build_webui("build") {
@@ -107,7 +107,7 @@ index 80f9a214cbfb9..fd2c908895e4f 100644
          <div class="link-wrapper" id="suiteLinkWrapper"
              actionable$="[[doesClickOpenSubpage_(pageContentData)]]"
 diff --git a/chrome/browser/resources/ash/settings/multidevice_page/multidevice_page.ts b/chrome/browser/resources/ash/settings/multidevice_page/multidevice_page.ts
-index 9f1083f26a561..79fde1e5611f5 100644
+index 6ae45ef274b65..f10c466c664ec 100644
 --- a/chrome/browser/resources/ash/settings/multidevice_page/multidevice_page.ts
 +++ b/chrome/browser/resources/ash/settings/multidevice_page/multidevice_page.ts
 @@ -21,6 +21,7 @@ import './multidevice_feature_toggle.js';
@@ -117,7 +117,7 @@ index 9f1083f26a561..79fde1e5611f5 100644
 +import './nickel_phones_card.js';
  
  import {NearbyShareSettingsMixin} from '/shared/nearby_share_settings_mixin.js';
- import {PrefsMixin} from '/shared/settings/prefs/prefs_mixin.js';
+ import {WebUiListenerMixin} from 'chrome://resources/ash/common/cr_elements/web_ui_listener_mixin.js';
 diff --git a/chrome/browser/resources/ash/settings/multidevice_page/nickel_phones_card.html b/chrome/browser/resources/ash/settings/multidevice_page/nickel_phones_card.html
 new file mode 100644
 index 0000000000000..f77d2c063cde4
@@ -469,10 +469,10 @@ index 2cb9ee4e8bd7c..c814881e2d18c 100644
  
    if (is_chrome_branded) {
 diff --git a/chrome/browser/ui/webui/ash/settings/pages/multidevice/multidevice_section.cc b/chrome/browser/ui/webui/ash/settings/pages/multidevice/multidevice_section.cc
-index 08437761c1631..d0b145584f76b 100644
+index bdf680a8051a5..39f57594b7000 100644
 --- a/chrome/browser/ui/webui/ash/settings/pages/multidevice/multidevice_section.cc
 +++ b/chrome/browser/ui/webui/ash/settings/pages/multidevice/multidevice_section.cc
-@@ -20,6 +20,7 @@
+@@ -22,6 +22,7 @@
  #include "chrome/browser/profiles/profile.h"
  #include "chrome/browser/ui/ash/session/session_controller_client_impl.h"
  #include "chrome/browser/ui/webui/ash/settings/pages/multidevice/multidevice_handler.h"
@@ -480,7 +480,7 @@ index 08437761c1631..d0b145584f76b 100644
  #include "chrome/browser/ui/webui/ash/settings/search/search_tag_registry.h"
  #include "chrome/browser/ui/webui/nearby_share/shared_resources.h"
  #include "chrome/browser/ui/webui/settings/shared_settings_localized_strings_provider.h"
-@@ -467,6 +468,29 @@ void MultiDeviceSection::AddLoadTimeData(
+@@ -494,6 +495,29 @@ void MultiDeviceSection::AddLoadTimeData(
    html_source_ = html_source;
    static constexpr webui::LocalizedString kLocalizedStrings[] = {
        {"multidevicePageTitle", IDS_SETTINGS_MULTIDEVICE},
@@ -510,7 +510,7 @@ index 08437761c1631..d0b145584f76b 100644
        {"multideviceMenuItemDescriptionPhoneConnected",
         IDS_OS_SETTINGS_MULTIDEVICE_MENU_ITEM_DESCRIPTION_PHONE_CONNECTED},
        {"multideviceMenuItemDescriptionDeviceNameMissing",
-@@ -772,6 +796,9 @@ void MultiDeviceSection::AddLoadTimeData(
+@@ -799,6 +823,9 @@ void MultiDeviceSection::AddLoadTimeData(
  }
  
  void MultiDeviceSection::AddHandlers(content::WebUI* web_ui) {

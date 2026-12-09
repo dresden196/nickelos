@@ -27,7 +27,7 @@ no longer says the account "can still sign in later" (a Google account
 can; a removed local account is gone with its files).
 
 diff --git a/ash/login/ui/login_remove_account_dialog.cc b/ash/login/ui/login_remove_account_dialog.cc
-index 7763a6e70ea1c..0c79bbc9e8140 100644
+index ae1cd872fdc61..fc201bafc81fb 100644
 --- a/ash/login/ui/login_remove_account_dialog.cc
 +++ b/ash/login/ui/login_remove_account_dialog.cc
 @@ -14,6 +14,7 @@
@@ -68,10 +68,10 @@ index 7763a6e70ea1c..0c79bbc9e8140 100644
      remove_user_button_ = new RemoveUserButton(
          base::BindRepeating(&LoginRemoveAccountDialog::RemoveUserButtonPressed,
 diff --git a/chrome/app/os_settings_strings.grdp b/chrome/app/os_settings_strings.grdp
-index 28099ae334a31..dfda2877ac3b7 100644
+index 7dcb7d4b5a6a2..96d9b96355f6c 100644
 --- a/chrome/app/os_settings_strings.grdp
 +++ b/chrome/app/os_settings_strings.grdp
-@@ -362,6 +362,87 @@
+@@ -361,6 +361,87 @@
    <message name="IDS_SETTINGS_PEOPLE_MANAGE_OTHER_PEOPLE" desc="Label for the button that opens the multi-profile user manager.">
      Manage other people
    </message>
@@ -160,10 +160,10 @@ index 28099ae334a31..dfda2877ac3b7 100644
      School account
    </message>
 diff --git a/chrome/browser/ash/login/session/user_session_manager.cc b/chrome/browser/ash/login/session/user_session_manager.cc
-index 40ed4933aa97b..92906c3845a36 100644
+index 19ed803ec9632..ad7ad8f72b9ab 100644
 --- a/chrome/browser/ash/login/session/user_session_manager.cc
 +++ b/chrome/browser/ash/login/session/user_session_manager.cc
-@@ -709,6 +709,7 @@ UserSessionManager* UserSessionManager::GetInstance() {
+@@ -707,6 +707,7 @@ UserSessionManager* UserSessionManager::GetInstance() {
  void UserSessionManager::RegisterPrefs(PrefRegistrySimple* registry) {
    registry->RegisterStringPref(ash::prefs::kRLZBrand, std::string());
    registry->RegisterBooleanPref(ash::prefs::kRLZDisabled, false);
@@ -172,7 +172,7 @@ index 40ed4933aa97b..92906c3845a36 100644
  
  UserSessionManager::UserSessionManager(
 diff --git a/chrome/browser/resources/ash/settings/BUILD.gn b/chrome/browser/resources/ash/settings/BUILD.gn
-index a121a357534d2..a3131fd94433f 100644
+index 3f3b8cd0ca702..b582a666aed06 100644
 --- a/chrome/browser/resources/ash/settings/BUILD.gn
 +++ b/chrome/browser/resources/ash/settings/BUILD.gn
 @@ -284,6 +284,7 @@ build_webui("build") {
@@ -696,7 +696,7 @@ index a8e43d8bb58b8..14fc4672d8635 100644
    declare private showParentalControls_: boolean;
    declare private section_: Section;
 diff --git a/chrome/browser/ui/ash/login/login_display_host_mojo.cc b/chrome/browser/ui/ash/login/login_display_host_mojo.cc
-index 3320938cde0f0..ce1544585a7ce 100644
+index c77c573f4797c..70bc5300c7269 100644
 --- a/chrome/browser/ui/ash/login/login_display_host_mojo.cc
 +++ b/chrome/browser/ui/ash/login/login_display_host_mojo.cc
 @@ -4,6 +4,7 @@
@@ -707,7 +707,7 @@ index 3320938cde0f0..ce1544585a7ce 100644
  
  #include <optional>
  #include <utility>
-@@ -543,6 +544,14 @@ void LoginDisplayHostMojo::OnStartSignInScreen() {
+@@ -549,6 +550,14 @@ void LoginDisplayHostMojo::OnStartSignInScreen() {
  
    login::SecurityTokenSessionController::MaybeDisplayLoginScreenNotification(
        local_state_.get());
@@ -723,12 +723,12 @@ index 3320938cde0f0..ce1544585a7ce 100644
  
  void LoginDisplayHostMojo::ScheduleStartAuthHubInLoginMode() {
 diff --git a/chrome/browser/ui/ash/login/login_screen_client_impl.cc b/chrome/browser/ui/ash/login/login_screen_client_impl.cc
-index 4550a0d00bbc8..e883fd687bdc6 100644
+index bdf5c4a7950d0..ffec97ed08ed2 100644
 --- a/chrome/browser/ui/ash/login/login_screen_client_impl.cc
 +++ b/chrome/browser/ui/ash/login/login_screen_client_impl.cc
-@@ -43,7 +43,13 @@
- #include "chromeos/ash/experiences/settings_ui/settings_app_manager.h"
- #include "components/session_manager/core/session.h"
+@@ -36,7 +36,13 @@
+ #include "chromeos/ash/components/settings/cros_settings.h"
+ #include "chromeos/ash/components/settings/cros_settings_provider.h"
  #include "components/session_manager/core/session_manager.h"
 +#include "components/user_manager/nickel_local_account.h"
  #include "components/user_manager/user_manager.h"
@@ -740,7 +740,7 @@ index 4550a0d00bbc8..e883fd687bdc6 100644
  #include "components/user_manager/user_names.h"
  #include "ui/base/ime/ash/input_method_manager.h"
  
-@@ -261,9 +267,46 @@ void LoginScreenClientImpl::OnRemoveUserWarningShown() {
+@@ -254,9 +260,46 @@ void LoginScreenClientImpl::OnRemoveUserWarningShown() {
        ProfileMetrics::DELETE_PROFILE_USER_MANAGER_SHOW_WARNING);
  }
  
@@ -788,7 +788,7 @@ index 4550a0d00bbc8..e883fd687bdc6 100644
        account_id, user_manager::UserRemovalReason::LOCAL_USER_INITIATED);
    if (ash::LoginDisplayHost::default_host()) {
 diff --git a/chrome/browser/ui/webui/ash/settings/pages/people/BUILD.gn b/chrome/browser/ui/webui/ash/settings/pages/people/BUILD.gn
-index 44d4567584e09..22d8f24195e87 100644
+index a6128157bea11..b6dddafd47925 100644
 --- a/chrome/browser/ui/webui/ash/settings/pages/people/BUILD.gn
 +++ b/chrome/browser/ui/webui/ash/settings/pages/people/BUILD.gn
 @@ -12,6 +12,8 @@ static_library("people") {
@@ -1154,7 +1154,7 @@ index 0000000000000..fc5259420f5b1
 +
 +#endif  // CHROME_BROWSER_UI_WEBUI_ASH_SETTINGS_PAGES_PEOPLE_NICKEL_ACCOUNTS_HANDLER_H_
 diff --git a/chrome/browser/ui/webui/ash/settings/pages/people/people_section.cc b/chrome/browser/ui/webui/ash/settings/pages/people/people_section.cc
-index 52112d73ce18a..90a38bbadb5e7 100644
+index bc9c61445a0d9..6289edc9a508b 100644
 --- a/chrome/browser/ui/webui/ash/settings/pages/people/people_section.cc
 +++ b/chrome/browser/ui/webui/ash/settings/pages/people/people_section.cc
 @@ -36,6 +36,7 @@
@@ -1166,14 +1166,14 @@ index 52112d73ce18a..90a38bbadb5e7 100644
  #include "chrome/browser/ui/webui/ash/settings/pages/people/quick_unlock_handler.h"
  #include "chrome/browser/ui/webui/ash/settings/search/search_tag_registry.h"
 @@ -52,6 +53,7 @@
- #include "components/omnibox/common/omnibox_features.h"
+ #include "components/policy/core/common/policy_pref_names.h"
  #include "components/prefs/pref_service.h"
  #include "components/strings/grit/components_strings.h"
 +#include "components/user_manager/nickel_local_account.h"
  #include "components/user_manager/user.h"
  #include "components/user_manager/user_manager.h"
  #include "content/public/browser/web_ui.h"
-@@ -563,11 +565,42 @@ void PeopleSection::AddLoadTimeData(content::WebUIDataSource* html_source) {
+@@ -555,11 +557,42 @@ void PeopleSection::AddLoadTimeData(content::WebUIDataSource* html_source) {
        {"lockScreenFingerprintTitle",
         IDS_SETTINGS_PEOPLE_LOCK_SCREEN_FINGERPRINT_SUBPAGE_TITLE},
        {"manageOtherPeople", IDS_SETTINGS_PEOPLE_MANAGE_OTHER_PEOPLE},
@@ -1208,7 +1208,7 @@ index 52112d73ce18a..90a38bbadb5e7 100644
    html_source->AddLocalizedStrings(kLocalizedStrings);
  
    user_manager::User* user = ProfileHelper::Get()->GetUserByProfile(profile());
-   DCHECK(user);
+   CHECK(user, base::NotFatalUntil::M162);
 +  // NickelOS: the Accounts page manages local accounts (Linux users).
 +  html_source->AddBoolean(
 +      "isNickelLocalAccount",
@@ -1216,7 +1216,7 @@ index 52112d73ce18a..90a38bbadb5e7 100644
  
    html_source->AddString(
        "osProfileName", l10n_util::GetStringFUTF16(IDS_OS_SETTINGS_PROFILE_NAME,
-@@ -623,6 +656,9 @@ void PeopleSection::AddHandlers(content::WebUI* web_ui) {
+@@ -615,6 +648,9 @@ void PeopleSection::AddHandlers(content::WebUI* web_ui) {
  
    web_ui->AddMessageHandler(std::make_unique<FingerprintHandler>(profile()));
  

@@ -1,4 +1,4 @@
-sys-kernel/chromeos-kernel-6_12 nickel-kernel.bashrc nickel-patches.bashrc
+sys-kernel/nickel-kernel nickel-kernel.bashrc
 chromeos-base/dev-install nickel-patches.bashrc
 chromeos-base/cryptohome nickel-patches.bashrc
 chromeos-base/chromeos-chrome nickel-chrome.bashrc
@@ -34,3 +34,4 @@ x11-libs/libva-intel-driver nickel-va-drivers.bashrc
 x11-libs/libva-intel-media-driver nickel-va-drivers.bashrc
 chromeos-base/chromeos-base nickel-ssh-config.bashrc
 sys-apps/rootdev nickel-patches.bashrc
+sys-fs/fuse nickel-fuse.bashrc

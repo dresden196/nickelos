@@ -11,10 +11,10 @@ comparing them, and the codec's comes first.
 There, the internal device LessBuiltInPriority ranks first is activated.
 
 diff --git a/chromeos/ash/components/audio/cras_audio_handler.cc b/chromeos/ash/components/audio/cras_audio_handler.cc
-index 3175bcee90678..6db56196a920d 100644
+index 58aecfb5e5363..695cec5850aaa 100644
 --- a/chromeos/ash/components/audio/cras_audio_handler.cc
 +++ b/chromeos/ash/components/audio/cras_audio_handler.cc
-@@ -2310,15 +2310,24 @@ void CrasAudioHandler::HandleSystemBoots(bool is_input,
+@@ -2344,15 +2344,24 @@ void CrasAudioHandler::HandleSystemBoots(bool is_input,
  
    // Otherwise when no most recent activated device, if there is an internal
    // device, activate it and show notification.

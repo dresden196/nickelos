@@ -13,10 +13,10 @@ and PDFs with Papers when they are installed, found by their desktop file
 ids among the Linux apps that can open the file.
 
 diff --git a/chrome/browser/ash/file_manager/file_tasks.cc b/chrome/browser/ash/file_manager/file_tasks.cc
-index e72c0ed944440..78a847b7636c0 100644
+index 26f1277095232..5a37dc7394e65 100644
 --- a/chrome/browser/ash/file_manager/file_tasks.cc
 +++ b/chrome/browser/ash/file_manager/file_tasks.cc
-@@ -82,6 +82,7 @@
+@@ -81,6 +81,7 @@
  #include "components/prefs/pref_service.h"
  #include "components/prefs/scoped_user_pref_update.h"
  #include "components/services/app_service/public/cpp/app_launch_params.h"
@@ -24,7 +24,7 @@ index e72c0ed944440..78a847b7636c0 100644
  #include "components/services/app_service/public/cpp/app_launch_util.h"
  #include "components/services/app_service/public/cpp/app_types.h"
  #include "components/services/app_service/public/cpp/app_update.h"
-@@ -488,6 +489,69 @@ bool IsEncryptedEntry(const extensions::EntryInfo& entry) {
+@@ -487,6 +488,69 @@ bool IsEncryptedEntry(const extensions::EntryInfo& entry) {
    return drive::util::IsEncryptedMimeType(entry.mime_type);
  }
  
@@ -94,7 +94,7 @@ index e72c0ed944440..78a847b7636c0 100644
  }  // namespace
  
  ResultingTasks::ResultingTasks() = default;
-@@ -1046,6 +1110,11 @@ void ChooseAndSetDefaultTask(Profile* profile,
+@@ -1038,6 +1102,11 @@ void ChooseAndSetDefaultTask(Profile* profile,
      }
    }
  
@@ -107,10 +107,10 @@ index e72c0ed944440..78a847b7636c0 100644
    // is available for Office files, set as default.
    for (FullTaskDescriptor& task : tasks) {
 diff --git a/chrome/browser/ash/system_web_apps/apps/media_app/media_web_app_info.cc b/chrome/browser/ash/system_web_apps/apps/media_app/media_web_app_info.cc
-index 35713d91305b1..adcc7c59709cc 100644
+index e24a2751472d2..2d2ec8e63465e 100644
 --- a/chrome/browser/ash/system_web_apps/apps/media_app/media_web_app_info.cc
 +++ b/chrome/browser/ash/system_web_apps/apps/media_app/media_web_app_info.cc
-@@ -236,6 +236,13 @@ bool MediaSystemAppDelegate::ShouldHandleFileOpenIntents() const {
+@@ -235,6 +235,13 @@ bool MediaSystemAppDelegate::ShouldHandleFileOpenIntents() const {
    return true;
  }
  

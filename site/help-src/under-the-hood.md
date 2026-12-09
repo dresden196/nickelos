@@ -1,6 +1,6 @@
 title: Under the hood
 order: 110
-summary: How NickelOS is put together. The nickel board and its overlay, NickelOS's own packages, nickel-appd in detail, and the patches NickelOS carries to Chrome and ChromiumOS, with what each one is for.
+summary: How NickelOS is put together. The nickel board and its overlay, NickelOS's own packages, nickel-appd, and the patches it carries to Chrome and ChromiumOS.
 ---
 # Under the hood
 

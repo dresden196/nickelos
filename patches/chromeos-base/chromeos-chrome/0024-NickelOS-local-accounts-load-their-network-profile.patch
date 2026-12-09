@@ -19,10 +19,10 @@ VPNs and certificates had nowhere to go. That Chrome now loads it when
 the primary user is a local account; loading it again is harmless.
 
 diff --git a/chrome/browser/ash/login/session/user_session_manager.cc b/chrome/browser/ash/login/session/user_session_manager.cc
-index 42de977d943c6..40ed4933aa97b 100644
+index e8674202c331b..19ed803ec9632 100644
 --- a/chrome/browser/ash/login/session/user_session_manager.cc
 +++ b/chrome/browser/ash/login/session/user_session_manager.cc
-@@ -1419,6 +1419,23 @@ void UserSessionManager::VoteForSavingLoginPassword(
+@@ -1372,6 +1372,23 @@ void UserSessionManager::VoteForSavingLoginPassword(
    CHECK_LT(service, PasswordConsumingService::kCount,
             base::NotFatalUntil::M161);
  

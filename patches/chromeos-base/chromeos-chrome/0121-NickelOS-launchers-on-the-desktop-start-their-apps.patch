@@ -27,7 +27,7 @@ icon didn't come asks twice more, a few seconds apart.
 
 ---
 diff --git a/ash/nickel/desktop/nickel_desktop_view.cc b/ash/nickel/desktop/nickel_desktop_view.cc
-index 04c15b3..fca5ab6 100644
+index 04c15b31f8477..fca5ab69fe42c 100644
 --- a/ash/nickel/desktop/nickel_desktop_view.cc
 +++ b/ash/nickel/desktop/nickel_desktop_view.cc
 @@ -104,6 +104,9 @@ constexpr int kThumbnailWidth = 68;
@@ -232,7 +232,7 @@ index 04c15b3..fca5ab6 100644
  }
  
 diff --git a/ash/nickel/desktop/nickel_desktop_view.h b/ash/nickel/desktop/nickel_desktop_view.h
-index 3134c37..23a1bd9 100644
+index 3134c37595659..23a1bd9eafcdc 100644
 --- a/ash/nickel/desktop/nickel_desktop_view.h
 +++ b/ash/nickel/desktop/nickel_desktop_view.h
 @@ -49,6 +49,9 @@ class ASH_EXPORT NickelDesktopView : public views::View,
@@ -246,7 +246,7 @@ index 3134c37..23a1bd9 100644
  
    // A grid cell.
 diff --git a/ash/public/cpp/nickel_desktop_client.h b/ash/public/cpp/nickel_desktop_client.h
-index 3ea5064..991cea5 100644
+index 3ea5064d1fd21..991cea540fa10 100644
 --- a/ash/public/cpp/nickel_desktop_client.h
 +++ b/ash/public/cpp/nickel_desktop_client.h
 @@ -5,6 +5,7 @@
@@ -280,15 +280,16 @@ index 3ea5064..991cea5 100644
    NickelDesktopClient();
    virtual ~NickelDesktopClient();
 diff --git a/chrome/browser/ui/ash/nickel_desktop/BUILD.gn b/chrome/browser/ui/ash/nickel_desktop/BUILD.gn
-index a7dafe7..acbc251 100644
+index f2429c03c7774..cc5153036b4d5 100644
 --- a/chrome/browser/ui/ash/nickel_desktop/BUILD.gn
 +++ b/chrome/browser/ui/ash/nickel_desktop/BUILD.gn
-@@ -17,9 +17,13 @@ static_library("nickel_desktop") {
-     "//ash/public/cpp",
+@@ -16,10 +16,14 @@ static_library("nickel_desktop") {
      "//base",
+     "//chrome/browser:primitives",
      "//chrome/browser/ash/file_manager",
 +    "//chrome/browser/icon_transcoder",
      "//chrome/browser/profiles:profile",
+     "//chrome/browser/profiles:profile_manager",
      "//chrome/browser/ui/ash/thumbnail_loader",
 +    "//chromeos/ash/components/dbus",
      "//components/user_manager",
@@ -298,7 +299,7 @@ index a7dafe7..acbc251 100644
      "//storage/browser",
      "//ui/gfx/geometry",
 diff --git a/chrome/browser/ui/ash/nickel_desktop/nickel_desktop_client_impl.cc b/chrome/browser/ui/ash/nickel_desktop/nickel_desktop_client_impl.cc
-index e4fa478..2e24ae1 100644
+index e4fa478550999..2e24ae1010ba0 100644
 --- a/chrome/browser/ui/ash/nickel_desktop/nickel_desktop_client_impl.cc
 +++ b/chrome/browser/ui/ash/nickel_desktop/nickel_desktop_client_impl.cc
 @@ -8,7 +8,12 @@
@@ -483,7 +484,7 @@ index e4fa478..2e24ae1 100644
 +                           base::DoNothing());
 +}
 diff --git a/chrome/browser/ui/ash/nickel_desktop/nickel_desktop_client_impl.h b/chrome/browser/ui/ash/nickel_desktop/nickel_desktop_client_impl.h
-index de54676..9835c5b 100644
+index de5467656b4a0..9835c5b53fbd9 100644
 --- a/chrome/browser/ui/ash/nickel_desktop/nickel_desktop_client_impl.h
 +++ b/chrome/browser/ui/ash/nickel_desktop/nickel_desktop_client_impl.h
 @@ -6,15 +6,26 @@

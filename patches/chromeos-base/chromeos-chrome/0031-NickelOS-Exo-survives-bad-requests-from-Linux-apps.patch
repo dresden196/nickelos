@@ -1,8 +1,8 @@
 diff --git a/components/exo/buffer.cc b/components/exo/buffer.cc
-index e6a134fe12765..c3cb59d660d28 100644
+index d8ea580c78d4c..d134c00c20cfb 100644
 --- a/components/exo/buffer.cc
 +++ b/components/exo/buffer.cc
-@@ -99,9 +99,10 @@ gpu::SharedImageInterface* GetSharedImageInterface() {
+@@ -93,9 +93,10 @@ gpu::SharedImageInterface* GetSharedImageInterface() {
    // Note : This can fail if GPU acceleration has been disabled.
    scoped_refptr<viz::RasterContextProvider> context_provider =
        context_factory->SharedMainThreadRasterContextProvider();
@@ -55,7 +55,7 @@ index 9564d93d71f57..642461bd8e3d5 100644
        DndActionsToDragOperations(source_->get()->GetActions());
  
 diff --git a/components/exo/shared_memory.cc b/components/exo/shared_memory.cc
-index 67f734e15a576..0902cb1bd0ccf 100644
+index be3504390e2d2..93fe8294b6d8a 100644
 --- a/components/exo/shared_memory.cc
 +++ b/components/exo/shared_memory.cc
 @@ -6,6 +6,7 @@

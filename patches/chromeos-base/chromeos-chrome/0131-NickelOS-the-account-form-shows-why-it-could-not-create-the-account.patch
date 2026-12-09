@@ -2,7 +2,7 @@ From: dresden196 <50474030+dresden196@users.noreply.github.com>
 Subject: [PATCH] NickelOS: the account form shows why it could not create the account
 
 diff --git a/chrome/browser/ash/login/screens/local_account_creation_screen.cc b/chrome/browser/ash/login/screens/local_account_creation_screen.cc
-index 270ee4b..7a8d284 100644
+index 270ee4b253cab..7a8d28412da6b 100644
 --- a/chrome/browser/ash/login/screens/local_account_creation_screen.cc
 +++ b/chrome/browser/ash/login/screens/local_account_creation_screen.cc
 @@ -321,6 +321,13 @@ void LocalAccountCreationScreen::OnUserCreated(const std::string& username,
@@ -20,7 +20,7 @@ index 270ee4b..7a8d284 100644
          message = l10n_util::GetStringFUTF8(
              IDS_NICKEL_LOCAL_ACCOUNT_ERROR_FAILED_DETAIL,
 diff --git a/chrome/browser/resources/chromeos/login/screens/login/local_account_creation.ts b/chrome/browser/resources/chromeos/login/screens/login/local_account_creation.ts
-index ecedd8f..02cd4a3 100644
+index c57a6a515e67c..9ea25f5f877e2 100644
 --- a/chrome/browser/resources/chromeos/login/screens/login/local_account_creation.ts
 +++ b/chrome/browser/resources/chromeos/login/screens/login/local_account_creation.ts
 @@ -145,6 +145,13 @@ export class LocalAccountCreation extends LocalAccountCreationBase {

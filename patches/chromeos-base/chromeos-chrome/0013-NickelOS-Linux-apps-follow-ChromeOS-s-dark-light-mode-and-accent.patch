@@ -16,10 +16,10 @@ of the primary tonal palette generated from the palette seed, with Ash's
 scheme-to-variant mapping.
 
 diff --git a/chrome/browser/apps/app_service/publishers/BUILD.gn b/chrome/browser/apps/app_service/publishers/BUILD.gn
-index b485d0df0ee95..fe2e5d9fabfbc 100644
+index e64bb0ff7d974..86eb5251cfab5 100644
 --- a/chrome/browser/apps/app_service/publishers/BUILD.gn
 +++ b/chrome/browser/apps/app_service/publishers/BUILD.gn
-@@ -62,6 +62,8 @@ source_set("publishers") {
+@@ -63,6 +63,8 @@ source_set("publishers") {
        "bruschetta_apps.h",
        "crostini_apps.cc",
        "crostini_apps.h",

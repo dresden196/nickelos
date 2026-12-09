@@ -51,12 +51,13 @@ HEAD = """<!doctype html>
 <meta property="og:description" content="{summary}">
 <meta property="og:image" content="https://nickelos.dev/assets/shots/desktop-gimp-kart-terminal-v2.webp">
 <meta property="og:url" content="{url}">
+<link rel="canonical" href="{url}">
 <link rel="icon" href="/favicon.png?v=3" type="image/png" sizes="64x64">
 <link rel="icon" href="/favicon.ico?v=3" sizes="16x16 32x32 48x48">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png?v=3">
 <link rel="alternate" type="application/atom+xml" title="NickelOS blog" href="/blog/feed.xml">
 <link rel="preload" href="/assets/fonts/GoogleSansFlex-nickelos.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/assets/css/site.css?v=5">
+<link rel="stylesheet" href="/assets/css/site.css?v=8">
 </head>
 <body>
 

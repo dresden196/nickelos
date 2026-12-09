@@ -30,8 +30,25 @@ fi
 # Re-creating the SDK replaces the chroot, so only create it when missing.
 if [ ! -d chroot/usr ]; then stage "sdk create"; cros_sdk --create; fi
 
+# The board's build-tools root (build/broot: flatc, protoc and the like for
+# this board's builds) outlives the SDK, which a new platform version
+# replaces, and setup_board keeps what is there: R159's libhwsec then made its
+# FlatBuffers code with R157's flatc (24) against the board's FlatBuffers 25.
+# It is made again when the platform version changes, and so are the
+# packages' incremental build directories, whose generated code (flatc's,
+# protoc's) ninja would otherwise keep: their inputs did not change, the
+# tools did. (Chrome's build directory is elsewhere and stays.)
+platform=$(sed -n 's/^ *CHROMEOS_BUILD=\([0-9]*\).*/\1/p' \
+  src/third_party/chromiumos-overlay/chromeos/config/chromeos_version.sh | head -1)
+broot=out/build/$BOARD/build/broot
+if [ -d "$broot" ] && [ "$(cat "$broot/.nickel-platform" 2>/dev/null)" != "$platform" ]; then
+  stage "build tools from another platform version: made again"
+  sudo rm -rf "$broot" "out/build/$BOARD/var/cache/portage"
+fi
+
 stage "setup_board $BOARD"
 cros_sdk -- setup_board --board="$BOARD"
+if [ -d "$broot" ]; then echo "$platform" | sudo tee "$broot/.nickel-platform" >/dev/null; fi
 
 if [ -n "${NICKEL_SEED_FROM:-}" ]; then
   stage "seed binpkgs from $NICKEL_SEED_FROM"
@@ -50,6 +67,16 @@ fi
 # didn't change, and build-packages would take Google's binary of it, without
 # the patch (2026-10-26: system_api on R157, and nickel-appd failed to build).
 OVL="src/overlays/overlay-$BOARD"
+# The kernel's changes are public as patches in the overlay (kernel/*/,
+# from NickelOS's kernel tree; the source a GPL kernel ships with). They must
+# come from the commit the kernel package builds, or the public source isn't
+# the kernel's.
+for kdir in "$OVL"/kernel/*/; do
+  [ -f "$kdir/COMMIT" ] || continue
+  want=$(cat "$kdir/COMMIT")
+  grep -q "^CROS_WORKON_COMMIT=\"$want\"" "$OVL"/sys-kernel/nickel-kernel/*.ebuild ||
+    { echo "${kdir#"$OVL"/}COMMIT ($want) isn't the commit sys-kernel/nickel-kernel builds: export the kernel's patches again" >&2; exit 1; }
+done
 STAMPS="$HOME/.nickel-state/hook-stamps/$BOARD"
 mkdir -p "$STAMPS"
 declare -A HOOKFILES=()
@@ -69,6 +96,21 @@ if [ -d "$OVL/patches" ]; then
     HOOKFILES[${d#"$OVL"/patches/}]+=" $(echo "$d"/*.patch)"
   done
 fi
+# Our own packages (an ebuild in this overlay) change in place too: their
+# files/ (nickel-polkit-agent.c, nickel-userland's scripts), sometimes the
+# ebuild itself, without a revision bump. A binary from an earlier build then
+# passed for the current one: R159's first image on nickel-next had October's
+# nickel-logind, whose agent didn't log a wrong password, and nickel-userland
+# from before 11/24 (2026-12-05). Their whole directory is their hook.
+declare -A OWN=()
+for e in "$OVL"/*/*/*.ebuild; do
+  d=${e%/*}
+  atom=${d#"$OVL"/}
+  case ${atom%%/*} in profiles|scripts|patches|site|docs|branding) continue ;; esac
+  [ -n "${OWN[$atom]:-}" ] && continue
+  OWN[$atom]=1
+  HOOKFILES[$atom]+=" $(find "$d" -type f -not -path '*/__pycache__/*' | LC_ALL=C sort | tr '\n' ' ')"
+done
 # Chrome's hook also writes NickelOS's translations into it.
 HOOKFILES[chromeos-base/chromeos-chrome]+=" $(echo "$OVL"/scripts/i18n/*.py "$OVL"/i18n/chrome/*.json)"
 hookhash() { cat ${HOOKFILES[$1]} 2>/dev/null | sha256sum | cut -c1-16; }
@@ -109,7 +151,22 @@ if [ -n "$chrome_pinned" ] && [ "$chrome_pinned" = "$chrome_head" ]; then
   CHROME_ENV=(env CHROME_ORIGIN=LOCAL_SOURCE CHROME_ROOT=/var/cache/chromeos-cache/distfiles/chrome-src)
 fi
 
+# Until a whole build has gone through on this platform version, the rest of
+# the board may still be the last one's: these packages' dependencies are
+# brought up to date first (binary packages where they fit), or they build
+# against the old versions (R159's cryptohome against R157's libhwsec). A
+# step of its own, --onlydeps: one emerge with --usepkg-exclude for our
+# packages took their old binaries instead (cros_sdk splits the quoted list
+# into words), so R159's first image had i965's VA driver and sommelier as
+# they were before their hooks and patches.
+built_on=out/build/$BOARD/.nickel-platform-built
+
 if [ ${#REBUILD[@]} -gt 0 ]; then
+  if [ "$(cat "$built_on" 2>/dev/null)" != "$platform" ]; then
+    stage "dependencies of the packages rebuilt from source, for platform $platform"
+    cros_sdk -- "${CHROME_ENV[@]}" emerge-"$BOARD" --update --deep --onlydeps \
+      --usepkg=y --getbinpkg=y --oneshot "${REBUILD[@]}"
+  fi
   stage "rebuild from source (hook, patch or version changed): ${REBUILD[*]}${CHROME_ENV[*]:+ [chrome: ${CHROME_ENV[1]}]}"
   cros_sdk -- "${CHROME_ENV[@]}" emerge-"$BOARD" --usepkg=n --getbinpkg=n --oneshot "${REBUILD[@]}"
   # The hashes the rebuild was decided on: a hook or patch changed while it
@@ -121,6 +178,7 @@ stage "build-packages $BOARD"
 BP_ARGS=()
 [ -n "${NICKEL_SEED_FROM:-}" ] && BP_ARGS+=(--no-eclean)
 cros_sdk -- cros build-packages --board="$BOARD" "${BP_ARGS[@]}"
+echo "$platform" | sudo tee "$built_on" >/dev/null
 
 # Every package nickel-patches.bashrc patches carries a record of its
 # patches as installed (/usr/share/nickel/patched): build-packages may still
@@ -151,13 +209,13 @@ fi
 # kernel package has no subslot, so their := dependency never rebuilds them,
 # and a module from an older kernel build is refused at boot. Rebuild each
 # whenever the kernel package is newer than its own.
-KMOD_PKGS=(x11-drivers/nvidia-open games-util/xonedo games-util/xpadneo
+KMOD_PKGS=(x11-drivers/nvidia-open x11-drivers/evdi games-util/xonedo games-util/xpadneo
 	media-video/v4l2loopback)
 OUT=out/build/$BOARD/packages
-kpkg=$(ls -t "$OUT"/sys-kernel/chromeos-kernel-*.tbz2 2>/dev/null | head -1)
+kpkg=$(ls -t "$OUT"/sys-kernel/chromeos-kernel-*.tbz2 "$OUT"/sys-kernel/nickel-kernel-*.tbz2 2>/dev/null | head -1 || true)
 stale=()
 for p in "${KMOD_PKGS[@]}"; do
-  mpkg=$(ls -t "$OUT/$p"-[0-9]*.tbz2 2>/dev/null | head -1)
+  mpkg=$(ls -t "$OUT/$p"-[0-9]*.tbz2 2>/dev/null | head -1 || true)
   if [ -n "$kpkg" ] && [ -n "$mpkg" ] && [ "$kpkg" -nt "$mpkg" ]; then
     stale+=("$p")
   fi

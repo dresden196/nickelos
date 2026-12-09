@@ -26,6 +26,10 @@ chromeos-base/chromeos-chrome -build_tests
 # can only be Google's prebuilt one, and R157's (r38) has none: built here it
 # fails looking for Chrome's test output. exclude_crosier installs nothing.
 chromeos-base/crosier-chrome exclude_crosier
+# Autotest's Chrome tests use the telemetry bundle Chrome packages only with
+# build_tests (R159's autotest-chrome unpacks it in src_prepare and fails
+# without it); NickelOS's own VM tests drive Chrome over DevTools instead.
+chromeos-base/autotest-chrome -autotest
 
 # X11 apps on the host: Xwayland 24.1 (this overlay) run by sommelier against
 # Exo. sommelier's ebuild is limited to VM guests by REQUIRED_USE="kvm_guest";
@@ -85,3 +89,12 @@ sys-auth/polkit elogind
 # this video" (DEMUXER_ERROR_NO_SUPPORTED_STREAMS). ChromiumOS's own switch:
 # proprietary_codecs=true, ffmpeg_branding=ChromeOS.
 chromeos-base/chromeos-chrome chrome_media hevc_codec
+
+# cryptohome gives its mount helper 12 s to set up a vault, then kills it
+# (out_of_process_mount_helper.cc). A new account's first mount (dm-crypt
+# volumes, mkfs, the vault's directories) takes ~4 s in an idle VM; on a slow
+# disk or a busy host it went past 12 s, and setup failed with "Could not
+# mount cryptohome" (release-bugs 30: the release checks of 17.35, 27.1 and,
+# on 1.0.2, 27.2's unified-update). slow_mount is Google's setting for
+# boards with slow mounts: 120 s. Chrome waits 5 minutes for the call.
+chromeos-base/cryptohome slow_mount

@@ -1,6 +1,6 @@
 title: Typing and keyboard
 order: 90
-summary: Input methods in Linux apps on NickelOS (text-input-v3 on Wayland, the nickel-xim XIM server on X11), Chinese, Japanese and Korean, middle-click paste, global shortcuts and shortcut keys for older X11 apps.
+summary: Input methods in Linux apps on NickelOS: Chinese, Japanese and Korean, middle-click paste, global shortcuts, and shortcut keys for older X11 apps.
 ---
 # Typing and keyboard
 

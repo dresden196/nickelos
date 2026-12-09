@@ -10,6 +10,7 @@ from it, and download/index.html is made from download.src.html. Without
 one, the site says there's no download yet and there is no download/.
 """
 import datetime
+import html
 import json
 import os
 import re
@@ -24,17 +25,37 @@ rel = json.load(open("release.json")) if os.path.exists("release.json") else Non
 keep, drop = ("rel", "pre") if rel else ("pre", "rel")
 
 
-def announce_date(rel):
-    """"8 November 2026" -> "November 8", for the front page's announcement."""
-    try:
-        d = datetime.datetime.strptime(rel["date"], "%d %B %Y")
-    except (KeyError, ValueError):
-        return rel.get("date", "")
-    return "%s %d" % (d.strftime("%B"), d.day)
+def newest_post(rel):
+    """The blog's newest post, for the front page's announcement: blog-src as
+    deploy.sh brings it from the blog editor, drafts left out as build-blog.py
+    leaves them out."""
+    posts = []
+    for name in sorted(os.listdir("blog-src")) if os.path.isdir("blog-src") else []:
+        if not name.endswith(".md"):
+            continue
+        meta = {}
+        for line in open(os.path.join("blog-src", name), encoding="utf-8"):
+            if line.strip() == "---":
+                break
+            k, _, v = line.partition(":")
+            meta[k.strip()] = v.strip()
+        if meta.get("draft") == "yes":
+            continue
+        if meta.get("date") == "release":
+            d = datetime.datetime.strptime(rel["date"], "%d %B %Y").date()
+        else:
+            d = datetime.date.fromisoformat(meta["date"])
+        posts.append((d, meta))
+    if not posts:
+        sys.exit("build-pages.py: no post in blog-src for the front page's announcement")
+    d, meta = max(posts, key=lambda p: p[0])
+    return {"announce_date": "%s %d" % (d.strftime("%B"), d.day),
+            "announce_title": html.escape(meta["title"]),
+            "announce_url": "/blog/%s/" % meta["slug"]}
 
 
 if rel:
-    rel = dict(rel, announce_date=announce_date(rel))
+    rel = dict(rel, **newest_post(rel))
 
 
 def fill(s, current=""):

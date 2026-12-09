@@ -1,6 +1,6 @@
 title: Android apps
 order: 25
-summary: Android apps on NickelOS through Waydroid. Setting it up, installing APKs, ARM apps and the translators, how Android draws on Intel, AMD and NVIDIA, what runs underneath, the waydroid command, and what to do when an app won't install.
+summary: Android apps on NickelOS through Waydroid. Setting it up, installing APKs, ARM apps, the waydroid command, and what to do when an app won't install.
 ---
 # Android apps
 

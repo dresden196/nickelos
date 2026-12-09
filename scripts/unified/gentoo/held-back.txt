@@ -96,3 +96,15 @@ app-misc/evtest
 net-libs/libiio
 media-sound/alsa-utils
 net-print/epson-inkjet-printer-escpr
+# Kernel modules: built against the image's kernel and signed into the image
+# (NickelOS loads only modules signed with the build's key, from the system
+# partition), so one built on the device would be refused, and building one
+# there fails anyway. "any": every version from Gentoo's and GURU's repos is
+# masked on the device, not only newer ones: GURU's evdi of the image's own
+# version differs in USE flags, and emerge -uDN @world rebuilt it from source
+# on 16883.27.6 and stopped there.
+x11-drivers/evdi any
+x11-drivers/nvidia-open any
+media-video/v4l2loopback any
+games-util/xpadneo any
+games-util/xonedo any

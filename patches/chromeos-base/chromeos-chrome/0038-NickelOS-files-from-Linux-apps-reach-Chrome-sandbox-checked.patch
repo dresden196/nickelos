@@ -1,8 +1,8 @@
 diff --git a/chrome/browser/ash/exo/chrome_security_delegate.cc b/chrome/browser/ash/exo/chrome_security_delegate.cc
-index f4006fc8f75b8..02ffe6b5d0ab7 100644
+index 30abbe251cd9d..1721c16275b97 100644
 --- a/chrome/browser/ash/exo/chrome_security_delegate.cc
 +++ b/chrome/browser/ash/exo/chrome_security_delegate.cc
-@@ -155,6 +155,30 @@ std::vector<FileInfo> TranslateVMToHost(const std::string& vm_name,
+@@ -154,6 +154,30 @@ std::vector<FileInfo> TranslateVMToHost(const std::string& vm_name,
    return file_infos;
  }
  
@@ -33,7 +33,7 @@ index f4006fc8f75b8..02ffe6b5d0ab7 100644
  // Crack paths and get FileSystemURL.
  std::vector<FileInfo> CrackPaths(std::vector<base::FilePath> paths) {
    storage::ExternalMountPoints* mount_points =
-@@ -360,13 +384,23 @@ bool ChromeSecurityDelegate::CanSetSystemModal() const {
+@@ -359,13 +383,23 @@ bool ChromeSecurityDelegate::CanSetSystemModal() const {
    return true;
  }
  

@@ -23,7 +23,7 @@ KEYWORDS="*"
 # signature (the kernel refused it: "Key was rejected by service").
 RESTRICT="strip"
 
-KERNEL_PKG="sys-kernel/chromeos-kernel-6_12"
+KERNEL_PKG="sys-kernel/nickel-kernel"
 DEPEND="${KERNEL_PKG}:="
 RDEPEND="${KERNEL_PKG}:="
 
@@ -31,7 +31,7 @@ src_compile() {
 	local kernel_out="${SYSROOT}/usr/src/linux"
 	# The kernel's build directory points at its long-gone portage work dir
 	# for sources; the cros-workon checkout is the same commit.
-	local kernel_src="${CHROOT_SOURCE_ROOT:-/mnt/host/source}/src/third_party/kernel/v6.12"
+	local kernel_src="${CHROOT_SOURCE_ROOT:-/mnt/host/source}/src/third_party/kernel/gentoo-6.18"
 	[[ -f ${kernel_src}/Makefile ]] || die "no kernel sources at ${kernel_src}"
 
 	# kbuild reads ARCH, CFLAGS and LDFLAGS from the environment; portage's

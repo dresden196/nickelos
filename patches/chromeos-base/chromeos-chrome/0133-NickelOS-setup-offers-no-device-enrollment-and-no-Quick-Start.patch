@@ -2,10 +2,10 @@ From: dresden196 <50474030+dresden196@users.noreply.github.com>
 Subject: [PATCH] NickelOS: setup offers no device enrollment and no Quick Start
 
 diff --git a/ash/shelf/login_shelf_view.cc b/ash/shelf/login_shelf_view.cc
-index 470e516..a2221af 100644
+index d3485d83ae80e..8fd39181f1f15 100644
 --- a/ash/shelf/login_shelf_view.cc
 +++ b/ash/shelf/login_shelf_view.cc
-@@ -787,19 +787,15 @@ bool LoginShelfView::ShouldShowGuestButton() const {
+@@ -786,19 +786,15 @@ bool LoginShelfView::ShouldShowGuestButton() const {
  }
  
  bool LoginShelfView::ShouldShowEnterpriseEnrollmentButton() const {
@@ -32,10 +32,10 @@ index 470e516..a2221af 100644
  
  bool LoginShelfView::ShouldShowSignInButton() const {
 diff --git a/chrome/browser/ash/login/quickstart_controller.cc b/chrome/browser/ash/login/quickstart_controller.cc
-index 331c4fd..1c5a861 100644
+index f704dbb1d0f56..f7beb6b6e501e 100644
 --- a/chrome/browser/ash/login/quickstart_controller.cc
 +++ b/chrome/browser/ash/login/quickstart_controller.cc
-@@ -74,6 +74,13 @@ std::string GetBluetoothStateString(BluetoothSystemState system_state) {
+@@ -76,6 +76,13 @@ std::string GetBluetoothStateString(BluetoothSystemState system_state) {
    }
  }
  
@@ -49,7 +49,7 @@ index 331c4fd..1c5a861 100644
  std::optional<QuickStartController::EntryPoint> EntryPointFromScreen(
      OobeScreenId screen) {
    if (screen.name == WelcomeScreenHandler::kScreenId.name) {
-@@ -285,6 +292,11 @@ void QuickStartController::ForceEnableQuickStart() {
+@@ -287,6 +294,11 @@ void QuickStartController::ForceEnableQuickStart() {
  
  void QuickStartController::DetermineEntryPointVisibility(
      EntryPointButtonVisibilityCallback callback) {
@@ -62,10 +62,10 @@ index 331c4fd..1c5a861 100644
    // via the keyboard shortcut. See |ForceEnableQuickStart|.)
    if (!bootstrap_controller_) {
 diff --git a/chrome/browser/ui/ash/login/login_display_host_common.cc b/chrome/browser/ui/ash/login/login_display_host_common.cc
-index 424cb2f..711f825 100644
+index d414b620ba87a..5fc8dae02596e 100644
 --- a/chrome/browser/ui/ash/login/login_display_host_common.cc
 +++ b/chrome/browser/ui/ash/login/login_display_host_common.cc
-@@ -487,6 +487,18 @@ bool LoginDisplayHostCommon::HandleAccelerator(LoginAcceleratorAction action) {
+@@ -489,6 +489,18 @@ bool LoginDisplayHostCommon::HandleAccelerator(LoginAcceleratorAction action) {
      return true;
    }
  

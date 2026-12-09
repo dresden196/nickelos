@@ -12,7 +12,7 @@ out its pages (PDF) and asks Chrome:
   Printers) and Save as PDF.
 
 diff --git a/chrome/browser/ash/dbus/vm/BUILD.gn b/chrome/browser/ash/dbus/vm/BUILD.gn
-index 687a52d95868c..c063b8f6fc1fd 100644
+index 6701c3424c10a..116c85dc1c163 100644
 --- a/chrome/browser/ash/dbus/vm/BUILD.gn
 +++ b/chrome/browser/ash/dbus/vm/BUILD.gn
 @@ -14,6 +14,8 @@ static_library("vm") {
@@ -24,10 +24,11 @@ index 687a52d95868c..c063b8f6fc1fd 100644
      "nickel_remote_desktop.cc",
      "nickel_remote_desktop.h",
      "nickel_screen_cast.cc",
-@@ -57,7 +59,10 @@ static_library("vm") {
+@@ -55,7 +57,11 @@ static_library("vm") {
+     "//chrome/browser/ash/policy/core",
      "//chrome/browser/chromeos/policy/dlp",
      "//chrome/browser/profiles:profile",
-     "//chrome/browser/profiles:profile_manager",
++    "//chrome/browser/profiles:profile_manager",
 +    "//chrome/browser/ui:browser_commands",
      "//chrome/browser/ui:chrome_pages",
 +    "//chrome/browser/ui/browser_window",
@@ -35,7 +36,7 @@ index 687a52d95868c..c063b8f6fc1fd 100644
      "//chrome/browser/ui/select_file_policy",
      "//chrome/browser/ui/views/select_file_dialog_extension",
      "//chrome/common",
-@@ -76,6 +81,7 @@ static_library("vm") {
+@@ -74,6 +80,7 @@ static_library("vm") {
      "//components/exo/wayland",
      "//components/prefs",
      "//components/session_manager/core",
@@ -45,7 +46,7 @@ index 687a52d95868c..c063b8f6fc1fd 100644
      "//ui/base/clipboard:file_info",
 diff --git a/chrome/browser/ash/dbus/vm/nickel_print.cc b/chrome/browser/ash/dbus/vm/nickel_print.cc
 new file mode 100644
-index 0000000000000..7ee94afe0dfe2
+index 0000000000000..99597507cc8e7
 --- /dev/null
 +++ b/chrome/browser/ash/dbus/vm/nickel_print.cc
 @@ -0,0 +1,170 @@
@@ -192,7 +193,7 @@ index 0000000000000..7ee94afe0dfe2
 +  }
 +  NavigateParams params(profile, net::FilePathToFileURL(path),
 +                        ui::PAGE_TRANSITION_AUTO_TOPLEVEL);
-+  params.disposition = WindowOpenDisposition::NEW_POPUP;
++  params.disposition = WindowOpenDisposition::kNewPopup;
 +  params.window_action = NavigateParams::WindowAction::kShowWindow;
 +  Navigate(&params);
 +  if (content::WebContents* contents =
@@ -256,7 +257,7 @@ index 0000000000000..6fbcec8379196
 +
 +#endif  // CHROME_BROWSER_ASH_DBUS_VM_NICKEL_PRINT_H_
 diff --git a/chrome/browser/ash/dbus/vm/vm_applications_service_provider.cc b/chrome/browser/ash/dbus/vm/vm_applications_service_provider.cc
-index c8502ccb840ac..cd5c1a096f732 100644
+index b18353be55f73..a76f71fc0548b 100644
 --- a/chrome/browser/ash/dbus/vm/vm_applications_service_provider.cc
 +++ b/chrome/browser/ash/dbus/vm/vm_applications_service_provider.cc
 @@ -25,6 +25,7 @@
@@ -267,7 +268,7 @@ index c8502ccb840ac..cd5c1a096f732 100644
  #include "chrome/browser/ash/dbus/vm/nickel_tray.h"
  #include "chrome/browser/ash/dbus/vm/nickel_x11_keys.h"
  #include "chrome/browser/ash/dbus/vm/nickel_remote_desktop.h"
-@@ -170,6 +171,8 @@ constexpr char kNickelShortcutsBindMethod[] = "NickelShortcutsBind";
+@@ -180,6 +181,8 @@ constexpr char kNickelShortcutsBindMethod[] = "NickelShortcutsBind";
  constexpr char kNickelAccessAskMethod[] = "NickelAccessAsk";
  // NickelOS: called by the Inhibit portal's backend (NickelInhibit).
  constexpr char kNickelInhibitMethod[] = "NickelInhibit";
@@ -276,7 +277,7 @@ index c8502ccb840ac..cd5c1a096f732 100644
  // NickelOS: called by nickel-x11-keys, which presses shortcut keys in
  // Xwayland for X11 apps (NickelX11Keys).
  constexpr char kNickelX11KeysConnectMethod[] = "NickelX11KeysConnect";
-@@ -300,6 +303,12 @@ void VmApplicationsServiceProvider::Start(
+@@ -310,6 +313,12 @@ void VmApplicationsServiceProvider::Start(
                            weak_ptr_factory_.GetWeakPtr()),
        base::BindOnce(&VmApplicationsServiceProvider::OnExported,
                       weak_ptr_factory_.GetWeakPtr()));
@@ -289,7 +290,7 @@ index c8502ccb840ac..cd5c1a096f732 100644
    exported_object->ExportMethod(
        vm_tools::apps::kVmApplicationsServiceInterface, kNickelAccessAskMethod,
        base::BindRepeating(&VmApplicationsServiceProvider::NickelAccessAsk,
-@@ -747,6 +756,37 @@ void VmApplicationsServiceProvider::NickelInhibit(
+@@ -771,6 +780,37 @@ void VmApplicationsServiceProvider::NickelInhibit(
    std::move(response_sender).Run(dbus::Response::FromMethodCall(method_call));
  }
  

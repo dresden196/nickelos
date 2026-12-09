@@ -20,7 +20,7 @@ for its country.
 A Full experience device sets DuckDuckGo during setup and never sees it.
 
 diff --git a/chrome/browser/search_engine_choice/search_engine_choice_dialog_service_factory.cc b/chrome/browser/search_engine_choice/search_engine_choice_dialog_service_factory.cc
-index 818c42cebf281..1da383bce87b5 100644
+index 818c42cebf281..b5866ce707972 100644
 --- a/chrome/browser/search_engine_choice/search_engine_choice_dialog_service_factory.cc
 +++ b/chrome/browser/search_engine_choice/search_engine_choice_dialog_service_factory.cc
 @@ -24,7 +24,9 @@
@@ -60,7 +60,7 @@ index 818c42cebf281..1da383bce87b5 100644
      return nullptr;
    }
 diff --git a/components/regional_capabilities/regional_capabilities_service.cc b/components/regional_capabilities/regional_capabilities_service.cc
-index b1d74e7c06144..ff5c4f21bf776 100644
+index f50e2edbf27d8..b1814176b2ce3 100644
 --- a/components/regional_capabilities/regional_capabilities_service.cc
 +++ b/components/regional_capabilities/regional_capabilities_service.cc
 @@ -13,6 +13,7 @@

@@ -43,7 +43,7 @@ index c0dfd634cb433..f3198c6dc1934 100644
                            IDR_SIGNIN_IMAGES_SHARED_LEFT_BANNER_SVG);
    source->AddResourcePath("images/left_illustration_dark.svg",
 diff --git a/components/regional_capabilities/regional_capabilities_service.cc b/components/regional_capabilities/regional_capabilities_service.cc
-index ff5c4f21bf776..f5713a37df3d1 100644
+index b1814176b2ce3..02c19af4008ae 100644
 --- a/components/regional_capabilities/regional_capabilities_service.cc
 +++ b/components/regional_capabilities/regional_capabilities_service.cc
 @@ -546,6 +546,24 @@ bool RegionalCapabilitiesService::
@@ -72,7 +72,7 @@ index ff5c4f21bf776..f5713a37df3d1 100644
      case Program::kDefault:
      case Program::kScone:
 diff --git a/components/search_engine_choice_strings.grdp b/components/search_engine_choice_strings.grdp
-index cc85a72337f12..15f0c31ee6ebe 100644
+index 48b8736080989..b42181fb71bf1 100644
 --- a/components/search_engine_choice_strings.grdp
 +++ b/components/search_engine_choice_strings.grdp
 @@ -1,6 +1,10 @@
@@ -85,4 +85,4 @@ index cc85a72337f12..15f0c31ee6ebe 100644
 +
    <!-- Non-choice screen strings -->
  
-   <message name="IDS_SEARCH_ENGINE_CHOICE_SETTINGS_SUBTITLE" desc="This is the body text of a dialog where the user can change their default search engine. This string explains that the list of search engines reflects the user’s region and are randomized (not in order of recommendation). We want users to understand that they can use any search engine with Chrome." formatter_data="android_java">
+   <message name="IDS_SEARCH_ENGINE_CHOICE_SETTINGS_SUBTITLE_RANDOM_ORDER" desc="This is the body text of a dialog where the user can change their default search engine. This string explains that the list of search engines reflects the user’s region and are randomized (not in order of recommendation). We want users to understand that they can use any search engine with Chrome." formatter_data="android_java">

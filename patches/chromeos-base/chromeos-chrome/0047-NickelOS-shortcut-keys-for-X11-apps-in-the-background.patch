@@ -23,7 +23,7 @@ forwards what cannot be text:
 The strings are in ui_chromeos_strings.grd.
 
 diff --git a/chrome/browser/ash/dbus/vm/BUILD.gn b/chrome/browser/ash/dbus/vm/BUILD.gn
-index 0c52ff93c4003..d8e65de94e662 100644
+index 5b421c1821b90..d2c74d9792d60 100644
 --- a/chrome/browser/ash/dbus/vm/BUILD.gn
 +++ b/chrome/browser/ash/dbus/vm/BUILD.gn
 @@ -14,6 +14,8 @@ static_library("vm") {
@@ -330,7 +330,7 @@ index 0000000000000..f2637a63762f1
 +
 +#endif  // CHROME_BROWSER_ASH_DBUS_VM_NICKEL_X11_KEYS_H_
 diff --git a/chrome/browser/ash/dbus/vm/vm_applications_service_provider.cc b/chrome/browser/ash/dbus/vm/vm_applications_service_provider.cc
-index eb768c493b836..4a68c6b145113 100644
+index 913f102b529aa..22ec92fbc11d1 100644
 --- a/chrome/browser/ash/dbus/vm/vm_applications_service_provider.cc
 +++ b/chrome/browser/ash/dbus/vm/vm_applications_service_provider.cc
 @@ -24,6 +24,7 @@
@@ -341,7 +341,7 @@ index eb768c493b836..4a68c6b145113 100644
  #include "chrome/browser/ash/dbus/vm/nickel_remote_desktop.h"
  #include "chrome/browser/ash/dbus/vm/nickel_screen_cast.h"
  #include "chrome/browser/ash/exo/chrome_security_delegate.h"
-@@ -163,6 +164,9 @@ constexpr char kNickelTrayItemRemovedMethod[] = "NickelTrayItemRemoved";
+@@ -173,6 +174,9 @@ constexpr char kNickelTrayItemRemovedMethod[] = "NickelTrayItemRemoved";
  // NickelOS: called by the GlobalShortcuts portal's backend
  // (NickelGlobalShortcuts).
  constexpr char kNickelShortcutsBindMethod[] = "NickelShortcutsBind";
@@ -351,7 +351,7 @@ index eb768c493b836..4a68c6b145113 100644
  
  }  // namespace
  
-@@ -284,6 +288,13 @@ void VmApplicationsServiceProvider::Start(
+@@ -294,6 +298,13 @@ void VmApplicationsServiceProvider::Start(
                            weak_ptr_factory_.GetWeakPtr()),
        base::BindOnce(&VmApplicationsServiceProvider::OnExported,
                       weak_ptr_factory_.GetWeakPtr()));
@@ -365,7 +365,7 @@ index eb768c493b836..4a68c6b145113 100644
  }
  
  void VmApplicationsServiceProvider::OnExported(
-@@ -652,6 +663,23 @@ void VmApplicationsServiceProvider::NickelShortcutsBind(
+@@ -676,6 +687,23 @@ void VmApplicationsServiceProvider::NickelShortcutsBind(
            method_call, std::move(response_sender)));
  }
  
@@ -432,10 +432,10 @@ index 4caabe6de8d58..f9afa521bfb13 100644
  inline constexpr char kAppDesktopFileIdKey[] = "desktop_file_id";
  inline constexpr char kAppExtensionsKey[] = "extensions";
 diff --git a/chrome/browser/extensions/api/settings_private/prefs_util.cc b/chrome/browser/extensions/api/settings_private/prefs_util.cc
-index faea6fee54c8f..7df1b4bb30731 100644
+index 17655bedbb26f..c1c5a36431534 100644
 --- a/chrome/browser/extensions/api/settings_private/prefs_util.cc
 +++ b/chrome/browser/extensions/api/settings_private/prefs_util.cc
-@@ -944,6 +944,8 @@ const PrefsUtil::TypedPrefMap& PrefsUtil::GetAllowlistedKeys() {
+@@ -952,6 +952,8 @@ const PrefsUtil::TypedPrefMap& PrefsUtil::GetAllowlistedKeys() {
        settings_api::PrefType::kDictionary;
    (*s_allowlist)[crostini::prefs::kCrostiniPortForwarding] =
        settings_api::PrefType::kList;
@@ -497,10 +497,10 @@ index 1b93d1ade20a5..5732997d46320 100644
         IDS_OS_SETTINGS_APP_DETAILS_TYPE_ANDROID_INSTALL_REASON_POLICY},
        {"appManagementAppDetailsTypeChromeInstallReasonPolicy",
 diff --git a/ui/chromeos/ui_chromeos_strings.grd b/ui/chromeos/ui_chromeos_strings.grd
-index 13cdd4a75c80a..61d5df8700019 100644
+index 574571b38766d..6fee08de735fc 100644
 --- a/ui/chromeos/ui_chromeos_strings.grd
 +++ b/ui/chromeos/ui_chromeos_strings.grd
-@@ -1997,6 +1997,16 @@
+@@ -2000,6 +2000,16 @@
        <message name="IDS_NICKEL_GLOBAL_SHORTCUTS_TAKEN" desc="NickelOS: the keys the user pressed for a Linux app's shortcut already belong to ChromeOS or another app.">
          Those keys are already in use. Try others.
        </message>

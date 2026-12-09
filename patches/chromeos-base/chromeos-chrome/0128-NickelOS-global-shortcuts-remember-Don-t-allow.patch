@@ -11,7 +11,7 @@ refusal, as before. Closing the dialog any other way (the app quits) is
 not a refusal.
 
 diff --git a/chrome/browser/ash/dbus/vm/nickel_global_shortcuts.cc b/chrome/browser/ash/dbus/vm/nickel_global_shortcuts.cc
-index 86bcb26..ebafd3c 100644
+index 86bcb2650312e..2b9c6a683e900 100644
 --- a/chrome/browser/ash/dbus/vm/nickel_global_shortcuts.cc
 +++ b/chrome/browser/ash/dbus/vm/nickel_global_shortcuts.cc
 @@ -20,6 +20,7 @@
@@ -104,7 +104,7 @@ index 86bcb26..ebafd3c 100644
      std::move(p->callback).Run(false, {});
      return;
 diff --git a/chrome/browser/ash/dbus/vm/nickel_global_shortcuts.h b/chrome/browser/ash/dbus/vm/nickel_global_shortcuts.h
-index db3ea97..6b11b1b 100644
+index db3ea97e38809..6b11b1b9ee6a8 100644
 --- a/chrome/browser/ash/dbus/vm/nickel_global_shortcuts.h
 +++ b/chrome/browser/ash/dbus/vm/nickel_global_shortcuts.h
 @@ -79,7 +79,8 @@ class NickelGlobalShortcuts : public ui::EventHandler {

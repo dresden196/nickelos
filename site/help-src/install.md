@@ -1,7 +1,7 @@
 title: Installing NickelOS
 nav: Installing
 order: 5
-summary: What a PC needs for NickelOS, writing the ISO to a USB stick, Secure Boot and NickelOS's key, starting NickelOS from the stick, and setup's two choices: install it now, or try it first.
+summary: What a PC needs for NickelOS, writing the ISO to a USB stick, Secure Boot, and setup's two choices: install it now, or try it first.
 ---
 # Installing NickelOS
 

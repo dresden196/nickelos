@@ -44,7 +44,7 @@ vm() { nickel-vmssh "$@"; }
 state() { vm "dbus-send --system --print-reply --dest=org.chromium.SessionManager /org/chromium/SessionManager org.chromium.SessionManagerInterface.RetrieveSessionState 2>/dev/null" | grep -oE 'string "[a-z]+"' | tail -1; }
 wait_log() { for i in $(seq 1 "${2:-40}"); do vm "grep -qs '$1' /var/log/chrome/chrome" && return 0; sleep 2; done; echo "TIMEOUT waiting for: $1"; return 1; }
 wait_state() { for i in $(seq 1 "${2:-30}"); do [ "$(state)" = "string \"$1\"" ] && return 0; sleep 3; done; echo "TIMEOUT waiting for session state $1 (now $(state))"; return 1; }
-wait_ssh() { sleep 15; for i in $(seq 1 90); do timeout 15 nickel-vmssh true 2>/dev/null && return 0; sleep 4; done; echo "SSH NEVER CAME UP"; exit 1; }
+. "$(dirname "$0")/vm-boot.sh"
 shot() { sleep 2; nickel-vmctl shot "$D/flow/update-$1.png"; }
 ue_channel() { vm 'update_engine_client --show_channel 2>&1' | grep -o -E "(Current|Target) Channel[^:]*: [a-z-]+" | tr '\n' ' '; }
 ue_status() { vm 'update_engine_client --status 2>/dev/null' | sed -n 's/^CURRENT_OP=//p'; }
@@ -319,4 +319,10 @@ shot 7-uptodate
 echo "== 8. the server saw"
 sed -E 's/^[0-9-]+ [0-9:,]+ //' "$D/update-server.log" | cut -c1-150 | uniq -c | tail -25
 echo "crashes: $(vm 'ls /var/spool/crash/ 2>/dev/null | grep -ciE "update_engine|chrome"')"
+# The crash files kept on the host (the VM is a snapshot, gone afterwards):
+# 27.9's update test counted 3 with no way left to tell which program.
+mkdir -p "$D/crash"
+vm 'cd /var/spool/crash 2>/dev/null && ls | grep -iE "update_engine|chrome" | tar -cf - -T - 2>/dev/null' |
+  tar -C "$D/crash" -xf - 2>/dev/null || true
+vm 'for m in /var/spool/crash/*.meta; do [ -e "$m" ] || continue; case "$m" in *update_engine*|*chrome*) echo "  ${m##*/}: $(grep -hE "^(exec_name|sig|upload_var_collector)=" "$m" | tr "\n" " " | cut -c1-200)";; esac; done'
 echo "screenshots in $D/flow/update-*.png"

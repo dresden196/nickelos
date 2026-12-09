@@ -20,10 +20,10 @@ ui_chromeos_strings.grd, so it can be translated, with the new strings.
 
 ---
 diff --git a/chrome/browser/ash/login/screens/BUILD.gn b/chrome/browser/ash/login/screens/BUILD.gn
-index 2f4a1f7..f486d01 100644
+index e7831d3807294..93dcd19a63fa1 100644
 --- a/chrome/browser/ash/login/screens/BUILD.gn
 +++ b/chrome/browser/ash/login/screens/BUILD.gn
-@@ -357,6 +357,7 @@ static_library("screens") {
+@@ -351,6 +351,7 @@ static_library("screens") {
      "//services/network/public/mojom:url_loader_base",
      "//ui/aura",
      "//ui/base",
@@ -32,7 +32,7 @@ index 2f4a1f7..f486d01 100644
      "//ui/display/manager",
      "//ui/gfx",
 diff --git a/chrome/browser/ash/login/screens/local_account_creation_screen.cc b/chrome/browser/ash/login/screens/local_account_creation_screen.cc
-index efa0be0..270ee4b 100644
+index efa0be0736b9d..270ee4b253cab 100644
 --- a/chrome/browser/ash/login/screens/local_account_creation_screen.cc
 +++ b/chrome/browser/ash/login/screens/local_account_creation_screen.cc
 @@ -9,6 +9,7 @@
@@ -273,7 +273,7 @@ index efa0be0..270ee4b 100644
  
  void LocalAccountCreationScreen::OnAuthSuccess(
 diff --git a/chrome/browser/ash/login/screens/local_account_creation_screen.h b/chrome/browser/ash/login/screens/local_account_creation_screen.h
-index fde332e..3a19eb8 100644
+index fde332e14e8ee..3a19eb8b2d63d 100644
 --- a/chrome/browser/ash/login/screens/local_account_creation_screen.h
 +++ b/chrome/browser/ash/login/screens/local_account_creation_screen.h
 @@ -9,6 +9,7 @@
@@ -324,7 +324,7 @@ index fde332e..3a19eb8 100644
  
    base::WeakPtrFactory<LocalAccountCreationScreen> weak_ptr_factory_{this};
 diff --git a/chrome/browser/resources/chromeos/login/screens/login/local_account_creation.html b/chrome/browser/resources/chromeos/login/screens/login/local_account_creation.html
-index 7f5094b..dba4128 100644
+index 7f5094bd8af1c..dba4128ee1a74 100644
 --- a/chrome/browser/resources/chromeos/login/screens/login/local_account_creation.html
 +++ b/chrome/browser/resources/chromeos/login/screens/login/local_account_creation.html
 @@ -17,6 +17,11 @@ found in the LICENSE file.
@@ -356,7 +356,7 @@ index 7f5094b..dba4128 100644
          label="[[i18nDynamic(locale, 'localAccountCreationUsername')]]"
          invalid="[[!usernameOk(username)]]"
 diff --git a/chrome/browser/resources/chromeos/login/screens/login/local_account_creation.ts b/chrome/browser/resources/chromeos/login/screens/login/local_account_creation.ts
-index 3b12eee..ecedd8f 100644
+index 3b12eeed59545..c57a6a515e67c 100644
 --- a/chrome/browser/resources/chromeos/login/screens/login/local_account_creation.ts
 +++ b/chrome/browser/resources/chromeos/login/screens/login/local_account_creation.ts
 @@ -70,6 +70,11 @@ export class LocalAccountCreation extends LocalAccountCreationBase {
@@ -450,7 +450,7 @@ index 3b12eee..ecedd8f 100644
    }
  
 diff --git a/chrome/browser/ui/webui/ash/login/local_account_creation_screen_handler.cc b/chrome/browser/ui/webui/ash/login/local_account_creation_screen_handler.cc
-index c052240..d4fbc1e 100644
+index c052240975a20..d4fbc1e931e2f 100644
 --- a/chrome/browser/ui/webui/ash/login/local_account_creation_screen_handler.cc
 +++ b/chrome/browser/ui/webui/ash/login/local_account_creation_screen_handler.cc
 @@ -5,6 +5,7 @@
@@ -526,10 +526,10 @@ index c052240..d4fbc1e 100644
  
  void LocalAccountCreationScreenHandler::Show(base::DictValue data) {
 diff --git a/ui/chromeos/ui_chromeos_strings.grd b/ui/chromeos/ui_chromeos_strings.grd
-index 7790086..d891077 100644
+index 8edc5c7803196..b3d8525fdf59e 100644
 --- a/ui/chromeos/ui_chromeos_strings.grd
 +++ b/ui/chromeos/ui_chromeos_strings.grd
-@@ -2327,6 +2327,82 @@
+@@ -2330,6 +2330,82 @@
        <message name="IDS_NICKEL_ACCESS_NOT_NOW" desc="NickelOS: button that closes the notice that camera access is off.">
          Not now
        </message>

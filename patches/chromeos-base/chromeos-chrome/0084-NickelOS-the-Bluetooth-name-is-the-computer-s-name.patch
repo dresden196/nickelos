@@ -42,7 +42,7 @@ index 089eca93ed6df..2aeb62e731cdf 100644
  
    // Take the lower 2 bytes of hashed |bluetooth_address| and combine it with
 diff --git a/chrome/browser/ui/webui/ash/settings/pages/about/BUILD.gn b/chrome/browser/ui/webui/ash/settings/pages/about/BUILD.gn
-index 8887ba51906de..dd47b02de985b 100644
+index 5dc1a06231cf3..c2e95bf921ebb 100644
 --- a/chrome/browser/ui/webui/ash/settings/pages/about/BUILD.gn
 +++ b/chrome/browser/ui/webui/ash/settings/pages/about/BUILD.gn
 @@ -47,6 +47,7 @@ static_library("about") {

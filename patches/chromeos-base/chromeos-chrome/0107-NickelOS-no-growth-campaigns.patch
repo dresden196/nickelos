@@ -12,10 +12,10 @@ IsGrowthFrameworkEnabled).
 
 ---
 diff --git a/ash/constants/ash_features.cc b/ash/constants/ash_features.cc
-index ee982f8..280a031 100644
+index 9c4b8f6928b40..de41d191f05eb 100644
 --- a/ash/constants/ash_features.cc
 +++ b/ash/constants/ash_features.cc
-@@ -815,7 +815,11 @@ BASE_FEATURE(kFeatureManagementGrowthFramework,
+@@ -765,7 +765,11 @@ BASE_FEATURE(kFeatureManagementGrowthFramework,
               base::FEATURE_DISABLED_BY_DEFAULT);
  
  // Enables growth framework.
