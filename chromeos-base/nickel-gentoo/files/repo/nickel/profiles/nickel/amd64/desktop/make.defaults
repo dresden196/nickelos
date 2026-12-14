@@ -32,6 +32,8 @@ INSTALL_MASK="${INSTALL_MASK} /etc/runlevels
 	/etc/init.d/devfs /etc/init.d/fsck /etc/init.d/cgroups /etc/init.d/swap /etc/init.d/procfs
 	/etc/init.d/agetty /etc/init.d/hwclock /etc/init.d/runsvdir /etc/init.d/s6-svscan"
 # ChromeOS's own: its /var layout (Gentoo's baselayout makes /var/lock and
-# /var/run links; ChromeOS's /var/lock is a directory) and its name
-# (/etc/os-release says NickelOS).
-INSTALL_MASK="${INSTALL_MASK} /var/lock /var/run /etc/os-release"
+# /var/run links; ChromeOS's /var/lock is a directory; net-mail/mailbase
+# makes /var/mail a link, which the ChromiumOS LSM refuses to follow, with a
+# kernel warning, whenever PAM's pam_mail looks there at a login) and its
+# name (/etc/os-release says NickelOS).
+INSTALL_MASK="${INSTALL_MASK} /var/lock /var/run /var/mail /etc/os-release"

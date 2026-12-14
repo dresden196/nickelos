@@ -1,0 +1,9 @@
+Google's audio settings for the AMD Stoney Ridge Chromebooks (grunt): CRAS's
+per-model settings (board.ini, the card's volume curves, dsp.ini's speaker
+EQ and limiter) and the sound card's UCM, from ChromiumOS's overlay-grunt
+(chromeos-base/chromeos-bsp-grunt/files, commit 7914641577ef), placed where
+its model.yaml installs them. Unchanged. Licensed under ChromiumOS's BSD
+license (BSD-Google), as overlay-grunt is.
+
+Left out: the "HDA ATI HDMI" UCM, which would apply to the HDMI audio of
+every AMD GPU, not just these Chromebooks.

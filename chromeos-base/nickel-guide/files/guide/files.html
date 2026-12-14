@@ -56,7 +56,7 @@
     <article class="guide-page">
 <h1>Your files</h1>
 <p>Where your files are, how Files and Linux apps share them, and how to reach USB drives, other disks, network shares and cloud storage.</p>
-      <nav class="toc" aria-label="On this page"><a href="#one-home">One home</a><a href="#one-trash">One Trash</a><a href="#the-desktop">The desktop</a><a href="#moving-files-between-files-and-apps">Moving files between Files and apps</a><a href="#the-file-picker">The file picker</a><a href="#usb-drives-and-sd-cards">USB drives and SD cards</a><a href="#other-drives">Other drives in this computer</a><a href="#network-shares">Network shares</a><a href="#cloud-storage">Cloud storage</a><a href="#picture-previews">Picture previews</a><a href="#default-apps">Default apps</a></nav>
+      <nav class="toc" aria-label="On this page"><a href="#one-home">One home</a><a href="#one-trash">One Trash</a><a href="#the-desktop">The desktop</a><a href="#moving-files-between-files-and-apps">Moving files between Files and apps</a><a href="#the-file-picker">The file picker</a><a href="#usb-drives-and-sd-cards">USB drives and SD cards</a><a href="#filesystems">Which filesystems open</a><a href="#zfs">ZFS pools</a><a href="#other-drives">Other drives in this computer</a><a href="#network-shares">Network shares</a><a href="#cloud-storage">Cloud storage</a><a href="#picture-previews">Picture previews</a><a href="#default-apps">Default apps</a></nav>
 
 <h2 id="one-home">One home</h2>
 <p>On NickelOS, <strong>Home</strong> in the Files app and your Linux home folder are the same folder. Files, the file picker, the Terminal and every Linux app see the same files.</p>
@@ -75,6 +75,13 @@
 <p>When a Linux app opens or saves a file, you get ChromeOS's own file picker, with Home, your drives and your cloud storage, the same one the browser uses. That works for Flatpak apps and native apps both.</p>
 <h2 id="usb-drives-and-sd-cards">USB drives and SD cards</h2>
 <p>Plug one in and it's mounted at <code>/media/removable/&lt;name&gt;</code>, owned by you, so you can write to it from Files, the Terminal or any app.</p>
+<h2 id="filesystems">Which filesystems open</h2>
+<p>USB drives, SD cards and other drives open in Files when they're formatted with FAT, exFAT, NTFS, ext2, ext3 or ext4, btrfs (Fedora, openSUSE) or XFS (RHEL, Rocky, Alma, many NAS boxes), and discs with ISO 9660 or UDF. Mac drives with HFS+ mostly work. APFS doesn't.</p>
+<p>A disk from another Linux install keeps its files' owners. Your NickelOS user isn't the user who made them, so a home folder on it may only open with <code>sudo</code> in the Terminal.</p>
+<h2 id="zfs">ZFS pools</h2>
+<p>NickelOS includes OpenZFS, so you can use pools from TrueNAS, Proxmox or another Linux. Pools aren't opened automatically and don't show in Files yet. Use the Terminal:</p>
+<ul><li><code>sudo zpool import</code> lists the pools on connected disks.</li><li><code>sudo zpool import -R /media/zfs POOL</code> opens one, with its datasets under <code>/media/zfs</code>. Add <code>-o readonly=on</code> to look without changing anything.</li><li><code>sudo zpool export POOL</code> closes it. Do that before unplugging the disk.</li></ul>
+<p>A pool made with a newer OpenZFS than NickelOS's may refuse to open, or only open read-only.</p>
 <h2 id="other-drives">Other drives in this computer</h2>
 <p>If your computer has other drives or partitions (a second disk, or Windows on the same disk), they're in <strong>Settings &gt; System preferences &gt; Storage and power &gt; Storage management &gt; Other drives</strong>:</p>
 <ul><li><strong>Show in Files</strong> puts a drive in Files (and mounts it). Turn it off and it isn't mounted at all, now or at your next sign-in.</li><li>The drive with <strong>Windows</strong> on it opens <strong>read-only</strong>, so Windows stays intact. <strong>Allow changes</strong> makes it writable after a warning. Windows' Fast Startup doesn't really shut Windows down, and changes made while it's half-hibernated can be lost or damage files when Windows starts again. If Windows wasn't fully shut down, the drive stays read-only and Settings tells you so.</li><li>Other operating systems' own partitions (Microsoft reserved, Windows recovery, EFI, BIOS boot, swap) aren't shown at all.</li><li>NTFS drives use ntfs-3g.</li></ul>

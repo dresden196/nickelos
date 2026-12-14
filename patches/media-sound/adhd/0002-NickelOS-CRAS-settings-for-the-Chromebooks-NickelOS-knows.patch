@@ -1,0 +1,45 @@
+NickelOS: CRAS's settings for the Chromebooks NickelOS knows.
+
+cros_config has no audio on NickelOS (one model for every PC), so CRAS
+started with no settings directory and no UCM suffix: Google's per-model
+settings never applied. On a Chromebook listed in
+/usr/share/nickel/chromebook-audio (chromeos-base/nickel-chromebook-audio)
+the firmware's SMBIOS vendor, product name and SKU pick them instead.
+
+diff -ruN a/adhd/init/cras-env.sh b/adhd/init/cras-env.sh
+--- a/adhd/init/cras-env.sh
++++ b/adhd/init/cras-env.sh
+@@ -6,6 +6,33 @@
+ device_config_dir="$(cros_config /audio/main cras-config-dir)"
+ internal_ucm_suffix="$(cros_config /audio/main ucm-suffix)"
+ 
++# NickelOS: Chromebooks whose sound needs Google's settings for their model
++# (chromeos-base/nickel-chromebook-audio). NickelOS's own config has no
++# audio, so cros_config gives neither; the table picks both from the
++# firmware's SMBIOS: vendor Google, a product name it lists, its SKU.
++nickel_audio_table=/usr/share/nickel/chromebook-audio
++if [ -z "${device_config_dir}" ] && [ -r "${nickel_audio_table}" ]; then
++  nickel_audio="$(awk \
++    -v vendor="$(cat /sys/class/dmi/id/sys_vendor 2>/dev/null)" \
++    -v product="$(cat /sys/class/dmi/id/product_name 2>/dev/null)" \
++    -v sku="$(cat /sys/class/dmi/id/product_sku 2>/dev/null)" '
++    BEGIN { vendor = tolower(vendor); product = tolower(product)
++            if (sku !~ /^sku[0-9]+$/) sku = ""; else sub(/^sku/, "", sku) }
++    /^#/ || NF < 3 { next }
++    $1 == "products" { for (i = 2; i <= NF; i++) known[$i] = 1; next }
++    $1 == "default" { fallback[$2] = $3 " " $4; next }
++    sku != "" && $1 == sku { match_ = $2 " " $3 }
++    END {
++      if (vendor != "google" || !(product in known)) exit
++      if (match_ != "") print match_
++      else if (product in fallback) print fallback[product]
++    }' "${nickel_audio_table}")"
++  if [ -n "${nickel_audio}" ]; then
++    device_config_dir="${nickel_audio%% *}"
++    internal_ucm_suffix="${nickel_audio#* }"
++  fi
++fi
++
+ # Hardware information
+ # TODO(b/259385071): use cros_config /audio/main board
+ board_name="$(cros_config /arc/build-properties product)"

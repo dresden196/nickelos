@@ -53,6 +53,22 @@ When a Linux app opens or saves a file, you get ChromeOS's own file picker, with
 
 Plug one in and it's mounted at `/media/removable/<name>`, owned by you, so you can write to it from Files, the Terminal or any app.
 
+## Which filesystems open {#filesystems}
+
+USB drives, SD cards and other drives open in Files when they're formatted with FAT, exFAT, NTFS, ext2, ext3 or ext4, btrfs (Fedora, openSUSE) or XFS (RHEL, Rocky, Alma, many NAS boxes), and discs with ISO 9660 or UDF. Mac drives with HFS+ mostly work. APFS doesn't.
+
+A disk from another Linux install keeps its files' owners. Your NickelOS user isn't the user who made them, so a home folder on it may only open with `sudo` in the Terminal.
+
+## ZFS pools {#zfs}
+
+NickelOS includes OpenZFS, so you can use pools from TrueNAS, Proxmox or another Linux. Pools aren't opened automatically and don't show in Files yet. Use the Terminal:
+
+- `sudo zpool import` lists the pools on connected disks.
+- `sudo zpool import -R /media/zfs POOL` opens one, with its datasets under `/media/zfs`. Add `-o readonly=on` to look without changing anything.
+- `sudo zpool export POOL` closes it. Do that before unplugging the disk.
+
+A pool made with a newer OpenZFS than NickelOS's may refuse to open, or only open read-only.
+
 ## Other drives in this computer {#other-drives}
 
 If your computer has other drives or partitions (a second disk, or Windows on the same disk), they're in **Settings > System preferences > Storage and power > Storage management > Other drives**:

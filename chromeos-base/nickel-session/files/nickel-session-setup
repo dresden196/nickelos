@@ -156,6 +156,29 @@ case "${lang_env}" in
 LANG=*) ;;
 *) lang_env=LANG=en_US.UTF-8 ;;
 esac
+# Gentoo's env.d, as a login shell gets it from /etc/profile.env (written by
+# env-update after each install): the PATH and XDG_DATA_DIRS entries
+# packages add, after ours. Gentoo's Wine has wine and winecfg in
+# /etc/eselect/wine/bin and its launcher entries (Wine, Notepad, the .exe
+# handler) in /etc/eselect/wine/share: without these, the launcher had no
+# Wine apps and winetricks found no wine (release-bugs 43). Not nickel-
+# gentoo's account wrappers: those are for Portage. A new entry reaches
+# apps at the next sign-in, as on Gentoo at the next login.
+envd() {
+  sed -n "s/^export $1='\\(.*\\)'\$/\\1/p" /etc/profile.env 2>/dev/null | head -n 1
+}
+add_dirs() {
+  out=$1
+  IFS=:
+  for d in $2; do
+    case "${d}" in ''|/usr/libexec/nickel-gentoo/*) continue ;; esac
+    case ":${out}:" in *":${d}:"*) ;; *) out=${out}:${d} ;; esac
+  done
+  unset IFS
+  printf '%s' "${out}"
+}
+path=$(add_dirs "${home}/.local/bin:/usr/bin:/usr/sbin:/bin:/sbin:/usr/local/bin:/usr/local/sbin" "$(envd PATH)")
+data_dirs=$(add_dirs "${home}/.local/share/flatpak/exports/share:/var/lib/flatpak/exports/share:/usr/share/nickel:/usr/share:/usr/local/share" "$(envd XDG_DATA_DIRS)")
 cat > "${env}.new" <<EOF
 NICKEL_SESSION_USER=${user}
 NICKEL_SESSION_MNTNS=${mntns}
@@ -163,7 +186,7 @@ HOME=${home}
 USER=${user}
 LOGNAME=${user}
 SHELL=/bin/bash
-PATH=${home}/.local/bin:/usr/bin:/usr/sbin:/bin:/sbin:/usr/local/bin:/usr/local/sbin
+PATH=${path}
 ${lang_env}
 XDG_RUNTIME_DIR=${rt}
 XDG_SESSION_TYPE=wayland
@@ -174,7 +197,7 @@ XAUTHORITY=${rt}/Xauthority
 XDG_SESSION_ID=${sid}
 XDG_SEAT=seat0
 DBUS_SESSION_BUS_ADDRESS=unix:path=${rt}/bus
-XDG_DATA_DIRS=${home}/.local/share/flatpak/exports/share:/var/lib/flatpak/exports/share:/usr/share/nickel:/usr/share:/usr/local/share
+XDG_DATA_DIRS=${data_dirs}
 GTK_USE_PORTAL=1
 GDK_DEBUG=portals
 XMODIFIERS=@im=nickel

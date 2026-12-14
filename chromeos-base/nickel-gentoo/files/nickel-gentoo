@@ -1080,12 +1080,23 @@ def cmd_mount(_):
     return 0
 
 
+def var_mail():
+    """/var/mail as net-mail/mailbase left it before NickelOS masked it: a
+    link to spool/mail, which the ChromiumOS LSM refuses to follow (with a
+    kernel warning, tainting the kernel) whenever pam_mail looks there at a
+    login. Without it pam_mail finds no mail and follows nothing."""
+    if os.path.islink('/var/mail'):
+        os.unlink('/var/mail')
+        log('/var/mail link removed (mailbase\'s; masked now)')
+
+
 def cmd_boot(_):
     """After the mounts: this device's Portage settings, Gentoo's accounts,
     the caches, NVIDIA's 32-bit libraries."""
     as_root()
     if not all(mounted('/' + t) for t in TOPS):
         return 0
+    var_mail()
     device_config()
     accounts_merge()
     # The image's environment and loader settings are made from its own

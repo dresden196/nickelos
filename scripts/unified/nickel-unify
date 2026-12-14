@@ -110,9 +110,10 @@ note "3. Gentoo's packages"
 { cat "$work/swap"; grep -vE '^\s*(#|$)' "$HERE/gentoo/install.txt"; } > "$G/root/nickel-unify-swap.txt"
 # ChromeOS's own: its /var layout (Gentoo's baselayout makes /var/lock and
 # /var/run links; /var is the data partition's, and ChromeOS's /var/lock is
-# a directory) and its name (/etc/os-release says NickelOS, not Gentoo).
-# Also in the device's profile.
-os_mask='/var/lock /var/run /etc/os-release'
+# a directory; mailbase's /var/mail link would make the ChromiumOS LSM warn at
+# every login, when pam_mail looks there) and its name (/etc/os-release says
+# NickelOS, not Gentoo). Also in the device's profile.
+os_mask='/var/lock /var/run /var/mail /etc/os-release'
 # OpenRC runs your services only (nickel-openrc.conf): its scripts for what
 # OpenRC does as init (mounting, the clock, the network, killing every
 # process at shutdown) stay out, since stopping them would unmount
@@ -300,6 +301,26 @@ mkdir -p "$R/etc/portage/package.mask"
 	done < "$G/root/nickel-unify-held.txt"
 } > "$R/etc/portage/package.mask/nickel-held-back"
 note "held back on the device: $(grep -c '^>' "$R/etc/portage/package.mask/nickel-held-back") packages"
+# And excluded there: a mask is what Portage's autounmask lifts, and
+# NickelOS's make.conf lets it (a package needing a newer OS package gets
+# it), so an install took Gentoo's glibc over the OS's and the OS's programs
+# stopped starting (release-bugs 42). An excluded package is never merged:
+# a plan needing a newer one fails, the OS's stays. Only those the image has
+# records of: the libraries whose Google copies moved to /usr/lib64/cros
+# (no records) install from Gentoo as before.
+{
+	echo "# NickelOS: never from Gentoo on this device, not even through autounmask"
+	echo "# (nickel-unify, from scripts/unified/gentoo/held-back.txt and glibc)."
+	printf 'EMERGE_DEFAULT_OPTS="${EMERGE_DEFAULT_OPTS}'
+	while read -r cp; do
+		case $cp in virtual/*) continue ;; esac
+		if grep -qx "$cp" "$work/held-any.txt" || compgen -G "$R/var/db/pkg/$cp-[0-9]*" >/dev/null; then
+			printf ' --exclude=%s' "$cp"
+		fi
+	done < "$G/root/nickel-unify-held.txt"
+	echo '"'
+} > "$R/etc/portage/make.conf/0110_nickelos_held.conf"
+note "excluded on the device: $(grep -o -- '--exclude=' "$R/etc/portage/make.conf/0110_nickelos_held.conf" | wc -l) packages"
 # The loader's search leaves /usr/local out (Google's 00basic and Gentoo's
 # 50baselayout list it): a library there must never replace the OS's own
 # copy, Chrome's included. Its programs find their libraries through

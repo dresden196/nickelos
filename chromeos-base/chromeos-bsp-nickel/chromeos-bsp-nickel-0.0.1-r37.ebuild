@@ -24,7 +24,9 @@ DEPEND="
 # modules apps expect: v4l2loopback (OBS's virtual camera), xpadneo (Xbox
 # controllers over Bluetooth), xonedo (the Xbox Wireless Adapter, its
 # firmware fetched from Microsoft on first use) and evdi (DisplayLink docks,
-# with DisplayLink's own manager installed on the Gentoo side).
+# with DisplayLink's own manager installed on the Gentoo side), and OpenZFS
+# (sys-fs/zfs, its signed modules in sys-fs/zfs-kmod) for pools made on
+# other systems.
 RDEPEND="
 	!<chromeos-base/gestures-conf-0.0.2
 	chromeos-base/reven-hwdb
@@ -46,6 +48,7 @@ RDEPEND="
 	app-i18n/nickel-xim
 	chromeos-base/nickel-xembed-tray
 	gnome-base/gnome-keyring
+	chromeos-base/nickel-chromebook-audio
 	chromeos-base/nickel-x11-keys
 	chromeos-base/reven-quirks
 	dev-libs/libinput
@@ -57,6 +60,7 @@ RDEPEND="
 	media-sound/sound_card_init
 	sys-firmware/fwupd-uefi-dbx
 	sys-firmware/sof-firmware
+	sys-fs/zfs
 	media-libs/nvidia-vaapi-driver
 	media-video/v4l2loopback
 	sys-kernel/linux-firmware-nickel

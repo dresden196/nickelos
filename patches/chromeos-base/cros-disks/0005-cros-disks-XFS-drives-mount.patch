@@ -1,0 +1,24 @@
+From: dresden196 <50474030+dresden196@users.noreply.github.com>
+Subject: [PATCH] cros-disks: XFS drives mount
+
+XFS disks (RHEL and its rebuilds install on it; NAS boxes and servers
+format data disks with it) didn't open in Files: cros-disks had no mounter
+for it. The kernel has XFS built in (nickel-kernel.bashrc); SELinux already
+labels it (fs_use_xattr xfs). Mounted read-write as ext4 and btrfs are.
+
+---
+--- a/cros-disks/disk_manager.cc
++++ b/cros-disks/disk_manager.cc
+@@ -344,6 +344,12 @@
+   // openSUSE's default subvolume is a snapshot of its root alone.
+   mounters_["btrfs"] = std::make_unique<SystemMounter>(
+       platform(), "btrfs", read_write, Options{"subvolid=5"});
++
++  // NickelOS: XFS, which RHEL, Rocky, Alma and CentOS install on and NAS
++  // boxes and servers format data disks with. As on ext4, files keep the
++  // owners they have on the disk.
++  mounters_["xfs"] = std::make_unique<SystemMounter>(
++      platform(), "xfs", read_write, Options{});
+ }
+ 
+ bool DiskManager::CanMount(const std::string& source_path) const {

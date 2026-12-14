@@ -71,12 +71,28 @@
 #   Other drives (cros-disks patch 0004); ChromeOS's config leaves it out.
 #   Built in like the other filesystems here.
 #
+# CONFIG_XFS_FS=y, XFS_POSIX_ACL=y: XFS, which RHEL, Rocky, Alma and
+#   CentOS install on and NAS boxes and servers format data disks with, so
+#   such disks open in Files (cros-disks patch 0005). XFS_SUPPORT_V4=y too,
+#   as Arch has it: 6.18 leaves it off, and without it a disk made before
+#   2015's v5 format (CentOS 6 era, older NAS boxes) won't mount.
+#
 # CONFIG_PROC_MEM_FORCE_PTRACE=y: writes through /proc/<pid>/mem that force
 #   their way past a mapping's protections only for a process tracing the
 #   target (debuggers). ChromeOS's 6.12 refused every write there with an
 #   option of its own (PROC_MEM_RESTRICT_WRITE_ALL), which 6.18 doesn't
 #   have; this is upstream's nearest, between that and Linux's default
 #   (ALWAYS_FORCE).
+#
+# CONFIG_DRM_AMD_ACP=y, SND_SOC_AMD_ACP=m, SND_SOC_AMD_CZ_DA7219MX98357_MACH=m,
+#   SND_DESIGNWARE_I2S=m: sound on AMD Stoney Ridge Chromebooks (A4-9120C,
+#   A6-9220C: HP 11A G6/G8 EE, 14A G5, Acer 311 C721, Lenovo 14e, 100e and
+#   300e Gen 2 AMD), whose speakers and jack hang off the GPU's audio
+#   coprocessor over I2S (DA7219 or RT5682, MAX98357A). amdgpu adds the
+#   coprocessor's devices only with DRM_AMD_ACP, and only on Carrizo and
+#   Stoney; on any other board it finds no ACP and powers it down. Needs
+#   kernel patch 0012 (6.19's fixed device names). CRAS's settings for them:
+#   chromeos-base/nickel-chromebook-audio.
 NICKEL_KERNEL_CONFIG=(
 	CONFIG_VIRTIO_BLK=y
 	CONFIG_HSA_AMD=y
@@ -98,11 +114,18 @@ NICKEL_KERNEL_CONFIG=(
 	CONFIG_NTFS3_FS=y
 	CONFIG_BTRFS_FS=y
 	CONFIG_BTRFS_FS_POSIX_ACL=y
+	CONFIG_XFS_FS=y
+	CONFIG_XFS_POSIX_ACL=y
+	CONFIG_XFS_SUPPORT_V4=y
 	"# CONFIG_PROC_MEM_ALWAYS_FORCE is not set"
 	CONFIG_PROC_MEM_FORCE_PTRACE=y
 	CONFIG_NLS_CODEPAGE_437=y
 	CONFIG_NLS_ISO8859_1=y
 	CONFIG_NLS_UTF8=y
+	CONFIG_DRM_AMD_ACP=y
+	CONFIG_SND_SOC_AMD_ACP=m
+	CONFIG_SND_SOC_AMD_CZ_DA7219MX98357_MACH=m
+	CONFIG_SND_DESIGNWARE_I2S=m
 )
 
 # ChromeOS's 6.12 config sets these, and on 6.18 olddefconfig dropped them

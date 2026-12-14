@@ -98,3 +98,10 @@ chromeos-base/chromeos-chrome chrome_media hevc_codec
 # on 1.0.2, 27.2's unified-update). slow_mount is Google's setting for
 # boards with slow mounts: 120 s. Chrome waits 5 minutes for the call.
 chromeos-base/cryptohome slow_mount
+
+# tiff with JPEG compression, as Gentoo builds it: Gentoo's packages ask for
+# media-libs/tiff[jpeg] (Pillow, so Inkscape, and more), and ChromeOS's
+# tiff without it couldn't be swapped for one with it: R159's is 4.7.2, newer
+# than Gentoo's stable 4.7.1, and an OS package needs >=4.7.2 (emerge
+# inkscape: slot conflict, on 16883.27.14). libjpeg-turbo is in the image.
+media-libs/tiff jpeg

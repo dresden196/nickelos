@@ -19,8 +19,8 @@ EAPI=7
 #     with it), each from chromeos-6.12. NTSYNC is upstream since 6.14.
 # NickelOS's config additions stay in profiles/base/bashrc/nickel-kernel.bashrc.
 
-CROS_WORKON_COMMIT="6e642256b0da075c69cd6c7f3185282068f8b4f8"
-CROS_WORKON_TREE="4c98a483a06a2bb5b9959846f8152df20e78e74e"
+CROS_WORKON_COMMIT="e53bbd55b87f2d4a3529d0afa8ffdbba6956fbe3"
+CROS_WORKON_TREE="d3d7cf8a441d4cd3b7ea4392b8beaeb3c3968521"
 CROS_WORKON_PROJECT="nickelos/kernel-gentoo"
 CROS_WORKON_LOCALNAME="kernel/gentoo-6.18"
 CROS_WORKON_EGIT_BRANCH="nickel"

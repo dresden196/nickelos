@@ -1,0 +1,76 @@
+# Chromebooks whose sound needs Google's settings for their model: CRAS's
+# settings directory under /etc/cras and its UCM suffix, as Google's
+# model.yaml gives them (cros_config on ChromeOS). cras-env.sh (media-sound/
+# adhd patch 0002) reads this when cros_config has no audio, as on NickelOS.
+#
+# A line is: the SKU from the firmware's SMBIOS (product_sku "sku<N>"), the
+# settings directory, the UCM suffix. "default" lines are for a SKU not
+# listed: by the SMBIOS product name. "products" lists the product names
+# this table is for; on any other machine it isn't read.
+#
+# AMD Stoney Ridge (grunt): Google's overlay-grunt model.yaml, compiled with
+# cros_config_schema. SKUs are unique within grunt; coreboot names the
+# boards Aleena, Careena, Grunt, Liara, Nuwani and Treeya (Barla and Kasumi
+# are SKUs of Careena and Aleena firmware).
+products aleena careena grunt liara nuwani treeya barla kasumi
+1    grunt                  1mic         # grunt
+2    grunt                  1mic         # grunt
+3    grunt                  1mic         # grunt
+4    grunt                  1mic         # grunt
+5    grunt                  1mic         # grunt
+6    grunt                  1mic         # grunt
+16   careena                1mic         # careena
+17   careena                1mic         # careena
+18   careena                1mic         # careena
+19   careena                1mic         # careena
+20   careena                1mic         # careena
+21   careena                1mic         # careena
+22   careena                1mic         # careena
+23   careena                1mic         # careena
+32   barla                  1micbarla    # barla
+33   barla                  1micbarla    # barla
+40   barla.refresh          1micbarla    # barla
+41   barla.refresh          1micbarla    # barla
+42   barla.refresh          1micbarla    # barla
+43   barla.refresh          1micbarla    # barla
+44   barla.alc5682refresh   1micbarla    # barla
+45   barla.alc5682refresh   1micbarla    # barla
+46   barla.alc5682refresh   1micbarla    # barla
+47   barla.alc5682refresh   1micbarla    # barla
+64   aleena                 1mic         # aleena
+65   aleena                 1mic         # aleena
+66   aleena                 1mic         # aleena
+67   aleena                 1mic         # aleena
+68   aleena                 1mic         # aleena
+69   aleena                 1mic         # aleena
+70   aleena                 1mic         # aleena
+71   aleena                 1mic         # aleena
+80   kasumi                 1mic         # kasumi
+81   kasumi                 1mic         # kasumi
+82   kasumi                 1mic         # kasumi360
+128  liara                  1mic         # liara
+129  liara                  1mic         # liara
+130  liara                  1mic         # liara
+131  liara                  1mic         # liara
+132  liara                  1mic         # liara
+133  liara                  1mic         # liara
+134  liara                  1mic         # liara
+135  liara                  1mic         # liara
+160  treeya                 1mic         # treeya
+165  treeya.refresh         1mic         # treeya
+168  treeya                 1mic         # treeya360
+169  treeya                 2mic         # treeya360
+174  treeya                 1mic         # treeya360
+175  treeya                 2mic         # treeya360
+190  treeya.alc5682         1mictreeya   # treeya360
+191  treeya.alc5682         2mictreeya   # treeya360
+208  nuwani                 1mic         # nuwani
+216  nuwani                 2mic         # nuwani360
+default aleena   aleena                 1mic
+default barla    barla                  1micbarla
+default careena  careena                1mic
+default grunt    grunt                  1mic
+default kasumi   kasumi                 1mic
+default liara    liara                  1mic
+default nuwani   nuwani                 1mic
+default treeya   treeya                 1mic

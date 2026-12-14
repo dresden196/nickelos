@@ -1,0 +1,19 @@
+From: dresden196 <50474030+dresden196@users.noreply.github.com>
+Subject: [PATCH] sepolicy: ZFS files keep their own labels
+
+ZFS datasets labeled from their xattrs, as ext4, XFS and btrfs are.
+OpenZFS (sys-fs/zfs) stores security.selinux like them; without a rule
+every file in an imported pool would be unlabeled, which the session's
+processes may not open.
+
+---
+--- a/sepolicy/policy/base/fs_use
++++ b/sepolicy/policy/base/fs_use
+@@ -6,6 +6,7 @@
+ fs_use_xattr ext4 u:object_r:labeledfs:s0;
+ fs_use_xattr xfs u:object_r:labeledfs:s0;
+ fs_use_xattr btrfs u:object_r:labeledfs:s0;
++fs_use_xattr zfs u:object_r:labeledfs:s0;
+ fs_use_xattr f2fs u:object_r:labeledfs:s0;
+ fs_use_xattr squashfs u:object_r:labeledfs:s0;
+ fs_use_xattr overlay u:object_r:labeledfs:s0;

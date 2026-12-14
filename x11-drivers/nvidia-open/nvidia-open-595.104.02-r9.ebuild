@@ -142,10 +142,16 @@ src_install() {
 	insinto /usr/share/nvidia/OpenCL/vendors
 	doins nvidia.icd
 	dosym /run/nickel/nvidia/nvidia.icd /etc/OpenCL/vendors/nvidia.icd
-	# Read by NVIDIA's EGL only.
+	# Read by NVIDIA's EGL only, in name order; the first that takes a
+	# platform serves it. egl-wayland (10) before egl-wayland2 (NVIDIA's
+	# 09): egl-wayland2 makes no EGL window surface with an alpha channel
+	# here (EGL_BAD_ALLOC; it allocates through GBM, minigbm's nvidia
+	# backend), so on Wayland VLC, Alacritty and translucent Qt windows
+	# didn't open (release-bugs 45). egl-wayland draws them.
 	insinto /usr/share/egl/egl_external_platform.d
-	doins 09_nvidia_wayland2.json 10_nvidia_wayland.json 15_nvidia_gbm.json \
+	doins 10_nvidia_wayland.json 15_nvidia_gbm.json \
 		20_nvidia_xcb.json 20_nvidia_xlib.json
+	newins 09_nvidia_wayland2.json 11_nvidia_wayland2.json
 
 	dobin nvidia-smi
 

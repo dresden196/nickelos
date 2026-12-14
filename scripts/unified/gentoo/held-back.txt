@@ -108,3 +108,7 @@ x11-drivers/nvidia-open any
 media-video/v4l2loopback any
 games-util/xpadneo any
 games-util/xonedo any
+# OpenZFS: its kernel modules as above, and its tools, which must be the
+# modules' release (a newer zpool against older modules refuses to work).
+sys-fs/zfs-kmod any
+sys-fs/zfs any

@@ -1,7 +1,7 @@
 From 2491d878220b4e29cec99671696d67b01002d22a Mon Sep 17 00:00:00 2001
 From: Stephan Uphoff <ups@chromium.org>
 Date: Mon, 24 Oct 2011 19:12:48 +0000
-Subject: [PATCH 02/11] CHROMIUM: LSM: chromiumos security module
+Subject: [PATCH 02/12] CHROMIUM: LSM: chromiumos security module
 
 Initially the chromiumos security module only prevents symlinks
 in mount paths. Future versions will be more restrictive and

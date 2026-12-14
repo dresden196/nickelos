@@ -17,6 +17,13 @@
 # there beforehand, and with CERT but no KEY (an empty third argument) the
 # GRUB and the image's kernel must already be signed with CERT's key.
 set -euo pipefail
+# The host's tools, checked before the 15 minutes of work: 1.1's first ISO
+# stopped at mmd on nickel-next, which had built no ISO before.
+missing=
+for t in mmd mcopy mformat mkfs.vfat xorriso mksquashfs losetup; do
+	command -v "$t" >/dev/null || missing="$missing $t"
+done
+[ -z "$missing" ] || { echo "build-iso.sh: this host lacks:$missing (apt install mtools xorriso dosfstools squashfs-tools)" >&2; exit 1; }
 img=$(readlink -f "${1:?image}") out=${2:?output iso} key=${3:-} cert=${4:-}
 src=/srv/nickel/src
 here=$(dirname "$(readlink -f "$0")")

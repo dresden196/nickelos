@@ -21,6 +21,8 @@ On that, `patches/` (`git am` them in order):
 - `/proc/<pid>/task/<tid>/latency_sensitive`;
 - dm-verity's ChromeOS table format, which ChromeOS's imageloader uses to
   mount DLCs.
+- amdgpu's fixed names for the audio devices of AMD Stoney Ridge
+  Chromebooks (upstream in 6.19), without which their sound never loads.
 
 Each patch keeps its original author and says what changed for 6.18.
 `COMMIT` is the commit of NickelOS's kernel tree these patches come from; the

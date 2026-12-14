@@ -1,7 +1,7 @@
 From e059768ff5b331ef763aba21f45814eca870e092 Mon Sep 17 00:00:00 2001
 From: Joel Fernandes <joelaf@google.com>
 Date: Thu, 11 Jun 2020 10:37:12 -0400
-Subject: [PATCH 09/11] CHROMIUM: sched: Add
+Subject: [PATCH 09/12] CHROMIUM: sched: Add
  /proc/pid/tasks/tid/latency_sensitive attribute
 
 Upstream is moving to use uclamp which we would like. However, only 2 of
