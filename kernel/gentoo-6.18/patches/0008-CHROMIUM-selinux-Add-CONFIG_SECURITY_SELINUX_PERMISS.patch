@@ -1,7 +1,7 @@
-From 084e246c437c61fd11442ac596adfa3994cb69b3 Mon Sep 17 00:00:00 2001
+From 2c080dd26e1f1b7e0fd8810fb6c8b29f892fc0b8 Mon Sep 17 00:00:00 2001
 From: Luis Hector Chavez <lhchavez@google.com>
 Date: Thu, 5 Jan 2017 16:39:59 -0800
-Subject: [PATCH 08/12] CHROMIUM: selinux: Add
+Subject: [PATCH 08/13] CHROMIUM: selinux: Add
  CONFIG_SECURITY_SELINUX_PERMISSIVE_DONTAUDIT
 
 Forward port to 5.15 kernel.
@@ -74,3 +74,6 @@ index 9bc1ec8b7..fe289942e 100644
  	if (!a) {
  		a = &stack_data;
  		a->type = LSM_AUDIT_DATA_NONE;
+-- 
+2.43.0
+

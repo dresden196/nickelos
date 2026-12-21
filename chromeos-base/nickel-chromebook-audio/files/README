@@ -7,3 +7,12 @@ license (BSD-Google), as overlay-grunt is.
 
 Left out: the "HDA ATI HDMI" UCM, which would apply to the HDMI audio of
 every AMD GPU, not just these Chromebooks.
+
+Intel Apollo Lake (coral): the same, from ChromiumOS's overlay-coral
+(chromeos-base/chromeos-bsp-coral/files, commit 3bb019d8111), for the AVS
+driver's cards only (avs_da7219, avs_max98357a, avs_dmic, hdaudioB0D2), as
+its model.yaml installs them per model. Unchanged. coral's common settings
+are also at /etc/cras/coral-common, for the reef boards (Snappy, Pyro,
+Sand, Reef's Electro and Basking), which have the same DA7219 and MAX98357A
+but no AVS settings of their own (Google retired reef before AVS). Left
+out: the bxtda7219max (old Skylake driver) UCM, which 6.18 no longer has.

@@ -58,7 +58,7 @@ echo "records: $(ls -d /var/db/pkg/*/* | wc -l | sed -E "s/^[0-9]{4}$/1000+/") (
 type -P emerge; getent passwd portage | cut -d: -f1,6,7'
 
 echo "== 2. emerge XTerm (binary), launcher"
-root 'emerge --getbinpkg --usepkg x11-terms/xterm 2>&1 | grep -E ">>> (Emerging binary|Completed)|!!!" | sed -E "s/\([0-9]+ of [0-9]+\)/(N)/; s/-[0-9][^:]*::/::/" | sort -u'
+root 'emerge --getbinpkg --usepkg x11-terms/xterm 2>&1 | grep -E ">>> (Emerging binary|Completed)|!!!|^- [a-z0-9-]+/" | sed -E "s/\([0-9]+ of [0-9]+\)/(N)/; s/-[0-9][^:]*::/::/" | sort -u'
 sleep 15
 apps
 

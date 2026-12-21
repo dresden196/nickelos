@@ -1,7 +1,7 @@
-From b315b5743d816f4f6d686dc54ef20246f2f47d9b Mon Sep 17 00:00:00 2001
+From f311bf644df1f2623e666b86dcd6a04512c32bc2 Mon Sep 17 00:00:00 2001
 From: Suleiman Souhlal <suleiman@google.com>
 Date: Tue, 18 Mar 2025 13:16:01 +0900
-Subject: [PATCH 04/12] CHROMIUM: Fix warning in
+Subject: [PATCH 04/13] CHROMIUM: Fix warning in
  chromiumos_update_inode_security_policy().
 
 Upstream commit cad3f4a22cfa warns when we don't have GFP_NOFS while
@@ -45,3 +45,6 @@ index 88ceef488..f03ccabad 100644
  	chromiumos_super_block_put(sbm);
  
  	/* This must happen after dropping the mark mutex. */
+-- 
+2.43.0
+

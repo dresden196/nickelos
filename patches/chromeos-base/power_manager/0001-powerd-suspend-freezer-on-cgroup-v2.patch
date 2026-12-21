@@ -1,0 +1,167 @@
+From: dresden196 <50474030+dresden196@users.noreply.github.com>
+Subject: [PATCH] powerd: suspend freezer on cgroup v2
+
+NickelOS runs cgroup v2 only (cgroups.conf, chromeos-init 0004): there is
+no freezer hierarchy. powerd freezes ui/ and each FUSE helper's group
+under fuse/ (cros-disks 0006), in the same order (the same
+suspend_freezer_deps_* prefs, by the groups' names), through
+cgroup.freeze, and reads cgroup.events for when a group is frozen
+(v1's FREEZING: cgroup.freeze set, not frozen yet). Without it powerd
+found no freezer, suspended anyway and lost the ordering that keeps a
+FUSE server from freezing before its clients.
+
+---
+diff -ruN a/power_manager/powerd/system/suspend_freezer.cc b/power_manager/powerd/system/suspend_freezer.cc
+--- a/power_manager/powerd/system/suspend_freezer.cc
++++ b/power_manager/powerd/system/suspend_freezer.cc
+@@ -30,6 +30,20 @@
+ static constexpr base::TimeDelta kFreezerTimeout = base::Seconds(10);
+ static constexpr base::TimeDelta kFreezerSampleTime = base::Milliseconds(10);
+ 
++// NickelOS: cgroup v2 (cgroups.conf). The groups powerd freezes are ui/ and
++// each FUSE helper's under fuse/, through cgroup.freeze; cgroup.events says
++// when one is frozen. With v1, the children of the freezer hierarchy.
++const base::FilePath kV2Root("/sys/fs/cgroup");
++const base::FilePath kV2UiPath("/sys/fs/cgroup/ui");
++const base::FilePath kV2FusePath("/sys/fs/cgroup/fuse");
++static constexpr char kV2FreezeFile[] = "cgroup.freeze";
++static constexpr char kV2EventsFile[] = "cgroup.events";
++static constexpr char kV2Freezing[] = "FREEZING";
++
++bool IsCgroupV2() {
++  return base::PathExists(kV2Root.Append("cgroup.controllers"));
++}
++
+ }  // namespace
+ 
+ SuspendFreezer::SuspendFreezer()
+@@ -44,9 +58,16 @@
+ }
+ 
+ bool SuspendFreezer::GetCgroups(std::vector<base::FilePath>* cgroups) {
+-  sys_utils_->GetSubDirs(kBasePath, cgroups);
++  if (IsCgroupV2()) {
++    if (sys_utils_->PathExists(kV2UiPath.Append(kV2FreezeFile))) {
++      cgroups->push_back(kV2UiPath);
++    }
++    sys_utils_->GetSubDirs(kV2FusePath, cgroups);
++  } else {
++    sys_utils_->GetSubDirs(kBasePath, cgroups);
++  }
+   if (cgroups->empty()) {
+-    LOG(ERROR) << "No children cgroups found in " << kBasePath;
++    LOG(ERROR) << "No cgroups to freeze found";
+     return false;
+   }
+   return true;
+@@ -54,7 +75,9 @@
+ 
+ bool SuspendFreezer::SetCgroupState(const base::FilePath& cgroup_path,
+                                     const std::string& state) {
+-  base::FilePath state_path = cgroup_path.Append(kStateFile);
++  const bool v2 = IsCgroupV2();
++  base::FilePath state_path =
++      cgroup_path.Append(v2 ? kV2FreezeFile : kStateFile);
+ 
+   if (!sys_utils_->PathExists(state_path)) {
+     LOG(ERROR) << "File " << state_path
+@@ -62,7 +85,8 @@
+     return false;
+   }
+ 
+-  if (!sys_utils_->WriteFile(state_path, state)) {
++  if (!sys_utils_->WriteFile(
++          state_path, v2 ? (state == kFreezerStateFrozen ? "1" : "0") : state)) {
+     LOG(ERROR) << "Failed to set " << state_path.value() << " to " << state
+                << ".  Suspend may not succeed as a result";
+     return false;
+@@ -75,6 +99,33 @@
+ 
+ bool SuspendFreezer::GetCgroupState(const base::FilePath& cgroup_path,
+                                     std::string* state) {
++  if (IsCgroupV2()) {
++    // v1's three states from v2's files: frozen once cgroup.events says so,
++    // freezing while cgroup.freeze is set before that, thawed otherwise.
++    std::string events, freeze;
++    if (!sys_utils_->ReadFileToString(cgroup_path.Append(kV2EventsFile),
++                                      &events) ||
++        !sys_utils_->ReadFileToString(cgroup_path.Append(kV2FreezeFile),
++                                      &freeze)) {
++      LOG(ERROR) << "Failed to read the freeze state of " << cgroup_path;
++      return false;
++    }
++    bool frozen = false;
++    for (const auto& line : base::SplitString(
++             events, "\n", base::TRIM_WHITESPACE, base::SPLIT_WANT_NONEMPTY)) {
++      if (line == "frozen 1") {
++        frozen = true;
++      }
++    }
++    if (frozen) {
++      *state = kFreezerStateFrozen;
++    } else if (base::TrimWhitespaceASCII(freeze, base::TRIM_ALL) == "1") {
++      *state = kV2Freezing;
++    } else {
++      *state = kFreezerStateThawed;
++    }
++    return true;
++  }
+   base::FilePath state_path = cgroup_path.Append(kStateFile);
+   std::string str;
+ 
+@@ -111,11 +162,24 @@
+   auto lines = base::SplitString(deps_value, "\n", base::TRIM_WHITESPACE,
+                                  base::SPLIT_WANT_ALL);
+   for (const std::string& line : lines) {
+-    base::FilePath dep = kBasePath.Append(line);
++    base::FilePath dep;
++    if (IsCgroupV2()) {
++      // The groups are ui/ and fuse/'s: the one of that name, if any.
++      for (const auto& unit : *graph) {
++        if (unit.first.BaseName().value() == line) {
++          dep = unit.first;
++        }
++      }
++      if (dep.empty()) {
++        continue;
++      }
++    } else {
++      dep = kBasePath.Append(line);
++    }
+     // If the dependency doesn't exist, that's fine. Everything that a cgroup
+     // depends on directly should be listed in its own dependencies, so we don't
+     // need to add the missing cgroup's dependencies.
+-    if (!sys_utils_->PathExists(dep.Append(kStateFile))) {
++    if (!IsCgroupV2() && !sys_utils_->PathExists(dep.Append(kStateFile))) {
+       continue;
+     }
+ 
+@@ -253,24 +317,15 @@
+   }
+ 
+   for (const auto& path : cgroup_paths) {
+-    base::FilePath state_file = path.Append(kStateFile);
+-    // We only operate on cgroups that are children of the root freezer cgroup.
+-    // This means that we don't need to worry about frozen cgroups that are not
+-    // self-frozen.
+-    if (!sys_utils_->PathExists(state_file)) {
+-      LOG(ERROR) << "File " << kStateFile << " for cgroup freezer directory "
+-                 << path << " does not exist. All directories in " << kBasePath
+-                 << " should be a cgroup with this file";
+-      return FreezeResult::FAILURE;
+-    }
+-
++    // We only operate on cgroups that are children of the root freezer cgroup
++    // (with cgroup v2: ui/ and fuse/'s groups). This means that we don't need
++    // to worry about frozen cgroups that are not self-frozen.
+     std::string state;
+-    if (!sys_utils_->ReadFileToString(state_file, &state)) {
++    if (!GetCgroupState(path, &state)) {
+       LOG(ERROR) << "Could not read state of cgroup " << path;
+       return FreezeResult::FAILURE;
+     }
+ 
+-    base::TrimWhitespaceASCII(state, base::TRIM_ALL, &state);
+     if (state != kFreezerStateThawed) {
+       LOG(ERROR) << "State of freezer cgroup " << path.BaseName() << " is "
+                  << state << " when it should be " << kFreezerStateThawed;

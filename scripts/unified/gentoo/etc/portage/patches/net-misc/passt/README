@@ -1,0 +1,7 @@
+pasta (rootless Podman's networking, net-misc/passt) with policy routing
+(Portage applies this directory when it builds passt, in the Unified root
+for the binhost and on the device): shill keeps default routes in a table
+per interface, not in main, where pasta looked for its template interface
+and gateway; a rootless container had no network. 0001 asks the kernel for
+the route to a documentation address when main has no default route.
+Worth sending upstream (passt.top); drop it once a release has it.

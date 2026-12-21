@@ -33,7 +33,7 @@ built from. Everything NickelOS adds or changes is here:
 NickelOS builds like any ChromiumOS board: a ChromiumOS checkout
 (`release-R159-16883.B` for this release), this overlay in
 `src/overlays/overlay-nickel`, the kernel's tree in
-`src/third_party/kernel/gentoo-6.18` (gentoo-sources-6.18.65 with
+`src/third_party/kernel/gentoo-6.18` (gentoo-sources-6.18.68 with
 `kernel/gentoo-6.18/patches` applied, `kernel/gentoo-6.18/README.md`), then
 `setup_board`, `build-packages` and `build-image` for `--board=nickel`. The Gentoo underneath comes from a Gentoo
 root built beside the checkout (`scripts/unified/`). `scripts/README.md`

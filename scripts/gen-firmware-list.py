@@ -6,7 +6,7 @@ sys-kernel/linux-firmware and sys-firmware/sof-firmware for the board, and
 again whenever LINUX_FIRMWARE in profiles/base/make.defaults changes or the
 ebuild moves to a new upstream release.
 
-  gen-firmware-list.py <flex-firmware-list> <upstream-src-dir> <board-sysroot> <src-root>
+  gen-firmware-list.py <flex-firmware-list> <upstream-src-dir> <board-sysroot> <src-root> [modules-dir]
 
 flex-firmware-list: one path per line, relative to /lib/firmware, taken from a
     ChromeOS Flex image (find lib/firmware on its ROOT-A). Only the names are
@@ -15,6 +15,12 @@ upstream-src-dir: the extracted linux-firmware-<PV> tarball the ebuild uses.
 board-sysroot: e.g. /srv/nickel/src/out/build/nickel
 src-root: the ChromiumOS source root (for the existing license directories),
     e.g. /srv/nickel/src
+modules-dir: the board kernel's modules, e.g.
+    /srv/nickel/src/out/build/nickel/lib/modules/6.18.65-g<commit>. Every
+    firmware file its GPU drivers (amdgpu, radeon, i915, xe) can load is
+    added to Flex's selection: Flex's image predates newer GPUs (Strix Point,
+    RDNA 3 and 4, Lunar Lake), and a GPU without its firmware shows nothing
+    past the splash (release-bugs 47). Give it on every run.
 
 Writes:
     sys-kernel/linux-firmware-nickel/files/firmware.list
@@ -30,6 +36,7 @@ import sys
 import tempfile
 
 flex_list, upstream, sysroot, src_root = sys.argv[1:5]
+modules = sys.argv[5] if len(sys.argv) > 5 else None
 overlay = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
 pkgdir = os.path.join(overlay, "sys-kernel", "linux-firmware-nickel")
 ebuild = sorted(glob.glob(os.path.join(pkgdir, "linux-firmware-nickel-*.ebuild")))[-1]
@@ -42,10 +49,37 @@ subprocess.run([os.path.join(upstream, "copy-firmware.sh"), stage], cwd=upstream
 # 1. Selection: Flex's set minus what the board's own packages install, minus
 #    what upstream does not carry, closed over symlinks.
 want = [l.rstrip("\n") for l in open(flex_list) if l.strip()]
+# The GPU drivers' own list (MODULE_FIRMWARE), from the kernel we ship.
+gpu = set()
+if modules:
+    for drv in ("amdgpu", "radeon", "i915", "xe"):
+        ko = glob.glob(os.path.join(modules, "kernel", "**", drv + ".ko*"), recursive=True)
+        if not ko:
+            sys.exit(f"no {drv}.ko under {modules}")
+        out = subprocess.run(["modinfo", "-F", "firmware", ko[0]], check=True,
+                             capture_output=True, text=True).stdout
+        gpu.update(l.strip() for l in out.splitlines() if l.strip())
+    want += sorted(gpu - set(want))
+else:
+    print("no modules-dir: Flex's selection only (newer GPUs get no firmware)", file=sys.stderr)
+# Whole upstream directories, for what drivers load by names no module lists:
+# intel/avs, the audio DSP firmware and topologies of Apollo Lake
+# Chromebooks (2 MB; the topologies are named per board at runtime).
+for d in ("intel/avs",):
+    for root, _, files in os.walk(os.path.join(stage, d)):
+        for name in files:
+            p = os.path.relpath(os.path.join(root, name), stage)
+            if p not in want:
+                want.append(p)
 owned = set()
 for pkg in ("sys-kernel/linux-firmware-", "sys-firmware/sof-firmware-",
             "net-wireless/wireless-regdb-"):
     for contents in glob.glob(os.path.join(sysroot, "var/db/pkg", pkg + "*", "CONTENTS")):
+        # Not ours: linux-firmware-nickel matches the pattern too, and once
+        # installed it would count every file of the last list as the
+        # board's (a rerun then kept only the new GPU files).
+        if "/linux-firmware-nickel-" in contents:
+            continue
         for line in open(contents):
             kind, _, rest = line.partition(" ")
             if kind in ("obj", "sym") and rest.startswith("/lib/firmware/"):

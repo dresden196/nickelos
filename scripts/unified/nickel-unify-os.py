@@ -24,6 +24,11 @@
 #       newer than the OS's: NickelOS updates bring them, so a world update
 #       leaves the OS as it is and updates your packages; package.unmask
 #       takes one into your layer (vision decision 1, 2026-10-21).
+#   profile/package.unmask/00-nickel-os-versions  the OS's own versions of
+#       those packages, unmasked: Gentoo masks old versions as it moves on
+#       (its toolchain mask took glibc below 2.43-r7 in December 2026), and
+#       every emerge then warned "The following installed packages are
+#       masked" about the OS's glibc, which only an OS update replaces.
 #   nickel-unify-os.py IMAGE_ROOT GENTOO_REPO
 import os, sys
 import portage
@@ -36,7 +41,7 @@ if os.path.realpath(str(portage.root)) != os.path.realpath(ROOT):
 vardb = portage.db[str(portage.root)]["vartree"].dbapi
 etc = os.path.join(ROOT, 'etc/portage')
 
-atoms, masks, uses, newer = [], set(), [], []
+atoms, masks, uses, newer, own = [], set(), [], [], []
 for cpv in sorted(vardb.cpv_all()):
     slot, repo, iuse, use = vardb.aux_get(cpv, ['SLOT', 'repository', 'IUSE', 'USE'])
     cat, pn = catpkgsplit(cpv)[:2]
@@ -56,6 +61,7 @@ for cpv in sorted(vardb.cpv_all()):
     # world update's (vision decision 1, 2026-10-21); package.unmask takes
     # one into your layer.
     newer.append('>%s:%s' % (cpv, slot.split('/')[0] or '0'))
+    own.append('=%s' % cpv)
     on = set(use.split())
     # Not the ABI flags: which ABIs you build for is yours (abi_x86_32 for
     # Steam and Wine), and a pinned -abi_x86_32 kept Portage from asking for
@@ -79,7 +85,11 @@ for path, head, lines in (
          "# NickelOS updates bring them, tested, so emerge -uDN @world leaves the OS\n"
          "# as it is and updates your packages. To take a newer one yourself, put\n"
          "# its name in /etc/portage/package.unmask: it goes into your layer, the\n"
-         "# OS's stays underneath, and an OS update that catches up hands it back", sorted(newer))):
+         "# OS's stays underneath, and an OS update that catches up hands it back", sorted(newer)),
+        ('profile/package.unmask/00-nickel-os-versions',
+         "the OS's own versions of its Gentoo packages (nickel-unify), whatever\n"
+         "# Gentoo masks later: only an OS update replaces them, so Gentoo's masks\n"
+         "# of old versions (its toolchain's) would only warn on every emerge", sorted(own))):
     p = os.path.join(etc, path)
     os.makedirs(os.path.dirname(p), exist_ok=True)
     with open(p, 'w') as f:

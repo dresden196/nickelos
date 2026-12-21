@@ -1,0 +1,7 @@
+# NickelOS: /dev/net/tun open to everyone again, as udev's own default
+# (50-udev-default.rules) and every desktop distro have it. ChromeOS's
+# 99-tun.rules limits it to the tun group (0660); after it, this file puts
+# it back. Rootless Podman's networking (pasta), and VPN clients a user runs,
+# open it as the user; making an interface with it still takes
+# CAP_NET_ADMIN, in the user's own network namespace at most.
+KERNEL=="tun", GROUP="root", MODE="0666"

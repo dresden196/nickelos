@@ -19,7 +19,7 @@ mntns=$(sed -n 's/^NICKEL_SESSION_MNTNS=//p' "${env}")
 # so polkit and the like count this program as the active user's.
 cgroup=$(sed -n 2p /run/nickel/session/logind 2>/dev/null)
 if [ -n "${cgroup}" ]; then
-	echo $$ > "/sys/fs/cgroup/elogind${cgroup}/cgroup.procs" || true
+	echo $$ > "${cgroup}/cgroup.procs" || true
 fi
 
 # Session programs must behave like on any Linux desktop:

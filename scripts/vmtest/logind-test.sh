@@ -23,7 +23,9 @@ loginctl list-sessions --no-legend
 sid=$(sed -n 1p /run/nickel/session/logind); echo "session id: $sid"
 loginctl show-session "$sid" -p Name -p Seat -p Type -p Class -p Active -p State
 grep -E "^XDG_SESSION_ID=" /run/nickel/session/env
-for p in $(pgrep -x nickel-appd) $(pgrep -x Xwayland); do echo "$(ps -o comm= -p $p): $(grep name=elogind /proc/$p/cgroup)"; done
+# The session cgroup: the 0:: line on cgroup v2, name=elogind on v1.
+sess_cg() { sed -n "s/^0:://p; s/^[0-9]*:name=elogind://p" "/proc/$1/cgroup" | head -n1; }
+for p in $(pgrep -x nickel-appd) $(pgrep -x Xwayland); do echo "$(ps -o comm= -p $p): $(sess_cg $p)"; done
 mountpoint /run/user/5000; ls /run/systemd/sessions/'
 
 echo "== 2. polkit sees the active user"
@@ -38,7 +40,7 @@ ls -la /usr/bin/pkexec'
 
 echo "== 3. password prompt through the agent"
 vm 'initctl status nickel-polkit-agent
-for p in $(pgrep -f "^/usr/libexec/nickel-polkit-agent"); do echo "agent: $(ps -o user= -p $p), $(grep name=elogind /proc/$p/cgroup)"; done
+for p in $(pgrep -f "^/usr/libexec/nickel-polkit-agent"); do echo "agent: $(ps -o user= -p $p), $(sed -n "s/^0:://p; s/^[0-9]*:name=elogind://p" /proc/$p/cgroup | head -n1)"; done
 grep "nickel-polkit-agent" /var/log/messages | grep -o "the agent of session.*" | tail -1
 rm -f /run/pkexec-ok
 # pkexec refuses to run once its parent is gone, so the shell waits for it.

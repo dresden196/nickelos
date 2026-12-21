@@ -1,0 +1,20 @@
+From: dresden196 <50474030+dresden196@users.noreply.github.com>
+Subject: [PATCH] sepolicy: cgroup v2 labeled as cgroup
+
+cgroup v2 (NickelOS mounts it at /sys/fs/cgroup, cgroup_no_v1=all) gets
+the label cgroup v1's hierarchies have. Without it the whole tree is
+unlabeled, and the enforcing domains that already have cgroup rules
+(cryptohomed, chapsd, featured) are refused.
+
+---
+diff -ruN a/sepolicy/policy/base/genfs_contexts b/sepolicy/policy/base/genfs_contexts
+--- a/sepolicy/policy/base/genfs_contexts
++++ b/sepolicy/policy/base/genfs_contexts
+@@ -89,6 +89,7 @@
+ genfscon debugfs / u:object_r:debugfs:s0
+ 
+ genfscon cgroup / u:object_r:cgroup:s0
++genfscon cgroup2 / u:object_r:cgroup:s0
+ genfscon configfs / u:object_r:configfs:s0
+ genfscon functionfs / u:object_r:functionfs:s0
+ genfscon fuse / u:object_r:fuse:s0

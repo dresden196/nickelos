@@ -13,7 +13,7 @@ media-video/ffmpegthumbnailer nickel-cxx-exceptions.bashrc
 chromeos-base/system_api nickel-patches.bashrc
 chromeos-base/chromeos-init nickel-patches.bashrc
 media-libs/mesa-reven nickel-mesa-codecs.bashrc nickel-mesa-apart.bashrc
-media-libs/minigbm nickel-patches.bashrc
+media-libs/minigbm nickel-patches.bashrc nickel-minigbm.bashrc
 media-sound/adhd nickel-patches.bashrc
 media-sound/cras_rust nickel-patches.bashrc
 app-i18n/chromeos-hangul nickel-patches.bashrc
@@ -35,3 +35,9 @@ x11-libs/libva-intel-media-driver nickel-va-drivers.bashrc
 chromeos-base/chromeos-base nickel-ssh-config.bashrc
 sys-apps/rootdev nickel-patches.bashrc
 sys-fs/fuse nickel-fuse.bashrc
+chromeos-base/cros-camera nickel-patches.bashrc
+chromeos-base/cros-camera-diagnostics nickel-patches.bashrc
+chromeos-base/power_manager nickel-patches.bashrc
+chromeos-base/resourced nickel-patches.bashrc
+chromeos-base/patchpanel nickel-patches.bashrc
+chromeos-base/debugd nickel-patches.bashrc

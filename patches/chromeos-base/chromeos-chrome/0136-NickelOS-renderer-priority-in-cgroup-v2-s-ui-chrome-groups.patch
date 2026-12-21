@@ -1,0 +1,82 @@
+From: dresden196 <50474030+dresden196@users.noreply.github.com>
+Subject: [PATCH] NickelOS: renderer priority in cgroup v2's ui/chrome groups
+
+NickelOS runs cgroup v2 only (cgroup_no_v1=all). Chrome moved renderers
+between /sys/fs/cgroup/cpu/chrome_renderers and chrome_renderers_background,
+and only when those were on a v1 cgroup filesystem (CGROUP_SUPER_MAGIC); on
+v2 it fell back to nice 19, which a busy background tab still beats.
+
+It now accepts cgroup2 too and uses NickelOS's groups under ui/chrome/:
+renderers and renderers_background (cpu.weight 100 and 1), and browser for
+the "unified" experiment that put foreground renderers with the browser.
+/proc/<pid>/cgroup has one line on v2 ("0::/ui/chrome/renderers_background"),
+matched by its suffix. Chrome's renderer freezer stays off (its v1 freezer
+path is missing): powerd freezes ui/ before suspend.
+
+---
+diff -ruN a/base/process/process_linux.cc b/base/process/process_linux.cc
+--- a/base/process/process_linux.cc
++++ b/base/process/process_linux.cc
+@@ -20,6 +20,7 @@
+ #include "base/process/internal_linux.h"
+ #include "base/strings/string_number_conversions.h"
+ #include "base/strings/string_split.h"
++#include "base/strings/string_util.h"
+ #include "base/strings/stringprintf.h"
+ #include "base/threading/thread_restrictions.h"
+ #include "build/build_config.h"
+@@ -60,12 +61,19 @@
+ // the foregrounding / backgrounding process so we don't have to keep
+ // chrome / chromeos specific logic here.
+ const int kBackgroundPriority = 19;
+-const char kControlPath[] = "/sys/fs/cgroup/cpu%s/cgroup.procs";
+-const char kForeground[] = "/chrome_renderers/foreground";
+-const char kBackground[] = "/chrome_renderers/background";
+-const char kForegroundExperiment[] = "/chrome_renderers";
+-const char kForegroundUnifiedExperiment[] = "/ui";
+-const char kBackgroundExperiment[] = "/chrome_renderers_background";
++// NickelOS runs cgroup v2 only (cgroups.conf, chromeos-init 0004): one tree,
++// where Chrome's groups are ui/chrome/{browser,renderers,renderers_background}
++// (cpu.weight 100, 100 and 1). session_manager starts the browser in browser/;
++// chronos owns ui/chrome's cgroup.procs files, and v2 wants write access to
++// both groups' and their common parent's to move a process. v1's groups map
++// over: chrome_renderers(/foreground) to renderers, ui to browser,
++// chrome_renderers(_background|/background) to renderers_background.
++const char kControlPath[] = "/sys/fs/cgroup/ui/chrome%s/cgroup.procs";
++const char kForeground[] = "/renderers";
++const char kBackground[] = "/renderers_background";
++const char kForegroundExperiment[] = "/renderers";
++const char kForegroundUnifiedExperiment[] = "/browser";
++const char kBackgroundExperiment[] = "/renderers_background";
+ const char kProcPath[] = "/proc/%d/cgroup";
+ 
+ bool PathIsCGroupFileSystem(const FilePath& path) {
+@@ -73,7 +81,8 @@
+   if (statfs(path.value().c_str(), &statfs_buf) < 0) {
+     return false;
+   }
+-  return statfs_buf.f_type == CGROUP_SUPER_MAGIC;
++  return statfs_buf.f_type == CGROUP_SUPER_MAGIC ||
++         statfs_buf.f_type == CGROUP2_SUPER_MAGIC;
+ }
+ 
+ struct CGroups {
+@@ -208,6 +217,8 @@
+   // hierarchy there's an entry in the file. We look for a control group
+   // named "/chrome_renderers/background" to determine if the process is
+   // backgrounded. crbug.com/548818.
++  // NickelOS: cgroup v2's one line, "0::/ui/chrome/renderers_background"
++  // (relative to the reader's cgroup namespace, hence the suffix).
+   std::vector<std::string_view> lines = SplitStringPiece(
+       cgroup_contents, "\n", TRIM_WHITESPACE, SPLIT_WANT_NONEMPTY);
+   for (const auto& line : lines) {
+@@ -216,7 +227,8 @@
+     if (fields.size() != 3U) {
+       NOTREACHED();
+     }
+-    if (fields[2] == kBackgroundExperiment || fields[2] == kBackground) {
++    if (EndsWith(fields[2], kBackgroundExperiment) ||
++        EndsWith(fields[2], kBackground)) {
+       return Process::Priority::kBestEffort;
+     }
+   }

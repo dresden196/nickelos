@@ -1,0 +1,29 @@
+From: dresden196 <50474030+dresden196@users.noreply.github.com>
+Subject: [PATCH] camera: cgroup v2's media group
+
+NickelOS runs cgroup v2 only (cgroups.conf, chromeos-init 0004): the
+camera service goes into the media group, /sys/fs/cgroup/media. minijail's
+-f into the v1 cpuset path failed on v2 and killed it before it started.
+
+---
+diff -ruN a/camera/hal_adapter/init/cros-camera.conf b/camera/hal_adapter/init/cros-camera.conf
+--- a/camera/hal_adapter/init/cros-camera.conf
++++ b/camera/hal_adapter/init/cros-camera.conf
+@@ -80,7 +80,7 @@
+   # Need -G to be in video group to access /dev/video*.
+   # Need access to original network namespace for udev (no -e), which passes
+   # uevents via netlink socket.
+-  # Write PID to /sys/fs/cgroup/cpuset/user_space/media/tasks.
++  # Write PID to /sys/fs/cgroup/media/cgroup.procs.
+   # Need access to /proc, /sys, /dev to perform USB enumeration.
+   # Need access to /var/cache/camera to read camera parameters.
+   # Need access to /var/lib/timezone to read correct timezone.
+@@ -113,7 +113,7 @@
+ 
+   exec minijail0 -i -u arc-camera -g arc-camera -G \
+       -N -p -r -l -t \
+-      -f /sys/fs/cgroup/cpuset/user_space/media/tasks \
++      -f /sys/fs/cgroup/media/cgroup.procs \
+       -v -P /mnt/empty -b / -b /proc -b /sys -b /dev \
+       -k 'tmpfs,/var,tmpfs,MS_NOSUID|MS_NODEV|MS_NOEXEC' -b /var/cache/camera \
+       -b /var/lib/timezone -b /dev/shm,,1 \

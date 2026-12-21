@@ -2,13 +2,15 @@
 # Distributed under the terms of the GNU General Public License v2
 #
 # Before Waydroid's container manager starts (waydroid-container.conf):
-#   - cgroup v2 at /sys/fs/cgroup/unified. ChromeOS mounts only cgroup v1
-#     controllers, so LXC would leave Android in the cgroup v2 root, and
-#     Android's netd attaches its eBPF socket filters there: every host
-#     process with a uid of 10000 or more (Android's app range: ChromeOS's DNS
-#     proxy is 20167) would lose the network until a reboot. With the v2
-#     hierarchy mounted (where systemd's hybrid layout puts it), LXC gives
-#     Android a branch of its own and the filters cover only Android.
+#   - On a cgroup v1 system only, cgroup v2 at /sys/fs/cgroup/unified: with
+#     only v1 controllers mounted, LXC would leave Android in the cgroup v2
+#     root, and Android's netd attaches its eBPF socket filters there: every
+#     host process with a uid of 10000 or more (Android's app range:
+#     ChromeOS's DNS proxy is 20167) would lose the network until a reboot.
+#     With the v2 hierarchy mounted (where systemd's hybrid layout puts it),
+#     LXC gives Android a branch of its own and the filters cover only
+#     Android. NickelOS is cgroup v2 since 1.1.1 (/sys/fs/cgroup itself),
+#     where LXC makes that branch by itself (lxc.payload.waydroid).
 #   - LXC's rootfs mount point (LXC is built with install-state-dirs off).
 #   - Android apps each in a window of their own (multi-window mode).
 #   - On NVIDIA, Waydroid set up for waydroid-nvidia (nickel-waydroid-nvidia).
@@ -21,9 +23,11 @@
 set -e
 W=/var/lib/waydroid
 [ -f "${W}/waydroid.cfg" ] && [ -d "${W}/rootfs" ] || exit 1
-mkdir -p /sys/fs/cgroup/unified
-mountpoint -q /sys/fs/cgroup/unified ||
-  mount -t cgroup2 -o nosuid,nodev,noexec cgroup2 /sys/fs/cgroup/unified
+if [ "$(stat -f -c %T /sys/fs/cgroup)" != cgroup2fs ]; then
+  mkdir -p /sys/fs/cgroup/unified
+  mountpoint -q /sys/fs/cgroup/unified ||
+    mount -t cgroup2 -o nosuid,nodev,noexec cgroup2 /sys/fs/cgroup/unified
+fi
 mkdir -p /var/lib/lxc/rootfs
 
 # Two settings Waydroid keeps in its config:

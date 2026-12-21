@@ -1,0 +1,42 @@
+From: dresden196 <50474030+dresden196@users.noreply.github.com>
+Subject: [PATCH] debugd: scheduler configuration helper: no v1 cpusets on cgroup v2
+
+NickelOS runs cgroup v2 only (cgroup_no_v1=all). The scheduler
+configuration helper wrote the online CPUs into v1's chrome,
+chronos_containers and session_manager_containers cpusets after changing
+SMT; on v2 none exist, each open printed a warning, and debugd takes any
+stderr output as a failure: Chrome's SetSchedulerConfigurationV2 failed at
+every boot (seen on 27.20). v2's cpusets follow hotplug by themselves, so
+the helper skips them when there is no v1 cpuset hierarchy.
+
+---
+diff -ruN a/debugd/src/helpers/scheduler_configuration_utils.cc b/debugd/src/helpers/scheduler_configuration_utils.cc
+--- a/debugd/src/helpers/scheduler_configuration_utils.cc
++++ b/debugd/src/helpers/scheduler_configuration_utils.cc
+@@ -33,6 +33,7 @@
+ constexpr char kCPUPresentSubpath[] = "devices/system/cpu/present";
+ constexpr char kCPUSubpath[] = "devices/system/cpu";
+ constexpr char kChromeCPUSubsetSubpath[] = "fs/cgroup/cpuset/chrome/cpus";
++constexpr char kCPUSetV1Subpath[] = "fs/cgroup/cpuset";
+ constexpr char kChronosContainerCPUSubsetSubpath[] =
+     "fs/cgroup/cpuset/chronos_containers/cpus";
+ constexpr char kDisableCPUFlag[] = "0";
+@@ -331,9 +332,15 @@
+ 
+ bool SchedulerConfigurationUtils::GetCPUSetFDs() {
+   std::vector<base::FilePath> cpu_sets;
+-  cpu_sets.push_back(base_path_.Append(kChromeCPUSubsetSubpath));
+-  cpu_sets.push_back(base_path_.Append(kChronosContainerCPUSubsetSubpath));
+-  cpu_sets.push_back(base_path_.Append(kSessionManagerCPUSubsetSubpath));
++  // NickelOS runs cgroup v2 only: no v1 cpuset hierarchy, and v2's cpusets
++  // follow CPUs going on and offline by themselves (cpuset.cpus.effective).
++  // Nothing to update then; a warning for each missing file would fail the
++  // D-Bus call (debugd takes anything on the helper's stderr as an error).
++  if (base::DirectoryExists(base_path_.Append(kCPUSetV1Subpath))) {
++    cpu_sets.push_back(base_path_.Append(kChromeCPUSubsetSubpath));
++    cpu_sets.push_back(base_path_.Append(kChronosContainerCPUSubsetSubpath));
++    cpu_sets.push_back(base_path_.Append(kSessionManagerCPUSubsetSubpath));
++  }
+ 
+   for (const auto& path : cpu_sets) {
+     base::ScopedFD fd(

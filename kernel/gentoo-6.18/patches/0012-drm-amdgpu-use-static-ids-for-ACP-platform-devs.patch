@@ -1,7 +1,7 @@
-From e53bbd55b87f2d4a3529d0afa8ffdbba6956fbe3 Mon Sep 17 00:00:00 2001
+From 54400a798ff6133a785b5b13ea734774b80552f7 Mon Sep 17 00:00:00 2001
 From: Brady Norander <bradynorander@gmail.com>
 Date: Tue, 25 Mar 2025 17:05:17 -0400
-Subject: [PATCH 12/12] drm/amdgpu: use static ids for ACP platform devs
+Subject: [PATCH 12/13] drm/amdgpu: use static ids for ACP platform devs
 
 mfd_add_hotplug_devices() assigns child platform devices with
 PLATFORM_DEVID_AUTO, but the ACP machine drivers expect the platform
@@ -79,3 +79,6 @@ index 37ef67eb8..0b7951ec6 100644
  		if (r)
  			goto failure;
  
+-- 
+2.43.0
+

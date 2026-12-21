@@ -1,0 +1,22 @@
+From: dresden196 <50474030+dresden196@users.noreply.github.com>
+Subject: [PATCH] camera diagnostics: cgroup v2's media group
+
+NickelOS runs cgroup v2 only (cgroups.conf, chromeos-init 0004): the
+camera service goes into the media group, /sys/fs/cgroup/media. minijail's
+-f into the v1 cpuset path failed on v2 and killed it before it started.
+
+---
+diff -ruN a/camera/diagnostics/minijail/cros-camera-diagnostics.conf b/camera/diagnostics/minijail/cros-camera-diagnostics.conf
+--- a/camera/diagnostics/minijail/cros-camera-diagnostics.conf
++++ b/camera/diagnostics/minijail/cros-camera-diagnostics.conf
+@@ -22,8 +22,8 @@
+ l
+ N
+ 
+-# Write PID to /sys/fs/cgroup/cpuset/user_space/media/tasks.
+-f = /sys/fs/cgroup/cpuset/user_space/media/tasks
++# Write PID to /sys/fs/cgroup/media/cgroup.procs.
++f = /sys/fs/cgroup/media/cgroup.procs
+ 
+ ns-mount
+ P = /mnt/empty

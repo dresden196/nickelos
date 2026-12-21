@@ -1,0 +1,87 @@
+From 95a1a688e6089b723a271b7047cda23d76f68c8f Mon Sep 17 00:00:00 2001
+From: dresden196 <50474030+dresden196@users.noreply.github.com>
+Date: Tue, 15 Dec 2026 13:36:33 +0000
+Subject: [PATCH 13/13] ALSA: intel-dsp-config: NickelOS: AVS on Apollo Lake
+ Chromebooks only
+
+With CONFIG_SND_SOC_INTEL_AVS, 6.18 gives the AVS driver Skylake and Kaby
+Lake Chromebooks, any Skylake/Kaby Lake PC whose NHLT has a microphone
+array, and Raptor Lake-M and Fallow Creek with no check at all. NickelOS
+enables AVS for Apollo Lake Chromebooks (DA7219/MAX98357A I2S audio,
+otherwise HDMI only), and has none of the Skylake/Kaby Lake Chromebook
+smart-amp boards, which need speaker protection. Keep everything but
+Apollo Lake Chromebooks on the driver it has without AVS: Skylake and Kaby
+Lake on legacy HDA (the entries of the AVS-disabled branch), Raptor Lake-M
+and Fallow Creek to the entries further down (SOF or legacy).
+---
+ sound/hda/core/intel-dsp-config.c | 43 +++++--------------------------
+ 1 file changed, 7 insertions(+), 36 deletions(-)
+
+diff --git a/sound/hda/core/intel-dsp-config.c b/sound/hda/core/intel-dsp-config.c
+index ddb349bc4..e1ee9b518 100644
+--- a/sound/hda/core/intel-dsp-config.c
++++ b/sound/hda/core/intel-dsp-config.c
+@@ -61,38 +61,17 @@ static const struct config_entry config_table[] = {
+  * Chromebooks (SST), as well as devices based on the ES8336 codec
+  */
+ #if IS_ENABLED(CONFIG_SND_SOC_INTEL_AVS)
++	/*
++	 * NickelOS: AVS on Apollo Lake Chromebooks only. Skylake and Kaby Lake
++	 * stay on legacy HDA, as without AVS: their Chromebooks' smart amps
++	 * need speaker protection NickelOS doesn't have, and other laptops'
++	 * microphone arrays never had AVS. Raptor Lake-M and Fallow Creek keep
++	 * the driver they get without AVS.
++	 */
+ 	{
+-		.flags = FLAG_SST,
+-		.device = PCI_DEVICE_ID_INTEL_HDA_SKL_LP,
+-		.dmi_table = (const struct dmi_system_id []) {
+-			{
+-				.ident = "Google Chromebooks",
+-				.matches = {
+-					DMI_MATCH(DMI_SYS_VENDOR, "Google"),
+-				}
+-			},
+-			{}
+-		}
+-	},
+-	{
+-		.flags = FLAG_SST | FLAG_SST_ONLY_IF_DMIC,
+ 		.device = PCI_DEVICE_ID_INTEL_HDA_SKL_LP,
+ 	},
+ 	{
+-		.flags = FLAG_SST,
+-		.device = PCI_DEVICE_ID_INTEL_HDA_KBL_LP,
+-		.dmi_table = (const struct dmi_system_id []) {
+-			{
+-				.ident = "Google Chromebooks",
+-				.matches = {
+-					DMI_MATCH(DMI_SYS_VENDOR, "Google"),
+-				}
+-			},
+-			{}
+-		}
+-	},
+-	{
+-		.flags = FLAG_SST | FLAG_SST_ONLY_IF_DMIC,
+ 		.device = PCI_DEVICE_ID_INTEL_HDA_KBL_LP,
+ 	},
+ 	{
+@@ -108,14 +87,6 @@ static const struct config_entry config_table[] = {
+ 			{}
+ 		}
+ 	},
+-	{
+-		.flags = FLAG_SST,
+-		.device = PCI_DEVICE_ID_INTEL_HDA_RPL_M,
+-	},
+-	{
+-		.flags = FLAG_SST,
+-		.device = PCI_DEVICE_ID_INTEL_HDA_FCL,
+-	},
+ #else /* AVS disabled; force to legacy as SOF doesn't work for SKL or KBL */
+ 	{
+ 		.device = PCI_DEVICE_ID_INTEL_HDA_SKL_LP,
+-- 
+2.43.0
+

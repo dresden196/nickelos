@@ -1,7 +1,9 @@
 #!/bin/sh
 # Distributed under the terms of the GNU General Public License v2
 #
-# Puts NickelOS local accounts into /etc/passwd, /etc/group and /etc/shadow.
+# Puts NickelOS local accounts into /etc/passwd, /etc/group and /etc/shadow,
+# and their subordinate ids into /etc/subuid and /etc/subgid (rootless
+# containers).
 # The root filesystem is read-only, so those become copies of the image's
 # files plus the users kept in /var/lib/nickel/accounts, bind-mounted over the
 # originals. nickel-accountsd rewrites the copies whenever accounts change.
@@ -20,6 +22,11 @@ bound() {
   awk -v p="$1" '$5 == p { found = 1 } END { exit !found }' /proc/self/mountinfo
 }
 base() {
+  for f in subuid subgid; do
+    if [ -e "${run}/${f}.image" ]; then
+      cp -p "${run}/${f}.image" "${run}/${f}.base"
+    fi
+  done
   for f in passwd group shadow; do
     cp -p "${run}/${f}.image" "${run}/${f}.base"
     [ -r "${gentoo}/${f}" ] || continue
@@ -37,9 +44,19 @@ for f in passwd group shadow; do
   bound "/etc/${f}" && continue
   cp -p "/etc/${f}" "${run}/${f}.image"
 done
+# Not every image has these (shadow's package makes them empty): without
+# one, its accounts' lines go nowhere.
+for f in subuid subgid; do
+  if [ -e "/etc/${f}" ] && ! bound "/etc/${f}"; then
+    cp -p "/etc/${f}" "${run}/${f}.image"
+  fi
+done
 base
 /usr/sbin/nickel-accountsd --merge
-for f in passwd group shadow; do
+for f in passwd group shadow subuid subgid; do
+  if [ ! -e "/etc/${f}" ] || [ ! -e "${run}/${f}" ]; then
+    continue
+  fi
   bound "/etc/${f}" && continue
   chown --reference="/etc/${f}" "${run}/${f}"
   if [ "${f}" = shadow ]; then

@@ -39,6 +39,7 @@ import grp
 import hashlib
 import json
 import os
+import stat
 import pwd
 import re
 import shutil
@@ -278,6 +279,78 @@ def clear_from_layer(paths):
     return n
 
 
+KEPT_FLAGS = os.path.join(G, 'etc/portage/package.use/zy-nickel-yours')
+
+
+def keep_flags(mine, os_rec):
+    """Your package's USE flags that differ from the OS's build of it, kept
+    as your settings when the OS catches up with it: the rebuild that
+    follows (nickel-gentoo rebuild) reads the configured flags, and for the
+    OS's packages those are the OS's (/etc/portage/profile/package.use), so
+    it built the OS's flags back and dropped what your other packages need
+    (release-bugs 49: pango without X under GIMP, zlib without minizip).
+    Written into your layer (the overlays are down); zy- sorts before
+    zz-autounmask, which emerge writes to as the last file."""
+    iuse = {f.lstrip('+-') for f in mine.get('IUSE').split()} & \
+           {f.lstrip('+-') for f in os_rec.get('IUSE').split()}
+    yours = set(mine.get('USE').split()) & iuse
+    theirs = set(os_rec.get('USE').split()) & iuse
+    diff = sorted(yours - theirs) + ['-' + f for f in sorted(theirs - yours)]
+    if not diff:
+        return
+    key = '%s:%s' % (mine.cp, mine.slot)
+    lines = [l for l in open_or(KEPT_FLAGS).splitlines()
+             if l.strip() and not l.startswith(key + ' ')]
+    if not any(l.startswith('#') for l in lines):
+        lines.insert(0, '# NickelOS (nickel-gentoo): flags your packages had where the OS caught up\n'
+                        '# with them, kept so their rebuild keeps them. Yours to edit.')
+    lines.append('%s %s' % (key, ' '.join(diff)))
+    os.makedirs(os.path.dirname(KEPT_FLAGS), exist_ok=True)
+    with open(KEPT_FLAGS, 'w') as f:
+        f.write('\n'.join(lines) + '\n')
+
+
+def claimed_whiteouts():
+    """Whiteouts in your layer over a path an installed package still lists
+    go, so the image's file shows again: Portage replacing a package of the
+    OS's removes, through the overlay, the files the new one lacks, also one
+    another package claims (release-bugs 46: an update's rebuild of GTK 3
+    took gtk-update-icon-cache, which ChromeOS's GTK ships and Gentoo has
+    as dev-util/gtk-update-icon-cache). Only while the overlays are down;
+    only when the records changed since the last look (a merge or unmerge
+    changes its category's directory)."""
+    try:
+        cats = [os.path.join(VDB, c) for c in os.listdir(VDB) if not c.startswith('.')]
+        sig = '%d %.0f' % (len(cats), max(os.stat(c).st_mtime for c in cats))
+    except (OSError, ValueError):
+        return 0
+    mark = os.path.join(STATE, 'whiteouts-checked')
+    if open_or(mark) == sig:
+        return 0
+    claimed = set()
+    for r in records(VDB).values():
+        for kind, p in r.paths():
+            if kind in ('obj', 'sym'):
+                claimed.add(p)
+    n = 0
+    for top in ('usr', 'opt'):
+        for root, _, files in os.walk(os.path.join(G, top)):
+            for name in files:
+                up = os.path.join(root, name)
+                try:
+                    st = os.lstat(up)
+                except OSError:
+                    continue
+                if stat.S_ISCHR(st.st_mode) and st.st_rdev == 0 and '/' + os.path.relpath(up, G) in claimed:
+                    os.unlink(up)
+                    log('a package still has %s: your layer no longer hides it' % ('/' + os.path.relpath(up, G)))
+                    n += 1
+    os.makedirs(STATE, exist_ok=True)
+    with open(mark, 'w') as f:
+        f.write(sig)
+    return n
+
+
 def sync_records():
     """After an OS update (or at the first boot): /var/db/pkg brought in
     line with the image's records. Only while the overlays are down: your
@@ -317,6 +390,7 @@ def sync_records():
                     # they were read after, as none, and every package the
                     # OS caught up with waited to be rebuilt into your layer).
                     flags = sorted(mine.get('USE').split())
+                    keep_flags(mine, r)
                     clear_from_layer(mine.paths())
                     shutil.rmtree(mine.path, ignore_errors=True)
                     if partial or flags != sorted(r.get('USE').split()):
@@ -1075,6 +1149,7 @@ def cmd_mount(_):
                 log('yours stays: %s' % c)
             if done['waiting']:
                 log('waiting to be rebuilt (nickel-gentoo rebuild): %s' % ' '.join(done['waiting']))
+        claimed_whiteouts()
     mount_overlays()
     mount_portage_tmp()
     return 0

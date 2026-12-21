@@ -16,7 +16,7 @@ diff -ruN a/adhd/init/cras-env.sh b/adhd/init/cras-env.sh
 +# NickelOS: Chromebooks whose sound needs Google's settings for their model
 +# (chromeos-base/nickel-chromebook-audio). NickelOS's own config has no
 +# audio, so cros_config gives neither; the table picks both from the
-+# firmware's SMBIOS: vendor Google, a product name it lists, its SKU.
++# firmware's SMBIOS: vendor Google, its product's section, the SKU there.
 +nickel_audio_table=/usr/share/nickel/chromebook-audio
 +if [ -z "${device_config_dir}" ] && [ -r "${nickel_audio_table}" ]; then
 +  nickel_audio="$(awk \
@@ -26,9 +26,9 @@ diff -ruN a/adhd/init/cras-env.sh b/adhd/init/cras-env.sh
 +    BEGIN { vendor = tolower(vendor); product = tolower(product)
 +            if (sku !~ /^sku[0-9]+$/) sku = ""; else sub(/^sku/, "", sku) }
 +    /^#/ || NF < 3 { next }
-+    $1 == "products" { for (i = 2; i <= NF; i++) known[$i] = 1; next }
++    $1 == "products" { sec = 0; for (i = 2; i <= NF; i++) { known[$i] = 1; if ($i == product) sec = 1 }; next }
 +    $1 == "default" { fallback[$2] = $3 " " $4; next }
-+    sku != "" && $1 == sku { match_ = $2 " " $3 }
++    sec && sku != "" && $1 == sku { match_ = $2 " " $3 }
 +    END {
 +      if (vendor != "google" || !(product in known)) exit
 +      if (match_ != "") print match_

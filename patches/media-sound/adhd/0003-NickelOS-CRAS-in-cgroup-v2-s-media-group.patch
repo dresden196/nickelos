@@ -1,0 +1,21 @@
+From: dresden196 <50474030+dresden196@users.noreply.github.com>
+Subject: [PATCH] NickelOS: CRAS in cgroup v2's media group
+
+NickelOS runs cgroup v2 only (cgroups.conf, chromeos-init 0004): CRAS
+goes into the media group, /sys/fs/cgroup/media. minijail's -f into the
+v1 cpuset path (cpuset/user_space/media/tasks) failed on v2 and killed
+CRAS before it started: no sound.
+
+---
+diff -ruN a/adhd/init/cras.sh b/adhd/init/cras.sh
+--- a/adhd/init/cras.sh
++++ b/adhd/init/cras.sh
+@@ -11,7 +11,7 @@
+         -P /mnt/empty
+         -b /,/
+         -b '/usr/share/alsa/ucm/Loopback/HiFi.conf,/usr/share/alsa/ucm/Loopback/HiFi.conf'
+-        -f /sys/fs/cgroup/cpuset/user_space/media/tasks
++        -f /sys/fs/cgroup/media/cgroup.procs
+         -k 'tmpfs,/run,tmpfs,MS_NODEV|MS_NOEXEC|MS_NOSUID,mode=755,size=10M'
+         -b /run/bluetooth/audio
+         -b /run/perfetto,/run/perfetto,1

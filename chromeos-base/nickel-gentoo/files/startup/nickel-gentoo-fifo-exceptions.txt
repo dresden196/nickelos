@@ -1,3 +1,6 @@
 # NickelOS: Gentoo's world (nickel-gentoo): some packages and Portage use FIFOs.
 /mnt/stateful_partition/nickel-gentoo
 /var/tmp/portage
+# Rootful Podman's storage (its conmon talks to a container over a FIFO in
+# the container's userdata). Rootless Podman keeps its own in the user's home.
+/var/lib/containers

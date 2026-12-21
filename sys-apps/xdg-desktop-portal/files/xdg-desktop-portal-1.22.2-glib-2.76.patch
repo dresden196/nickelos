@@ -1,0 +1,44 @@
+NickelOS: build with GLib 2.76 (ChromiumOS's).
+
+xdg-desktop-portal 1.21+ asks for GLib >= 2.76 but uses two GLib 2.80
+APIs: G_MUTEX_AUTO_LOCK (xdp-request.h, xdp-session.h, xdp-context.c,
+xdp-app-info-registry.c, notification.c) and g_strv_builder_take
+(document-portal/permission-db.c). Give older GLib the same: an auto-freed
+GMutexLocker, and add-a-copy-then-free. No change with GLib >= 2.80.
+
+--- a/src/xdp-types.h
++++ b/src/xdp-types.h
+@@ -21,6 +21,12 @@
+ 
+ #include <gio/gio.h>
+ 
++/* G_MUTEX_AUTO_LOCK is GLib 2.80; the same, for older GLib. */
++#ifndef G_MUTEX_AUTO_LOCK
++#define G_MUTEX_AUTO_LOCK(mutex, var) \
++  g_autoptr (GMutexLocker) G_GNUC_UNUSED var = g_mutex_locker_new (mutex)
++#endif
++
+ typedef enum {
+   XDG_DESKTOP_PORTAL_RESPONSE_SUCCESS = 0,
+   XDG_DESKTOP_PORTAL_RESPONSE_CANCELLED = 1,
+--- a/document-portal/permission-db.c
++++ b/document-portal/permission-db.c
+@@ -40,6 +40,18 @@
+ #include <sys/mount.h>
+ #endif
+ 
++#if !GLIB_CHECK_VERSION (2, 80, 0)
++/* g_strv_builder_take is GLib 2.80: add a copy and free the string. */
++static void
++xdp_strv_builder_take (GStrvBuilder *builder,
++                       char         *value)
++{
++  g_strv_builder_add (builder, value);
++  g_free (value);
++}
++#define g_strv_builder_take xdp_strv_builder_take
++#endif
++
+ struct PermissionDb
+ {
+   GObject    parent;

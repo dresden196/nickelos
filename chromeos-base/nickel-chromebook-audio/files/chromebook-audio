@@ -4,9 +4,11 @@
 # adhd patch 0002) reads this when cros_config has no audio, as on NickelOS.
 #
 # A line is: the SKU from the firmware's SMBIOS (product_sku "sku<N>"), the
-# settings directory, the UCM suffix. "default" lines are for a SKU not
-# listed: by the SMBIOS product name. "products" lists the product names
-# this table is for; on any other machine it isn't read.
+# settings directory, the UCM suffix. A "products" line starts a family's
+# section and lists its SMBIOS product names: the SKU lines after it apply
+# to those products only (SKU numbers repeat across families). "default"
+# lines are for a SKU not listed, by product name. On a machine whose
+# product no section lists, the table isn't read.
 #
 # AMD Stoney Ridge (grunt): Google's overlay-grunt model.yaml, compiled with
 # cros_config_schema. SKUs are unique within grunt; coreboot names the
@@ -74,3 +76,66 @@ default kasumi   kasumi                 1mic
 default liara    liara                  1mic
 default nuwani   nuwani                 1mic
 default treeya   treeya                 1mic
+
+# Intel Apollo Lake (coral): Google's overlay-coral model.yaml, compiled with
+# cros_config_schema (cras-config dir and UCM suffix per SKU). Its cards are
+# the AVS driver's (avs_da7219, avs_max98357a, avs_dmic, hdaudioB0D2: the
+# obsolete card names, CONFIG_SND_SOC_INTEL_AVS_CARDNAME_OBSOLETE, which
+# Google's UCM uses). coreboot's board is Coral; the model names are listed
+# too, in case a firmware gives those.
+products coral astronaut santa lava blue bruce epaulette porbeagle rabbid babytiger blacktip blacktip360 blacktiplte babymega robo robo360 whitetip nasher nasher360
+0    astronaut              1mic                 # astronaut
+1    astronaut              1mic                 # astronaut
+2    astronaut              1mic                 # santa
+3    astronaut              1mic                 # santa
+4    lava                   1mic                 # lava
+5    lava                   1mic                 # lava
+6    blue                   1mic                 # blue
+7    blue                   1mic                 # blue
+8    bruce                  1mic                 # bruce
+9    lava                   1mic                 # lava
+10   lava                   1mic                 # lava
+11   bruce                  2micBruce360         # bruce
+12   blue                   1mic                 # blue
+13   epaulette              2micEpaulette        # epaulette
+14   epaulette              2micEpaulette        # epaulette
+15   epaulette              2micEpaulette        # epaulette
+16   epaulette              2micEpaulette        # epaulette
+26   astronaut              1mic                 # porbeagle
+27   astronaut              1mic                 # porbeagle
+28   rabbid_rugged          2micRabbid_rugged    # rabbid
+30   babytiger              2micBabytiger        # babytiger
+31   rabbid                 2micRabbid           # rabbid
+32   rabbid                 2micRabbid           # rabbid
+33   babytiger              2micBabytiger        # babytiger
+36   blacktip               1mic                 # blacktip
+37   blacktip360            2mic                 # blacktip360
+38   blacktip360            2mic                 # blacktip360
+52   babymega               1micBabymega         # babymega
+53   babymega               1micBabymega         # babymega
+61   astronaut              1mic                 # astronaut
+62   astronaut              1mic                 # astronaut
+65   blacktiplte            1mic                 # blacktiplte
+70   robo                   1mic                 # robo
+71   nasher                 robo360              # robo360
+78   whitetip               1mic                 # whitetip
+82   whitetip               1mic                 # whitetip
+160  nasher                 nasher               # nasher
+161  nasher                 nasher               # nasher
+162  nasher                 nasher               # nasher
+163  nasher                 2micNasher360        # nasher360
+164  nasher                 2micNasher360        # nasher360
+165  nasher                 2micNasher360        # nasher360
+166  nasher                 2micNasher360        # nasher360
+default coral    coral-common           1mic
+
+# Intel Apollo Lake (reef: Reef, Snappy, Pyro, Sand and Reef's Electro and
+# Basking SKUs). The same DA7219 and MAX98357A as coral, but Google moved
+# reef to EOL before AVS: no settings of its own, so coral's common ones.
+products reef snappy pyro sand electro basking
+default reef     coral-common           1mic
+default snappy   coral-common           1mic
+default pyro     coral-common           1mic
+default sand     coral-common           1mic
+default electro  coral-common           1mic
+default basking  coral-common           1mic

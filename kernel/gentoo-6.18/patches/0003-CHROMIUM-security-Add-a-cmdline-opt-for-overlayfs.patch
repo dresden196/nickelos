@@ -1,7 +1,7 @@
-From 273766d332052bd60c8c8e108d00bd764b8c5559 Mon Sep 17 00:00:00 2001
+From 5343769bfcda9369390cb5e7db9c544f4405e9e1 Mon Sep 17 00:00:00 2001
 From: Sarthak Kukreti <sarthakkukreti@chromium.org>
 Date: Mon, 29 Jan 2024 12:50:04 -0800
-Subject: [PATCH 03/12] CHROMIUM: security: Add a cmdline opt for overlayfs
+Subject: [PATCH 03/13] CHROMIUM: security: Add a cmdline opt for overlayfs
 
 Add a kernel command line option fo allowing overlayfs
 mounts. By default, this will never be set but it allows
@@ -54,3 +54,6 @@ index da0b432b0..342c98c59 100644
  #ifdef CONFIG_SECURITY_CHROMIUMOS_NO_SYMLINK_MOUNT
  	if (!(path->link_count & PATH_LINK_COUNT_VALID)) {
  		WARN(1, "No link count available");
+-- 
+2.43.0
+

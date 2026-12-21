@@ -9,7 +9,9 @@
 // active user's (password prompts through the session's agent), and
 // elogind's uaccess gives the user the seat's devices.
 //
-// It writes the session id and its cgroup to /run/nickel/session/logind;
+// It writes the session id and its cgroup's directory to
+// /run/nickel/session/logind (/sys/fs/cgroup/cN with cgroup v2, NickelOS's
+// since 1.1.1; /sys/fs/cgroup/elogind/cN with v1's named hierarchy);
 // nickel-session-exec moves the session's programs into that cgroup, so they
 // belong to the session. On SIGTERM (the nickel-logind-session job stopping
 // with the user session) it ends the session.
@@ -39,25 +41,40 @@ static int no_conversation(int n, const struct pam_message** msg,
   return PAM_CONV_ERR;
 }
 
-// The name=elogind line of /proc/self/cgroup, without its prefix.
+// The root of the hierarchy elogind keeps sessions in: cgroup v2's own, or
+// v1's name=elogind one. Set by session_cgroup().
+static const char* cgroup_root = "/sys/fs/cgroup";
+
+// The directory of our cgroup in elogind's hierarchy, from
+// /proc/self/cgroup: v1's name=elogind line if there is one, else v2's 0::
+// line.
 static int session_cgroup(char* out, size_t len) {
   FILE* f = fopen("/proc/self/cgroup", "re");
   char line[PATH_MAX];
+  char v2[PATH_MAX] = "";
   int found = 0;
   if (!f) {
     return 0;
   }
   while (fgets(line, sizeof(line), f)) {
+    line[strcspn(line, "\n")] = '\0';
     char* p = strstr(line, ":name=elogind:");
     if (p) {
-      p += strlen(":name=elogind:");
-      p[strcspn(p, "\n")] = '\0';
-      snprintf(out, len, "%s", p);
+      cgroup_root = "/sys/fs/cgroup/elogind";
+      snprintf(out, len, "%s%s", cgroup_root, p + strlen(":name=elogind:"));
       found = 1;
       break;
     }
+    if (strncmp(line, "0::", 3) == 0) {
+      snprintf(v2, sizeof(v2), "%s", line + 3);
+    }
   }
   fclose(f);
+  if (!found && v2[0] == '/' && strcmp(v2, "/") != 0) {
+    cgroup_root = "/sys/fs/cgroup";
+    snprintf(out, len, "%s%s", cgroup_root, v2);
+    found = 1;
+  }
   return found;
 }
 
@@ -150,7 +167,9 @@ int main(int argc, char** argv) {
   // Leave the session's cgroup, so ending the session does not end us
   // before we closed it, then end everything left in it.
   snprintf(text, sizeof(text), "%d\n", (int)getpid());
-  write_file("/sys/fs/cgroup/elogind/cgroup.procs", text);
+  char root_procs[PATH_MAX];
+  snprintf(root_procs, sizeof(root_procs), "%s/cgroup.procs", cgroup_root);
+  write_file(root_procs, text);
   unlink(STATE_FILE);
   const char* terminate[] = {"/usr/bin/loginctl", "terminate-session",
                              session_id, NULL};

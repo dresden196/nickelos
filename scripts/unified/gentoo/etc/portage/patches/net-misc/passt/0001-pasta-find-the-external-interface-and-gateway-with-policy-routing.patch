@@ -1,0 +1,177 @@
+From: dresden196 <50474030+dresden196@users.noreply.github.com>
+Subject: [PATCH] pasta: find the external interface and gateway with policy routing
+
+On NickelOS (ChromiumOS's shill) the main routing table holds no default
+route: shill keeps one table per interface and picks it by rules. pasta
+looked for the external interface and its gateway in the main table only,
+fell back to any interface with a route there (a leftover bridge, or
+nothing), and rootless Podman's containers had no network ("Network
+unreachable").
+
+When the main table has no default route, ask the kernel which route it
+takes to a documentation address (192.0.2.1, 2001:db8::1), rules included,
+as "ip route get" does: its interface is the template, its gateway the
+guest's, and pasta sets the guest's default route itself, as --gateway
+does (there is no route of the interface's to copy). Systems with a default
+route in the main table don't reach any of this.
+
+---
+--- a/netlink.c
++++ b/netlink.c
+@@ -254,6 +254,87 @@
+ }
+ 
+ /**
++ * nl_route_lookup() - Look up the route to a global address, policy included
++ * @s:		Netlink socket
++ * @af:		Address family (AF_INET or AF_INET6)
++ * @gw:		Gateway of that route, filled if it has one (may be NULL)
++ *
++ * With policy routing, the main table may hold no default route at all
++ * (ChromiumOS's shill keeps one table per interface, picked by rules). Ask
++ * the kernel which route it would take to a documentation address (RFC 5737,
++ * RFC 3849): only a default route leads there, and nobody routes those
++ * prefixes on purpose. As "ip route get" does, rules included.
++ *
++ * Return: index of the route's outgoing interface, 0 if there is none
++ */
++unsigned int nl_route_lookup(int s, sa_family_t af, void *gw)
++{
++	static const struct in6_addr dst6 = {
++		.s6_addr = { 0x20, 0x01, 0x0d, 0xb8, [15] = 0x01 },
++	};
++	struct req_t {
++		struct nlmsghdr nlh;
++		struct rtmsg rtm;
++		struct rtattr rta;
++		union {
++			struct in_addr a4;
++			struct in6_addr a6;
++		} dst;
++	} req = {
++		.rtm.rtm_family	= af,
++		.rta.rta_type	= RTA_DST,
++	};
++	size_t len = offsetof(struct req_t, dst);
++	size_t gwlen;
++	unsigned int ifi = 0;
++	struct nlmsghdr *nh;
++	char buf[NLBUFSIZ];
++	ssize_t status;
++	uint32_t seq;
++
++	if (af == AF_INET) {
++		req.rtm.rtm_dst_len = 32;
++		req.dst.a4.s_addr = htonl(0xc0000201);	/* 192.0.2.1 */
++		req.rta.rta_len = RTA_LENGTH(sizeof(req.dst.a4));
++		len += sizeof(req.dst.a4);
++		gwlen = sizeof(struct in_addr);
++	} else {
++		req.rtm.rtm_dst_len = 128;
++		req.dst.a6 = dst6;			/* 2001:db8::1 */
++		req.rta.rta_len = RTA_LENGTH(sizeof(req.dst.a6));
++		len += sizeof(req.dst.a6);
++		gwlen = sizeof(struct in6_addr);
++	}
++
++	seq = nl_send(s, &req, RTM_GETROUTE, 0, len);
++	nl_foreach_oftype(nh, status, s, buf, seq, RTM_NEWROUTE) {
++		struct rtmsg *rtm = (struct rtmsg *)NLMSG_DATA(nh);
++		struct rtattr *rta;
++		size_t na;
++
++		if (rtm->rtm_family != af || rtm->rtm_type != RTN_UNICAST)
++			continue;
++
++		for (rta = RTM_RTA(rtm), na = RTM_PAYLOAD(nh); RTA_OK(rta, na);
++		     rta = RTA_NEXT(rta, na)) {
++			if (rta->rta_type == RTA_OIF) {
++				ifi = *(unsigned int *)RTA_DATA(rta);
++			} else if (rta->rta_type == RTA_GATEWAY && gw &&
++				   RTA_PAYLOAD(rta) >= gwlen) {
++				memcpy(gw, RTA_DATA(rta), gwlen);
++			}
++		}
++	}
++
++	if (status < 0) {
++		debug("netlink: %s route lookup failed: %s", af_name(af),
++		      strerror_(-status));
++	}
++
++	return ifi == 1 ? 0 : ifi;	/* not 'lo' */
++}
++
++/**
+  * nl_get_ext_if() - Get interface index supporting IP version being probed
+  * @s:	Netlink socket
+  * @af:	Address family (AF_INET or AF_INET6) to look for connectivity
+@@ -336,6 +417,17 @@
+ 	if (status < 0)
+ 		warn("netlink: RTM_GETROUTE failed: %s", strerror_(-status));
+ 
++	/* No default route in the main table: policy routing may have one */
++	if (!defifi) {
++		unsigned int ifi = nl_route_lookup(s, af, NULL);
++
++		if (ifi) {
++			info("No default %s route in the main table, using the"
++			     " interface the kernel routes through", af_name(af));
++			return ifi;
++		}
++	}
++
+ 	if (defifi) {
+ 		if (ndef > 1) {
+ 			info("Multiple default %s routes, picked first",
+--- a/netlink.h
++++ b/netlink.h
+@@ -14,6 +14,7 @@
+ extern int nl_sock_ns;
+ 
+ void nl_sock_init(const struct ctx *c, bool ns);
++unsigned int nl_route_lookup(int s, sa_family_t af, void *gw);
+ unsigned int nl_get_ext_if(int s, sa_family_t af);
+ int nl_route_get_def(int s, unsigned int ifi, sa_family_t af, void *gw);
+ int nl_route_set_def(int s, unsigned int ifi, sa_family_t af, const void *gw);
+--- a/conf.c
++++ b/conf.c
+@@ -395,6 +395,20 @@
+ 			      strerror_(-rc));
+ 			return 0;
+ 		}
++
++		/* Policy routing: no default route of ifi's in the main table
++		 * to copy. Take the gateway the kernel routes through, and set
++		 * the default route ourselves, as --gateway does.
++		 */
++		if (IN4_IS_ADDR_UNSPECIFIED(&ip4->guest_gw)) {
++			struct in_addr gw = { 0 };
++
++			if (nl_route_lookup(nl_sock, AF_INET, &gw) == ifi &&
++			    !IN4_IS_ADDR_UNSPECIFIED(&gw)) {
++				ip4->guest_gw = gw;
++				ip4->no_copy_routes = true;
++			}
++		}
+ 	}
+ 
+ 	if (IN4_IS_ADDR_UNSPECIFIED(&ip4->addr)) {
+@@ -476,6 +490,17 @@
+ 			      strerror_(-rc));
+ 			return 0;
+ 		}
++
++		/* Policy routing: as for IPv4 */
++		if (IN6_IS_ADDR_UNSPECIFIED(&ip6->guest_gw)) {
++			struct in6_addr gw = IN6ADDR_ANY_INIT;
++
++			if (nl_route_lookup(nl_sock, AF_INET6, &gw) == ifi &&
++			    !IN6_IS_ADDR_UNSPECIFIED(&gw)) {
++				ip6->guest_gw = gw;
++				ip6->no_copy_routes = true;
++			}
++		}
+ 	}
+ 
+ 	rc = nl_addr_get(nl_sock, ifi, AF_INET6,

@@ -1,0 +1,27 @@
+From: dresden196 <50474030+dresden196@users.noreply.github.com>
+Subject: [PATCH] patchpanel: cgroup v2: match update_engine by its group's path
+
+NickelOS runs cgroup v2 only (cgroup_no_v1=all): no net_cls, so no
+socket carries update_engine's classid 65537 and its traffic was tagged
+SYSTEM. Match update_engine's v2 group (update-engine/, chromeos-init 0004
+and update_engine 0002) by path instead. cgroups.conf makes the group
+before boot-services starts, so it exists when patchpanel loads these
+rules (an iptables-restore with a missing path would fail as a whole).
+
+---
+diff -ruN a/patchpanel/iptables/iptables.start.jinja2 b/patchpanel/iptables/iptables.start.jinja2
+--- a/patchpanel/iptables/iptables.start.jinja2
++++ b/patchpanel/iptables/iptables.start.jinja2
+@@ -42,7 +42,11 @@
+ -A apply_local_source_mark -m owner --uid-owner 20128 -j MARK --set-xmark 0x0200/0x3f00
+ -A apply_local_source_mark -m owner --uid-owner 307 -j MARK --set-xmark 0x0400/0x3f00
+ -A apply_local_source_mark -m mark --mark 0x0/0xc000 -m mark ! --mark 0x0/0x3f00 -j MARK --set-mark 0x8000/0xc000
+--A apply_local_source_mark -m cgroup --cgroup 65537 -j MARK --set-xmark 0x300/0x3f00
++  {#- NickelOS runs cgroup v2 only: no net_cls classid (65537) to match.         #}
++  {#- update_engine is in the v2 group update-engine/ instead (cgroups.conf makes  #}
++  {#- it at boot, before patchpanel starts, and never removes it: the match holds  #}
++  {#- on to the group it found when this rule went in).                            #}
++-A apply_local_source_mark -m cgroup --path update-engine -j MARK --set-xmark 0x300/0x3f00
+   {#- Finally add a catch-all rule for tagging any remaining local sources with the SYSTEM source tag. #}
+ -A apply_local_source_mark -m mark --mark 0x0/0x3f00 -j MARK --set-xmark 0x400/0x3f00
+   {#- From QoS categories to DSCP values. See go/cros-qos-dscp-classes-1p for the mapping. #}

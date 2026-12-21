@@ -1,0 +1,124 @@
+From: dresden196 <50474030+dresden196@users.noreply.github.com>
+Subject: [PATCH] cros-disks: cgroup v2, FUSE helpers under fuse/
+
+NickelOS runs cgroup v2 only (cgroups.conf, chromeos-init 0004). Each FUSE
+helper goes into a group of its own under fuse/ (was freezer/<helper>,
+which doesn't exist on v2: the mount failed), and cros-disks runs in
+fuse/ itself (its minijail config): v2 checks write access to the
+common parent's cgroup.procs for a move, and cros-disks owns fuse/'s.
+The on-demand tmpfiles make the helpers' groups there, with
+cgroup.freeze for powerd, which freezes them before suspend.
+
+---
+diff -ruN a/cros-disks/fuse_mounter.cc b/cros-disks/fuse_mounter.cc
+--- a/cros-disks/fuse_mounter.cc
++++ b/cros-disks/fuse_mounter.cc
+@@ -112,13 +112,16 @@
+   sandbox->SetKillPidNamespace(kill_pid_namespace_);
+ 
+   // Add the sandboxed process to its cgroup that should be setup. Return an
+-  // error if it's not there.
+-  const base::FilePath cgroup = base::FilePath("/sys/fs/cgroup/freezer")
++  // error if it's not there. NickelOS: cgroup v2, a group per FUSE helper
++  // under fuse/, where cros-disks itself runs (its minijail config): v2 lets
++  // cros-disks move its child only within a group it owns. powerd freezes
++  // these groups before suspend.
++  const base::FilePath cgroup = base::FilePath("/sys/fs/cgroup/fuse")
+                                     .Append(executable_.BaseName())
+                                     .Append("cgroup.procs");
+ 
+   if (!platform_->PathExists(cgroup.value())) {
+-    PLOG(ERROR) << "Freezer cgroup " << quote(cgroup) << " is missing";
++    PLOG(ERROR) << "FUSE cgroup " << quote(cgroup) << " is missing";
+     return false;
+   }
+ 
+diff -ruN a/cros-disks/minijail/cros-disks.conf b/cros-disks/minijail/cros-disks.conf
+--- a/cros-disks/minijail/cros-disks.conf
++++ b/cros-disks/minijail/cros-disks.conf
+@@ -1,4 +1,8 @@
+ % minijail-config-file v0
++# NickelOS: cgroup v2. cros-disks runs in fuse/ and moves each FUSE helper
++# it starts into a group of its own there (fuse_mounter.cc): v2 lets it
++# move a process only within the group it owns.
++f = /sys/fs/cgroup/fuse/cgroup.procs
+ 
+ # Run cros-disks under Minijail as follows:
+ # - Enter new IPC (-l) namespace.
+diff -ruN a/cros-disks/tmpfiles.d/cros-disks.conf b/cros-disks/tmpfiles.d/cros-disks.conf
+--- a/cros-disks/tmpfiles.d/cros-disks.conf
++++ b/cros-disks/tmpfiles.d/cros-disks.conf
+@@ -10,38 +10,38 @@
+ # Create cgroup freeze directories for various FUSE daemons. This is to help
+ # order the freezing of processes during suspend. Without doing so, freeze can
+ # timeout in the kernel.
+-d= /sys/fs/cgroup/freezer/drivefs
+-z= /sys/fs/cgroup/freezer/drivefs/freezer.state 644 power power
+-z= /sys/fs/cgroup/freezer/drivefs/cgroup.procs 644 cros-disks cros-disks
+-
+-d= /sys/fs/cgroup/freezer/sshfs
+-z= /sys/fs/cgroup/freezer/sshfs/freezer.state 644 power power
+-z= /sys/fs/cgroup/freezer/sshfs/cgroup.procs 644 cros-disks cros-disks
+-
+-d= /sys/fs/cgroup/freezer/rar2fs
+-z= /sys/fs/cgroup/freezer/rar2fs/freezer.state 644 power power
+-z= /sys/fs/cgroup/freezer/rar2fs/cgroup.procs 644 cros-disks cros-disks
+-
+-d= /sys/fs/cgroup/freezer/smbfs
+-z= /sys/fs/cgroup/freezer/smbfs/freezer.state 644 power power
+-z= /sys/fs/cgroup/freezer/smbfs/cgroup.procs 644 cros-disks cros-disks
+-
+-d= /sys/fs/cgroup/freezer/mount.exfat-fuse
+-z= /sys/fs/cgroup/freezer/mount.exfat-fuse/freezer.state 644 power power
+-z= /sys/fs/cgroup/freezer/mount.exfat-fuse/cgroup.procs 644 cros-disks cros-disks
+-
+-d= /sys/fs/cgroup/freezer/ntfs-3g
+-z= /sys/fs/cgroup/freezer/ntfs-3g/freezer.state 644 power power
+-z= /sys/fs/cgroup/freezer/ntfs-3g/cgroup.procs 644 cros-disks cros-disks
+-
+-d= /sys/fs/cgroup/freezer/fuse-archive
+-z= /sys/fs/cgroup/freezer/fuse-archive/freezer.state 644 power power
+-z= /sys/fs/cgroup/freezer/fuse-archive/cgroup.procs 644 cros-disks cros-disks
+-
+-d= /sys/fs/cgroup/freezer/fusebox
+-z= /sys/fs/cgroup/freezer/fusebox/freezer.state 644 power power
+-z= /sys/fs/cgroup/freezer/fusebox/cgroup.procs 644 cros-disks cros-disks
+-
+-d= /sys/fs/cgroup/freezer/mount-zip
+-z= /sys/fs/cgroup/freezer/mount-zip/freezer.state 644 power power
+-z= /sys/fs/cgroup/freezer/mount-zip/cgroup.procs 644 cros-disks cros-disks
++d= /sys/fs/cgroup/fuse/drivefs
++z= /sys/fs/cgroup/fuse/drivefs/cgroup.freeze 644 power power
++z= /sys/fs/cgroup/fuse/drivefs/cgroup.procs 644 cros-disks cros-disks
++
++d= /sys/fs/cgroup/fuse/sshfs
++z= /sys/fs/cgroup/fuse/sshfs/cgroup.freeze 644 power power
++z= /sys/fs/cgroup/fuse/sshfs/cgroup.procs 644 cros-disks cros-disks
++
++d= /sys/fs/cgroup/fuse/rar2fs
++z= /sys/fs/cgroup/fuse/rar2fs/cgroup.freeze 644 power power
++z= /sys/fs/cgroup/fuse/rar2fs/cgroup.procs 644 cros-disks cros-disks
++
++d= /sys/fs/cgroup/fuse/smbfs
++z= /sys/fs/cgroup/fuse/smbfs/cgroup.freeze 644 power power
++z= /sys/fs/cgroup/fuse/smbfs/cgroup.procs 644 cros-disks cros-disks
++
++d= /sys/fs/cgroup/fuse/mount.exfat-fuse
++z= /sys/fs/cgroup/fuse/mount.exfat-fuse/cgroup.freeze 644 power power
++z= /sys/fs/cgroup/fuse/mount.exfat-fuse/cgroup.procs 644 cros-disks cros-disks
++
++d= /sys/fs/cgroup/fuse/ntfs-3g
++z= /sys/fs/cgroup/fuse/ntfs-3g/cgroup.freeze 644 power power
++z= /sys/fs/cgroup/fuse/ntfs-3g/cgroup.procs 644 cros-disks cros-disks
++
++d= /sys/fs/cgroup/fuse/fuse-archive
++z= /sys/fs/cgroup/fuse/fuse-archive/cgroup.freeze 644 power power
++z= /sys/fs/cgroup/fuse/fuse-archive/cgroup.procs 644 cros-disks cros-disks
++
++d= /sys/fs/cgroup/fuse/fusebox
++z= /sys/fs/cgroup/fuse/fusebox/cgroup.freeze 644 power power
++z= /sys/fs/cgroup/fuse/fusebox/cgroup.procs 644 cros-disks cros-disks
++
++d= /sys/fs/cgroup/fuse/mount-zip
++z= /sys/fs/cgroup/fuse/mount-zip/cgroup.freeze 644 power power
++z= /sys/fs/cgroup/fuse/mount-zip/cgroup.procs 644 cros-disks cros-disks

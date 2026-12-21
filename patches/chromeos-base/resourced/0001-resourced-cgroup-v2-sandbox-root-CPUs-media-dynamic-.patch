@@ -1,0 +1,137 @@
+From: dresden196 <50474030+dresden196@users.noreply.github.com>
+Subject: [PATCH] NickelOS: resourced on cgroup v2
+
+NickelOS runs cgroup v2 only (cgroup_no_v1=all). resourced's sandbox
+bind-mounted /sys/fs/cgroup/{cpuset,cpu}; neither exists on v2, minijail
+fails, and resourced never starts: no memory pressure signals, no tab
+discards. Bind /sys/fs/cgroup instead.
+
+- cpu_utils: the root group's CPUs are cpuset.cpus.effective on v2.
+- Media dynamic cgroup (Intel hybrid, fullscreen video): narrow ui/ (all of
+  Chrome) and media/ (CRAS, camera) instead of v1's chrome, resourced and
+  user_space/media cpusets; tmpfiles gives resourced their cpuset.cpus.
+- SchedQoS: stop before making its v1 groups (on v2 that mkdir would make
+  groups named cpu and cpuset in the root); resourced carries on without
+  it, as it does today when the setup fails.
+
+---
+diff -ruN a/minijail/resourced.conf b/minijail/resourced.conf
+--- a/minijail/resourced.conf
++++ b/minijail/resourced.conf
+@@ -78,11 +78,9 @@
+ #   /sys/devices/system/cpu/smt/control
+ bind-mount = /sys/devices,,1
+ 
+-# Need write access to /sys/fs/cgroup/cpuset for Dynamic cgroups.
+-bind-mount = /sys/fs/cgroup/cpuset,,1
+-
+-# Need write access to /sys/fs/cgroup/cpu for SetProcessState.
+-bind-mount = /sys/fs/cgroup/cpu,,1
++# Need write access to /sys/fs/cgroup (cgroup v2 on NickelOS) for Dynamic
++# cgroups: ui/cpuset.cpus and media/cpuset.cpus.
++bind-mount = /sys/fs/cgroup,,1
+ 
+ # Need write access to MGLRU sysfs entries.
+ bind-mount = /sys/kernel/mm/lru_gen,,1
+diff -ruN a/src/arch/x86_64/cgroup_x86_64.rs b/src/arch/x86_64/cgroup_x86_64.rs
+--- a/src/arch/x86_64/cgroup_x86_64.rs
++++ b/src/arch/x86_64/cgroup_x86_64.rs
+@@ -22,28 +22,23 @@
+ static MEDIA_DYNAMIC_CGROUP_ACTIVE: Mutex<bool> = Mutex::new(false);
+ 
+ // List of sysfs, resourced updates during media dynamic cgroup.
+-const CGROUP_CPUSET_ALL: [&str; 6] = [
+-    "sys/fs/cgroup/cpuset/chrome/urgent/cpus",
+-    "sys/fs/cgroup/cpuset/chrome/non-urgent/cpus",
+-    "sys/fs/cgroup/cpuset/chrome/cpus",
+-    "sys/fs/cgroup/cpuset/resourced/all/cpus",
+-    "sys/fs/cgroup/cpuset/resourced/efficient/cpus",
+-    "sys/fs/cgroup/cpuset/user_space/media/cpus",
++// NickelOS: cgroup v2. ui/ holds session_manager and all of Chrome (its
++// groups below have no cpuset of their own), media/ CRAS and the camera.
++// SchedQoS's resourced/{all,efficient} don't exist on v2.
++const CGROUP_CPUSET_ALL: [&str; 2] = [
++    "sys/fs/cgroup/ui/cpuset.cpus",
++    "sys/fs/cgroup/media/cpuset.cpus",
+ ];
+ 
+ // List of sysfs, which has no constraint (i.e allowed to use all cpus) at boot.
+-const CGROUP_CPUSET_NO_LIMIT: [&str; 4] = [
+-    "sys/fs/cgroup/cpuset/chrome/urgent/cpus",
+-    "sys/fs/cgroup/cpuset/chrome/cpus",
+-    "sys/fs/cgroup/cpuset/resourced/all/cpus",
+-    "sys/fs/cgroup/cpuset/user_space/media/cpus",
++const CGROUP_CPUSET_NO_LIMIT: [&str; 2] = [
++    "sys/fs/cgroup/ui/cpuset.cpus",
++    "sys/fs/cgroup/media/cpuset.cpus",
+ ];
+ 
+ // ChromeOS limits non-urgent chrome tasks to use only power efficient cores at boot.
+-const CGROUP_CPUSET_NONURGENT: [&str; 2] = [
+-    "sys/fs/cgroup/cpuset/chrome/non-urgent/cpus",
+-    "sys/fs/cgroup/cpuset/resourced/efficient/cpus",
+-];
++// NickelOS: none on cgroup v2 (no chrome/non-urgent, no resourced/efficient).
++const CGROUP_CPUSET_NONURGENT: [&str; 0] = [];
+ const SCHEDULER_NONURGENT_PATH: &str = "run/chromeos-config/v1/scheduler-tune/cpuset-nonurgent";
+ 
+ #[derive(PartialEq, Eq)]
+diff -ruN a/src/cpu_utils.rs b/src/cpu_utils.rs
+--- a/src/cpu_utils.rs
++++ b/src/cpu_utils.rs
+@@ -21,7 +21,8 @@
+ 
+ pub const SMT_CONTROL_PATH: &str = "sys/devices/system/cpu/smt/control";
+ pub const CPU_ONLINE_PATH: &str = "sys/devices/system/cpu/online";
+-const ROOT_CPUSET_CPUS_PATH: &str = "sys/fs/cgroup/cpuset/cpus";
++// NickelOS: cgroup v2's root group has no cpuset.cpus, only the effective set.
++const ROOT_CPUSET_CPUS_PATH: &str = "sys/fs/cgroup/cpuset.cpus.effective";
+ const ISOLATED_CPUSET_PATH: &str = "sys/devices/system/cpu/isolated";
+ 
+ #[derive(Clone, Copy, PartialEq, Eq)]
+diff -ruN a/src/qos.rs b/src/qos.rs
+--- a/src/qos.rs
++++ b/src/qos.rs
+@@ -234,6 +234,14 @@
+         thread_configs[ThreadState::Urgent as usize].rt_priority = RtPriority::Foreground(6);
+     }
+ 
++    // NickelOS: cgroup v2 has no cpu and cpuset hierarchies to make SchedQoS's
++    // groups in (mkdir would make cgroups named cpu and cpuset in the root).
++    // Its process and thread classes need a threaded design on v2; Chrome
++    // doesn't use SchedQoS on resourced today (SchedQoSOnResourcedForChrome).
++    if root.join("sys/fs/cgroup/cgroup.controllers").exists() {
++        anyhow::bail!("cgroup v2: no SchedQoS cgroups");
++    }
++
+     let cpu_normal = setup_cpu_cgroup("normal", normal_cpu_share)?;
+     let cpu_background = setup_cpu_cgroup("background", background_cpu_share)?;
+     let cpuset_all = Cpuset::all_cores(root)?;
+diff -ruN a/src/test_utils.rs b/src/test_utils.rs
+--- a/src/test_utils.rs
++++ b/src/test_utils.rs
+@@ -97,7 +97,7 @@
+ }
+ 
+ pub fn test_write_cpuset_root_cpus(root: &Path, cpus: &str) {
+-    let root_cpuset_cpus = root.join("sys/fs/cgroup/cpuset/cpus");
++    let root_cpuset_cpus = root.join("sys/fs/cgroup/cpuset.cpus.effective");
+     test_create_parent_dir(&root_cpuset_cpus);
+     fs::write(root_cpuset_cpus, cpus).unwrap();
+ }
+diff -ruN a/tmpfiles.d/on-demand/resourced.conf b/tmpfiles.d/on-demand/resourced.conf
+--- a/tmpfiles.d/on-demand/resourced.conf
++++ b/tmpfiles.d/on-demand/resourced.conf
+@@ -15,9 +15,6 @@
+ z- /sys/kernel/mm/lru_gen/enabled 0644 resourced resourced
+ z- /sys/kernel/mm/transparent_hugepage/enabled 0644 resourced resourced
+ z- /sys/devices/system/cpu/smt/control 0644 resourced resourced
+-z- /sys/fs/cgroup/cpuset/chrome/cpus 0644 resourced resourced
+-z- /sys/fs/cgroup/cpuset/chrome/non-urgent/cpus 0644 resourced resourced
+-z- /sys/fs/cgroup/cpuset/chrome/urgent/cpus 0644 resourced resourced
+-z- /sys/fs/cgroup/cpuset/chrome/non-urgent/tasks 0664 chronos resourced
+-z- /sys/fs/cgroup/cpuset/chrome/urgent/tasks 0664 chronos resourced
+-z- /sys/fs/cgroup/cpuset/user_space/media/cpus 0644 resourced resourced
++# NickelOS: cgroup v2. Media dynamic cgroup narrows the UI's and media's CPUs.
++z- /sys/fs/cgroup/ui/cpuset.cpus 0644 resourced resourced
++z- /sys/fs/cgroup/media/cpuset.cpus 0644 resourced resourced

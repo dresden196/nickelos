@@ -1,0 +1,241 @@
+From: dresden196 <50474030+dresden196@users.noreply.github.com>
+Subject: [PATCH] init: cgroups.conf: cgroup v2, NickelOS's tree
+
+NickelOS runs cgroup v2 only (cgroup_no_v1=all), with one tree at
+/sys/fs/cgroup: ui/ (session_manager, and Chrome's own delegated group
+with its browser, renderers and background renderers), fuse/ (cros-disks
+and a group per FUSE helper), media/ (CRAS, the camera) and update-engine/.
+CPU weights carry v1's shares over (ui as two groups of 1024 against the
+rest, background renderers at 10). chronos owns ui/chrome's cgroup.procs
+files, cros-disks fuse/'s, power ui's cgroup.freeze: v2 checks write access
+on both sides of a move and on their common parent.
+
+The v1 setup goes: per-controller hierarchies, the ARC++ and user
+containers' groups, Crostini/PluginVM groups (NickelOS has neither), the
+chrome and user_space cpusets (Chrome's thread placement never worked:
+chronos can't write the tasks files) and resourced's groups (SchedQoS is
+off). See docs/cgroup-v2-port.md in NickelOS's overlay.
+
+---
+diff -ruN a/init/upstart/cgroups.conf b/init/upstart/cgroups.conf
+--- a/init/upstart/cgroups.conf
++++ b/init/upstart/cgroups.conf
+@@ -11,153 +11,79 @@
+ start on starting boot-services
+ task
+ 
+-# To be compatible with how Android container mounts cpusets, we mount
+-# without prefix (so "cpuset.cpus" turns into "cpus").
+-# However, some platforms (like LXC containers on moblab) need the prefix.
+-# So let platforms override as needed.
+-env CPUSET_NOPREFIX=true
+-
++# NickelOS: cgroup v2 only (cgroup_no_v1=all on the kernel's command line;
++# docs/cgroup-v2-port.md in NickelOS's overlay). One tree at /sys/fs/cgroup:
++#   ui/                       powerd freezes it before suspend
++#     session_manager/        session_manager (ui.conf)
++#     chrome/                 Chrome's: chronos moves its processes in here
++#       browser/              the browser, GPU and utility processes
++#       renderers/            renderers in the foreground
++#       renderers_background/ renderers in the background
++#   fuse/                     cros-disks, and a group per FUSE helper under it
++#                             (powerd freezes those after ui, before suspend)
++#   media/                    CRAS and the camera
++#   update-engine/            update_engine (patchpanel matches its traffic by
++#                             this path; the group is never removed)
++# resourced narrows ui/'s and media/'s cpusets for video on Intel hybrid CPUs
++# (its on-demand tmpfiles hands it their cpuset.cpus).
++# elogind makes its sessions' groups (cN) and LXC Waydroid's. Every other
++# daemon stays in the root group, which v2 exempts from the rule that a group
++# with controllers enabled for its children holds no processes. Moving a
++# process takes write access to the cgroup.procs of the groups on both sides
++# and of their common parent: hence chronos owns ui/chrome's, cros-disks
++# fuse/'s. ChromeOS's v1 setup (per-controller hierarchies, ARC++ containers,
++# Crostini VMs, user_space and chrome cpusets, resourced's groups) is gone:
++# NickelOS has no ARC++ or VMs, and the rest was unused (the review lists it).
+ script
++  root=/sys/fs/cgroup
+   log() {
+-    logger -t "${UPSTART_JOB}" "failed to mount cgroup susbsystem $1"
++    logger -t "${UPSTART_JOB}" "$*"
+   }
+ 
+-  default_mount_opts="noexec,nosuid,nodev"
+-
+-  # Check optional container users once instead of per subsystem.
+-  has_android_root=false
+-  if id -u android-root >/dev/null 2>&1; then
+-    has_android_root=true
+-  fi
+-  has_user_containers=false
+-  if id -u user-containers >/dev/null 2>&1; then
+-    has_user_containers=true
+-  fi
+-
+-  for subsys in cpu freezer devices cpuacct cpuset memory net_cls; do
+-    # Verify that the subsystem is available on our kernel.
+-    grep -q ${subsys} /proc/cgroups || continue
+-
+-    mkdir -p /sys/fs/cgroup/${subsys} # croslint: disable
+-    mount_opts="${default_mount_opts}"
+-    if [ "${subsys}" = "cpuset" ] && [ "${CPUSET_NOPREFIX}" = true ]; then
+-      mount_opts="${mount_opts},noprefix"
+-    fi
+-
+-    # Mount cpuset cgroup controllers.
+-    if [ "${subsys}" = "cpuset" ]; then
+-      # First try v2 mode, avoids need for cpuset hotplug on kernel >= 4.14.
+-      if ! mount -t cgroup cgroup "/sys/fs/cgroup/${subsys}" \
+-            -o "${subsys},${mount_opts},cpuset_v2_mode"; then
+-        # If failed try regular cpuset, kernel < 4.14 needs hotplug fixes.
+-        mount -t cgroup cgroup "/sys/fs/cgroup/${subsys}" \
+-            -o "${subsys},${mount_opts}" || log "${subsys}"
+-      fi
+-    else
+-      # Mount non-cpuset cgroup controllers.
+-      mount -t cgroup cgroup "/sys/fs/cgroup/${subsys}" \
+-          -o "${subsys},${mount_opts}" || log "${subsys}"
+-    fi
+-
+-    if [ "${subsys}" != "net_cls" ]; then
+-      mkdir -p /sys/fs/cgroup/${subsys}/session_manager_containers \
+-          /sys/fs/cgroup/${subsys}/chronos_containers \
+-          # croslint: disable
+-      if [ "${has_android_root}" = true ]; then
+-        chown android-root:android-root \
+-            /sys/fs/cgroup/${subsys}/session_manager_containers \
+-            # croslint: disable
+-      fi
+-      if [ "${has_user_containers}" = true ]; then
+-        mkdir -p /sys/fs/cgroup/${subsys}/user_containers # croslint: disable
+-        chown user-containers:user-containers \
+-            /sys/fs/cgroup/${subsys}/user_containers # croslint: disable
+-        if [ "${subsys}" = "freezer" ]; then
+-          chown power:power \
+-              /sys/fs/cgroup/freezer/user_containers/freezer.state \
+-              # croslint: disable
+-        fi
+-      fi
+-      chown chronos:chronos /sys/fs/cgroup/${subsys}/chronos_containers \
+-          # croslint: disable
++  # Upstart mounts a tmpfs here (and blkio's v1 hierarchy, which
++  # cgroup_no_v1=all refuses): cgroup v2 over it.
++  if [ "$(stat -f -c %T "${root}")" != cgroup2fs ]; then
++    if ! mount -t cgroup2 -o nsdelegate,nosuid,nodev,noexec cgroup2 "${root}"; then
++      log "cannot mount cgroup v2 on ${root}"
++      exit 1
+     fi
++  fi
+ 
+-    # powerd needs to be able to freeze each child of the root freezer, so give
+-    # it ownership of the freezer.state file (and only that file).
+-    if [ "${subsys}" = "freezer" ]; then
+-      chown power:power \
+-          /sys/fs/cgroup/${subsys}/session_manager_containers/freezer.state \
+-          /sys/fs/cgroup/${subsys}/chronos_containers/freezer.state \
+-          # croslint: disable
++  # CPU weights and cpusets for the groups below; pids and memory where the
++  # kernel has them (Podman's limits, LXC's, Flatpak's).
++  ctrl="+cpu +cpuset"
++  for c in pids memory; do
++    if grep -qw "${c}" "${root}/cgroup.controllers"; then
++      ctrl="${ctrl} +${c}"
+     fi
+   done
++  echo "${ctrl}" > "${root}/cgroup.subtree_control" || log "cannot enable ${ctrl}"
+ 
+-  # Create and set up Chrome cpusets with default settings
+-  # (all cpus, all mems).
+-  cpuset_root_dir="/sys/fs/cgroup/cpuset"
+-  if [ -d "${cpuset_root_dir}" ]; then
+-    cpuset_root_cpus=$(cat "${cpuset_root_dir}/cpus")
+-    cpuset_root_mems=$(cat "${cpuset_root_dir}/mems")
+-
+-    # Create all cpuset directories in one call, then initialize cpus/mems.
+-    set -- \
+-        "${cpuset_root_dir}/chrome" \
+-        "${cpuset_root_dir}/chrome/urgent" \
+-        "${cpuset_root_dir}/chrome/non-urgent" \
+-        "${cpuset_root_dir}/user_space" \
+-        "${cpuset_root_dir}/user_space/urgent" \
+-        "${cpuset_root_dir}/user_space/non-urgent" \
+-        "${cpuset_root_dir}/user_space/media"
+-    mkdir -p "$@" # croslint: disable
+-    for cset_dir in "$@"; do
+-      echo "${cpuset_root_cpus}" > "${cset_dir}/cpus"
+-      echo "${cpuset_root_mems}" > "${cset_dir}/mems"
+-    done
+-
+-    # Allow chronos to move Chrome processes and threads across its cpusets.
+-    chown chronos:chronos \
+-        "${cpuset_root_dir}/chrome/cgroup.procs" \
+-        "${cpuset_root_dir}/chrome/tasks" \
+-        "${cpuset_root_dir}/chrome/urgent/cgroup.procs" \
+-        "${cpuset_root_dir}/chrome/urgent/tasks" \
+-        "${cpuset_root_dir}/chrome/non-urgent/cgroup.procs" \
+-        "${cpuset_root_dir}/chrome/non-urgent/tasks" # croslint: disable
+-
+-    # Adjust cpusets of the rest of the created containers to
+-    # also have all available cpus and all mems.
+-    for cset in session_manager_containers chronos_containers user_containers;
+-    do
+-      cset_dir="${cpuset_root_dir}/${cset}"
+-      if [ -d "${cset_dir}" ]; then
+-        echo "${cpuset_root_cpus}" > "${cset_dir}/cpus"
+-        echo "${cpuset_root_mems}" > "${cset_dir}/mems"
+-      fi
+-    done
+-  fi
+-
+-  # Create resourced's parent cgroup. Sub-cgroups are created and managed by
+-  # resourced at runtime.
+-  resourced_cpuset_cgroup=/sys/fs/cgroup/cpuset/resourced
+-  mkdir -p "${resourced_cpuset_cgroup}" # croslint: disable
+-  chown -R resourced "${resourced_cpuset_cgroup}" # croslint: disable
+-
+-  # Create cpu cgroups managed by resourced. Resourced uses top level cpu
+-  # cgroups to avoid performance overhead from nested cgroups.
+-  normal_cpu_cgroup=/sys/fs/cgroup/cpu/normal
+-  background_cpu_cgroup=/sys/fs/cgroup/cpu/background
+-  mkdir -p "${normal_cpu_cgroup}" "${background_cpu_cgroup}" \
+-      # croslint: disable
+-  chown -R resourced "${normal_cpu_cgroup}" "${background_cpu_cgroup}" \
+-      # croslint: disable
+-
+-  # Create a cpu cgroup for each VM type. Default cpu.shares is 1024. Limit the
+-  # VMs to 7/8ths of that initially.
+-  cgroup_dir="/sys/fs/cgroup/cpu"
+-  for vm_type in termina plugin ; do
+-    mkdir -p "${cgroup_dir}/${vm_type}" \
+-        "${cgroup_dir}/${vm_type}-vcpus" # croslint: disable
+-    echo 896 > "${cgroup_dir}/${vm_type}/cpu.shares"
+-    echo 896 > "${cgroup_dir}/${vm_type}-vcpus/cpu.shares"
+-  done
++  mkdir -p "${root}/ui/session_manager" "${root}/ui/chrome/browser" \
++      "${root}/ui/chrome/renderers" "${root}/ui/chrome/renderers_background" \
++      "${root}/fuse" "${root}/media" "${root}/update-engine" # croslint: disable
++  echo "+cpu" > "${root}/ui/cgroup.subtree_control" || log "ui: no cpu"
++  echo "+cpu" > "${root}/ui/chrome/cgroup.subtree_control" || log "ui/chrome: no cpu"
++
++  # As v1 had it: the UI's processes as two groups of 1024 shares against the
++  # rest (weight 100 is one), renderers in the background at 10 shares.
++  echo 200 > "${root}/ui/cpu.weight" || log "ui: no cpu.weight"
++  echo 1 > "${root}/ui/chrome/renderers_background/cpu.weight" || \
++    log "renderers_background: no cpu.weight"
++
++  # Chrome (chronos) moves its renderers between ui/chrome's groups.
++  chown chronos:chronos "${root}/ui/chrome/cgroup.procs" \
++      "${root}/ui/chrome/browser/cgroup.procs" \
++      "${root}/ui/chrome/renderers/cgroup.procs" \
++      "${root}/ui/chrome/renderers_background/cgroup.procs" # croslint: disable
++
++  # cros-disks lives in fuse/ and moves each FUSE helper it starts into a
++  # group of its own there (made by its on-demand tmpfiles, cros-disks.conf).
++  # Only the cgroup.procs file: systemd-tmpfiles refuses paths that go from a
++  # directory a user owns into one root owns (fuse/<helper>), and fails the
++  # job.
++  chown cros-disks:cros-disks "${root}/fuse/cgroup.procs" # croslint: disable
+ 
++  # powerd freezes ui/ (and fuse/'s groups) before suspend.
++  chown power:power "${root}/ui/cgroup.freeze" # croslint: disable
+ end script

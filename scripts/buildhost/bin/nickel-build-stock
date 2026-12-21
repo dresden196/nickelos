@@ -210,7 +210,7 @@ fi
 # and a module from an older kernel build is refused at boot. Rebuild each
 # whenever the kernel package is newer than its own.
 KMOD_PKGS=(x11-drivers/nvidia-open x11-drivers/evdi games-util/xonedo games-util/xpadneo
-	media-video/v4l2loopback)
+	media-video/v4l2loopback sys-fs/zfs-kmod)
 OUT=out/build/$BOARD/packages
 kpkg=$(ls -t "$OUT"/sys-kernel/chromeos-kernel-*.tbz2 "$OUT"/sys-kernel/nickel-kernel-*.tbz2 2>/dev/null | head -1 || true)
 stale=()
@@ -224,6 +224,18 @@ if [ ${#stale[@]} -gt 0 ]; then
   stage "rebuild kernel modules for the new kernel: ${stale[*]}"
   cros_sdk -- emerge-"$BOARD" --usepkg=n --getbinpkg=n --oneshot "${stale[@]}"
 fi
+# A module directory without the kernel's own modules (kernel/) is an older
+# kernel build's: its modules never load (another version, another signing
+# key). 16883.27.18 shipped ZFS's that way (zfs-kmod wasn't in KMOD_PKGS).
+for d in out/build/"$BOARD"/lib/modules/*/; do
+  [ -d "$d/kernel" ] && continue
+  left=$(find "$d" -name '*.ko*' -printf '%f ' 2>/dev/null)
+  if [ -n "$left" ]; then
+    echo "modules for another kernel build in $d: $left" >&2
+    echo "add the package that installs them to KMOD_PKGS" >&2
+    exit 1
+  fi
+done
 
 # 2026-10-10: the disk filled while Chrome's package was made; its strip
 # step failed on a truncated binary, the build went on with an empty
@@ -261,6 +273,20 @@ if [ "$BOARD" != reven ]; then
   [ -x "$UNIFIED_ROOT/usr/bin/emerge" ] || { echo "no Unified Gentoo root at $UNIFIED_ROOT" >&2; exit 1; }
   mkdir -p .nickel-unified-root
   mountpoint -q .nickel-unified-root || sudo mount --bind "$UNIFIED_ROOT" .nickel-unified-root
+  # The root builds NickelOS's own Gentoo packages (Waydroid, gbinder...) from
+  # its copy of nickel-gentoo's repository, and the image takes them from the
+  # root. A copy older than the overlay's put Waydroid -r4 into 16883.39.1
+  # while devices' repository had -r5, and a world update then wanted to
+  # update the OS. Stop until the copy is synced and what changed is rebuilt
+  # in the root (docs/unified.md).
+  repo_src="$OVL/chromeos-base/nickel-gentoo/files/repo/nickel"
+  repo_root="$UNIFIED_ROOT/usr/share/nickel-gentoo/repo/nickel"
+  if ! diff -rq "$repo_src" "$repo_root" >/dev/null 2>&1; then
+    echo "the Unified root's copy of nickel-gentoo's repository differs from the overlay's:" >&2
+    diff -rq "$repo_src" "$repo_root" 2>&1 | head -10 >&2
+    echo "sync it (rsync -a --delete, as root) and rebuild the changed packages in the root first" >&2
+    exit 1
+  fi
 fi
 
 VERSION=$(grep -E '^CHROMEOS_(BUILD|BRANCH|PATCH)=' "$VERSION_SH" | cut -d= -f2 | paste -sd.)

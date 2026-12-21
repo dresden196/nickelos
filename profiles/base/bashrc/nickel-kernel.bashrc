@@ -93,6 +93,52 @@
 #   Stoney; on any other board it finds no ACP and powers it down. Needs
 #   kernel patch 0012 (6.19's fixed device names). CRAS's settings for them:
 #   chromeos-base/nickel-chromebook-audio.
+#
+# CONFIG_DRM_XE=m: Intel's xe driver, the only one for Lunar Lake (Core
+#   Ultra 200V), Panther Lake and Arc B-series (Battlemage); i915 doesn't
+#   drive them. reven leaves it off, so those PCs had no GPU (release-bugs
+#   47). By default xe binds only the chips it supports (no force_probe):
+#   everything older stays on i915. Its firmware (xe/, i915's xe2lpd and
+#   xe3lpd display firmware) comes with sys-kernel/linux-firmware-nickel.
+#
+# CONFIG_SND_SOC_INTEL_AVS=m and its DA7219, MAX98357A, DMIC and HDA boards:
+#   sound on Apollo Lake Chromebooks (reef: HP x360 11 G1 EE and the rest;
+#   coral: Acer C732, Lenovo 100e, Dell 5190), whose speakers, jack and
+#   microphones hang off the audio DSP over I2S. Without AVS the kernel
+#   gives them legacy HDA, HDMI only (release-bugs 36, GitHub issue 2).
+#   Kernel patch 0013 keeps AVS to Apollo Lake Chromebooks: 6.18 would also
+#   hand it Skylake/Kaby Lake laptops with a microphone array and Raptor
+#   Lake-M and Fallow Creek PCs, off the drivers they work with now. Not the
+#   smart-amp boards (MAX98927, MAX98373: Skylake/Kaby Lake Chromebooks),
+#   which need Google's speaker protection. Its firmware (intel/avs) comes
+#   with sys-kernel/linux-firmware-nickel; CRAS's settings for the cards:
+#   chromeos-base/nickel-chromebook-audio, which are Google's and name the
+#   cards the older way (avs_da7219...: CARDNAME_OBSOLETE).
+#
+# CONFIG_CGROUP_PIDS=y: the pids controller in NickelOS's cgroup v2 tree
+#   (since 1.1.1, cgroup_no_v1=all: docs/cgroup-v2-port.md): process limits
+#   for containers (Podman needs it), LXC (Waydroid) and Flatpak. reven
+#   leaves it off. The v1-only options (CGROUP_FREEZER, CPUSETS_V1,
+#   CGROUP_DEVICE, CGROUP_CPUACCT, CGROUP_NET_CLASSID) stay for now: with
+#   cgroup_no_v1=all nothing mounts them.
+#
+# CONFIG_NF_TABLES and the nft modules (since 1.1.1): nftables, the firewall
+#   every other distro's tools use (Podman's netavark for rootful
+#   containers, firewalld, iptables-nft, libvirt). ChromeOS's own firewall
+#   stays on legacy iptables (patchpanel, the iptables jobs); the two live
+#   side by side. Modules only, loaded when a tool asks: they add kernel code
+#   reachable from unprivileged user namespaces, as on every distro. Left
+#   out: tproxy, xfrm, dup/fwd and flow offload (nothing here needs them).
+#
+# CONFIG_MEMCG=y (since 1.1.1): cgroup v2's memory controller, which every
+#   distro has: Podman's --memory limits and its OOM reports (conmon reads
+#   memory.events), memory limits for LXC (Waydroid) and Flatpak. It costs
+#   accounting on every page; cgroups.conf hands it down the tree.
+#
+# CONFIG_USB_ROLE_SWITCH=y, CONFIG_USB_ROLES_INTEL_XHCI=m (since 1.1.1,
+#   release-bugs 41): UCSI found no USB role switch on Intel USB-C ports
+#   ("failed to get usb role switch", "PPM init failed") and
+#   /sys/class/typec stayed empty.
 NICKEL_KERNEL_CONFIG=(
 	CONFIG_VIRTIO_BLK=y
 	CONFIG_HSA_AMD=y
@@ -126,6 +172,42 @@ NICKEL_KERNEL_CONFIG=(
 	CONFIG_SND_SOC_AMD_ACP=m
 	CONFIG_SND_SOC_AMD_CZ_DA7219MX98357_MACH=m
 	CONFIG_SND_DESIGNWARE_I2S=m
+	CONFIG_DRM_XE=m
+	CONFIG_SND_SOC_INTEL_AVS=m
+	CONFIG_SND_SOC_INTEL_AVS_MACH_DA7219=m
+	CONFIG_SND_SOC_INTEL_AVS_MACH_MAX98357A=m
+	CONFIG_SND_SOC_INTEL_AVS_MACH_DMIC=m
+	CONFIG_SND_SOC_INTEL_AVS_MACH_HDAUDIO=m
+	CONFIG_SND_SOC_INTEL_AVS_CARDNAME_OBSOLETE=y
+	CONFIG_CGROUP_PIDS=y
+	CONFIG_NF_TABLES=m
+	CONFIG_NF_TABLES_INET=y
+	CONFIG_NF_TABLES_NETDEV=y
+	CONFIG_NF_TABLES_IPV4=y
+	CONFIG_NF_TABLES_IPV6=y
+	CONFIG_NF_TABLES_ARP=y
+	CONFIG_NF_TABLES_BRIDGE=m
+	CONFIG_NFT_NUMGEN=m
+	CONFIG_NFT_CT=m
+	CONFIG_NFT_CONNLIMIT=m
+	CONFIG_NFT_LOG=m
+	CONFIG_NFT_LIMIT=m
+	CONFIG_NFT_MASQ=m
+	CONFIG_NFT_REDIR=m
+	CONFIG_NFT_NAT=m
+	CONFIG_NFT_QUOTA=m
+	CONFIG_NFT_REJECT=m
+	CONFIG_NFT_COMPAT=m
+	CONFIG_NFT_HASH=m
+	CONFIG_NFT_FIB_INET=m
+	CONFIG_NFT_FIB_IPV4=m
+	CONFIG_NFT_FIB_IPV6=m
+	CONFIG_NFT_SOCKET=m
+	CONFIG_NFT_BRIDGE_META=m
+	CONFIG_NFT_BRIDGE_REJECT=m
+	CONFIG_MEMCG=y
+	CONFIG_USB_ROLE_SWITCH=y
+	CONFIG_USB_ROLES_INTEL_XHCI=m
 )
 
 # ChromeOS's 6.12 config sets these, and on 6.18 olddefconfig dropped them

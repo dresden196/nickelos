@@ -1,0 +1,95 @@
+From: dresden196 <50474030+dresden196@users.noreply.github.com>
+Subject: [PATCH] update_engine: cgroup v2: update-engine/ group, cpu.weight
+
+NickelOS runs cgroup v2 only (cgroup_no_v1=all). update-engine.conf's
+post-start made /sys/fs/cgroup/cpu/update-engine and net_cls/update-engine,
+which on v2 are stray groups in the root, then failed writing v1's tasks
+file and stopped there (sh -e; upstart ignores a failed post-start):
+update_engine stayed in the root group, CPULimiter's writes failed and its
+traffic went untagged. It now moves update_engine into update-engine/
+(made by cgroups.conf, chromeos-init 0004) through cgroup.procs; v2 has no
+net_cls, so the classid goes (patchpanel matches the group's path instead,
+patchpanel 0001). CPULimiter writes cpu.weight, v1's shares scaled to v2's
+default of 100: 2048 -> 200, 1024 -> 100, 2 -> 1.
+
+---
+diff -ruN a/update_engine/common/cpu_limiter.cc b/update_engine/common/cpu_limiter.cc
+--- a/update_engine/common/cpu_limiter.cc
++++ b/update_engine/common/cpu_limiter.cc
+@@ -4,6 +4,7 @@
+ 
+ #include "update_engine/common/cpu_limiter.h"
+ 
++#include <algorithm>
+ #include <string>
+ 
+ #include <base/functional/bind.h>
+@@ -15,9 +16,10 @@
+ 
+ namespace {
+ 
+-// Cgroup container is created in update-engine's upstart script located at
+-// /etc/init/update-engine.conf.
+-const char kCGroupSharesPath[] = "/sys/fs/cgroup/cpu/update-engine/cpu.shares";
++// NickelOS: cgroup v2 only. cgroups.conf makes update-engine/ at boot and
++// update-engine.conf moves update_engine into it. Its
++// cpu.weight is v1's shares scaled as v2's default (100) is v1's (1024).
++const char kCGroupWeightPath[] = "/sys/fs/cgroup/update-engine/cpu.weight";
+ 
+ }  // namespace
+ 
+@@ -56,12 +58,14 @@
+     return true;
+   }
+ 
+-  std::string string_shares = base::NumberToString(static_cast<int>(shares));
+-  LOG(INFO) << "Setting cgroup cpu shares to  " << string_shares;
+-  if (!utils::WriteFile(kCGroupSharesPath, string_shares.c_str(),
+-                        string_shares.size())) {
+-    LOG(ERROR) << "Failed to change cgroup cpu shares to " << string_shares
+-               << " using " << kCGroupSharesPath;
++  std::string string_weight = base::NumberToString(
++      std::max(1, static_cast<int>(shares) * 100 / 1024));
++  LOG(INFO) << "Setting cgroup cpu weight to " << string_weight
++            << " (shares " << static_cast<int>(shares) << ")";
++  if (!utils::WriteFile(kCGroupWeightPath, string_weight.c_str(),
++                        string_weight.size())) {
++    LOG(ERROR) << "Failed to change cgroup cpu weight to " << string_weight
++               << " using " << kCGroupWeightPath;
+     return false;
+   }
+   shares_ = shares;
+diff -ruN a/update_engine/init/update-engine.conf b/update_engine/init/update-engine.conf
+--- a/update_engine/init/update-engine.conf
++++ b/update_engine/init/update-engine.conf
+@@ -30,21 +30,18 @@
+ env REC_KEY_VERSION=/var/lib/update_engine/recovery_key_version
+ 
+ # Put update_engine process in its own cgroup.
+-# Default cpu.shares is 1024.
++# NickelOS: cgroup v2 only. cgroups.conf makes update-engine/ at boot (default
++# cpu.weight 100, v1's 1024 shares); CPULimiter lowers it during updates. v2
++# has no net_cls: patchpanel tags update_engine's traffic by this group's path
++# (iptables -m cgroup --path update-engine), so the group is never removed.
++# A socket keeps the group it was made in; update_engine's first update check
++# is minutes after it starts.
+ post-start script
+   pid=$(status | cut -f 4 -d ' ')
+ 
+-  cgroup_cpu_dir="/sys/fs/cgroup/cpu/${UPSTART_JOB}"
+-  mkdir -p "${cgroup_cpu_dir}"
+-  echo ${pid} > "${cgroup_cpu_dir}/tasks"
+-
+-  # Assigns net_cls handle 1:1 to packets generated from update_engine. For
+-  # routing and tagging purposes, that value will be redefined in
+-  # patchpanel/routing_service.h .
+-  cgroup_net_cls_dir="/sys/fs/cgroup/net_cls/${UPSTART_JOB}"
+-  mkdir -p "${cgroup_net_cls_dir}"
+-  echo ${pid} > "${cgroup_net_cls_dir}/tasks"
+-  echo "0x10001" > "${cgroup_net_cls_dir}/net_cls.classid"
++  if ! echo ${pid} > "/sys/fs/cgroup/${UPSTART_JOB}/cgroup.procs"; then
++    logger -t "${UPSTART_JOB}" "Failed to move ${pid} into its cgroup."
++  fi
+ 
+   # Run this everytime on boot instead of caching and preserving because
+   # it's possible that the values will change if device is reflashed.

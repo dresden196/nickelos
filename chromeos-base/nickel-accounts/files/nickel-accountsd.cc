@@ -16,6 +16,11 @@
 //     owns org.nickelos.Accounts on the system bus and rewrites the merged
 //     files in place after every change, so /etc reflects it at once.
 //
+// Each user also gets subordinate uids and gids (/etc/subuid, /etc/subgid):
+// 65536 of each, the first user's at 100000 as useradd would hand them out
+// (login.defs), placed by uid so they never move or overlap. Rootless
+// containers (Podman) map their users there.
+//
 // Each user gets a group of their own (gid = uid), membership in every group
 // chronos belongs to (Chrome runs as the user; those groups grant it the
 // devices and services chronos has), camera (webcams for Linux apps:
@@ -54,6 +59,7 @@
 
 #include <algorithm>
 #include <cerrno>
+#include <cstdint>
 #include <cstring>
 #include <fstream>
 #include <map>
@@ -74,6 +80,10 @@ constexpr char kRunDir[] = "/run/nickel/accounts";
 constexpr uid_t kFirstUid = 5000;
 constexpr uid_t kLastUid = 5999;
 constexpr uid_t kChronosUid = 1000;
+// Subordinate ids (/etc/subuid, /etc/subgid): login.defs' SUB_UID_MIN and
+// SUB_UID_COUNT, a block per uid from kFirstUid on.
+constexpr uint64_t kFirstSubId = 100000;
+constexpr uint64_t kSubIdCount = 65536;
 constexpr char kChronos[] = "chronos";
 constexpr char kWheel[] = "wheel";
 constexpr char kCamera[] = "camera";
@@ -283,6 +293,27 @@ bool Merge(bool create) {
     auto it = hashes.find(user.name);
     shadow << user.name << ':' << (it != hashes.end() ? it->second : "!")
            << ':' << days << ":0:99999:7:::\n";
+  }
+
+  // Subordinate ids: only for rootless containers, so a failure here never
+  // fails an account change (and an image without the files has none).
+  for (const char* file : {"subuid", "subgid"}) {
+    std::ostringstream sub;
+    for (const auto& line : ReadLines(run + "/" + file + ".base")) {
+      sub << line << '\n';
+    }
+    for (const auto& user : users) {
+      sub << user.name << ':'
+          << kFirstSubId + uint64_t(user.uid - kFirstUid) * kSubIdCount << ':'
+          << kSubIdCount << '\n';
+    }
+    std::string path = run + "/" + file;
+    bool ok = create ? WriteAtomically(path, sub.str(), 0644)
+                     : access(path.c_str(), F_OK) != 0 ||
+                           WriteInPlace(path, sub.str());
+    if (!ok) {
+      NICKEL_WARN("cannot write %s", path.c_str());
+    }
   }
 
   if (create) {

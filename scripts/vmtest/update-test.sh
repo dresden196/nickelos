@@ -46,7 +46,18 @@ wait_log() { for i in $(seq 1 "${2:-40}"); do vm "grep -qs '$1' /var/log/chrome/
 wait_state() { for i in $(seq 1 "${2:-30}"); do [ "$(state)" = "string \"$1\"" ] && return 0; sleep 3; done; echo "TIMEOUT waiting for session state $1 (now $(state))"; return 1; }
 . "$(dirname "$0")/vm-boot.sh"
 shot() { sleep 2; nickel-vmctl shot "$D/flow/update-$1.png"; }
-ue_channel() { vm 'update_engine_client --show_channel 2>&1' | grep -o -E "(Current|Target) Channel[^:]*: [a-z-]+" | tr '\n' ' '; }
+# update_engine can answer --show_channel with nothing while it's busy (right
+# after a channel change or the check it starts; 1.1.1's checks, steps 3 and
+# 4): ask again, for up to 30 s.
+ue_channel() {
+  local c _
+  for _ in $(seq 1 15); do
+    c=$(vm 'update_engine_client --show_channel 2>&1' | grep -o -E "(Current|Target) Channel[^:]*: [a-z-]+" | tr '\n' ' ')
+    [ -n "$c" ] && break
+    sleep 2
+  done
+  echo "$c"
+}
 ue_status() { vm 'update_engine_client --status 2>/dev/null' | sed -n 's/^CURRENT_OP=//p'; }
 
 mkdir -p "$D/flow"

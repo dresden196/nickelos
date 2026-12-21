@@ -1,7 +1,7 @@
-From 2491d878220b4e29cec99671696d67b01002d22a Mon Sep 17 00:00:00 2001
+From 6299fad81f42151a2986b11f64a9cdff9298bfc0 Mon Sep 17 00:00:00 2001
 From: Stephan Uphoff <ups@chromium.org>
 Date: Mon, 24 Oct 2011 19:12:48 +0000
-Subject: [PATCH 02/12] CHROMIUM: LSM: chromiumos security module
+Subject: [PATCH 02/13] CHROMIUM: LSM: chromiumos security module
 
 Initially the chromiumos security module only prevents symlinks
 in mount paths. Future versions will be more restrictive and
@@ -67,7 +67,7 @@ NickelOS: ported to 6.18 (gentoo-sources-6.18.65): security/Makefile and lsm_aud
  create mode 100644 security/chromiumos/utils.h
 
 diff --git a/fs/namei.c b/fs/namei.c
-index 050010113..4e43fbc13 100644
+index 30d1bf7ee..06a9861bb 100644
 --- a/fs/namei.c
 +++ b/fs/namei.c
 @@ -2711,6 +2711,9 @@ int filename_lookup(int dfd, struct filename *name, unsigned flags,
@@ -91,10 +91,10 @@ index 050010113..4e43fbc13 100644
  	return retval;
  }
 diff --git a/include/linux/key.h b/include/linux/key.h
-index e40b52676..cb2125d0d 100644
+index 3b8af14fb..648818800 100644
 --- a/include/linux/key.h
 +++ b/include/linux/key.h
-@@ -136,7 +136,7 @@ struct keyring_index_key {
+@@ -139,7 +139,7 @@ struct keyring_index_key {
  
  union key_payload {
  	void __rcu		*rcu_data0;
@@ -1405,7 +1405,7 @@ index 000000000..7151bba6d
 +
 +#endif /* _SECURITY_CHROMIUMOS_UTILS_H */
 diff --git a/security/keys/big_key.c b/security/keys/big_key.c
-index c3367622c..a13ea8f34 100644
+index 8c01b9ab2..1d4c16c6a 100644
 --- a/security/keys/big_key.c
 +++ b/security/keys/big_key.c
 @@ -64,7 +64,7 @@ int big_key_preparse(struct key_preparsed_payload *prep)
@@ -1444,3 +1444,6 @@ index 54d59044a..3ae907e57 100644
  		case LSM_ID_IMA:
  			name = "ima";
  			break;
+-- 
+2.43.0
+
