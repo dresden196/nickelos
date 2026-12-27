@@ -40,8 +40,10 @@ src_install() {
 	insinto /etc/init
 	doins "${FILESDIR}"/init/nickel-gentoo-mount.conf "${FILESDIR}"/init/nickel-gentoo.conf \
 		"${FILESDIR}"/init/nickel-gentoo-setup.conf
-	# Podman's container networks through ChromeOS's firewall (the file says why).
-	doins "${FILESDIR}"/init/nickel-containers-firewall.conf
+	# Network interfaces by kind, for the firewall and the routing table.
+	insinto /lib/udev/rules.d
+	doins "${FILESDIR}"/udev/98-nickel-net-groups.rules
+	insinto /etc/init
 	# Your services under OpenRC (Gentoo's, installed by nickel-unify): its
 	# default runlevel at startup, and what ChromeOS provides for their
 	# dependencies.
@@ -61,4 +63,7 @@ src_install() {
 	doins "${FILESDIR}"/startup/nickel-gentoo-symlink-exceptions.txt
 	insinto /usr/share/cros/startup/fifo_exceptions
 	doins "${FILESDIR}"/startup/nickel-gentoo-fifo-exceptions.txt
+	# Portage's directories in /var.
+	insinto /usr/lib/tmpfiles.d
+	doins "${FILESDIR}"/tmpfiles.d/nickel-gentoo.conf
 }

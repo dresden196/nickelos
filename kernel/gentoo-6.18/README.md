@@ -15,8 +15,9 @@ On that, `patches/` (`git am` them in order):
 
 - `chromeos/`: ChromeOS's kernel config fragments and scripts, which the
   build reads, from ChromiumOS's chromeos-6.12 branch;
-- the ChromiumOS security module (LSM) and its fixes, and two NickelOS
-  patches to it (overlayfs);
+- the ChromiumOS security module (LSM) and its fixes, and four NickelOS
+  patches to it (two for overlayfs; blocked symlinks logged in a line, not a stack trace; memfds and programs on tmpfs mounts may
+  run, as on other distributions);
 - SELinux's PERMISSIVE_DONTAUDIT;
 - `/proc/<pid>/task/<tid>/latency_sensitive`;
 - dm-verity's ChromeOS table format, which ChromeOS's imageloader uses to

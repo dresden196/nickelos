@@ -26,7 +26,8 @@ DEPEND="
 # firmware fetched from Microsoft on first use) and evdi (DisplayLink docks,
 # with DisplayLink's own manager installed on the Gentoo side), and OpenZFS
 # (sys-fs/zfs, its signed modules in sys-fs/zfs-kmod) for pools made on
-# other systems.
+# other systems. nickel-broadcom-wl is Broadcom's own driver for the Wi-Fi of
+# 2012-2015 Macs.
 RDEPEND="
 	!<chromeos-base/gestures-conf-0.0.2
 	chromeos-base/reven-hwdb
@@ -55,6 +56,7 @@ RDEPEND="
 	games-util/steam-devices
 	games-util/xonedo
 	games-util/xpadneo
+	net-wireless/nickel-broadcom-wl
 	media-fonts/google-sans-code
 	media-fonts/google-sans-flex
 	media-sound/sound_card_init
@@ -76,6 +78,9 @@ src_install() {
 	doins "${FILESDIR}"/udev/99-zz-nickel-tun.rules
 
 	# Touchpad gesture configs, copied from chromeos-bsp-reven.
+	insinto /etc/sysctl.d
+	doins "${FILESDIR}"/sysctl/30-nickel-writeback.conf
+
 	insinto /etc/gesture
 	doins "${FILESDIR}"/gesture/*
 

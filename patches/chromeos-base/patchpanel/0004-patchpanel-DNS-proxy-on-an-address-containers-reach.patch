@@ -1,0 +1,53 @@
+From: dresden196 <50474030+dresden196@users.noreply.github.com>
+Subject: [PATCH] patchpanel: DNS proxy on an address containers can reach
+
+resolv.conf names the system DNS proxy, 127.0.0.2. Container software copies
+the host's resolv.conf into containers, but drops loopback servers, which a
+container can't reach, and falls back to 8.8.8.8, which some networks block.
+Give the proxy an address on lo that isn't a loopback one, as its IPv6
+address already isn't: <internal address>, in the range ChromeOS keeps for its
+own networks (<internal address>/23) and outside the subnets it hands out. Then
+containers just ask the system's DNS. dns-proxy listens on the same constant
+(patches/chromeos-base/dns-proxy).
+
+---
+diff -ruN a/patchpanel/address_manager.h b/patchpanel/address_manager.h
+--- a/patchpanel/address_manager.h
++++ b/patchpanel/address_manager.h
+@@ -30,7 +30,11 @@
+     *net_base::IPv6Address::CreateFromString("fd64:ffff::2");
+ const net_base::IPv6Address kDnsProxyDefaultIPv6Address =
+     *net_base::IPv6Address::CreateFromString("fd64:ffff::3");
+-const net_base::IPv4Address kDnsProxySystemIPv4Address(127, 0, 0, 2);
++// NickelOS: not a loopback address. resolv.conf names it, and everything that
++// runs containers copies the host's resolv.conf into them unless its servers
++// are loopback ones, which a container can't reach. On lo (Datapath::Start()),
++// in ChromeOS's own range, outside the subnets handed out (AddressManager).
++const net_base::IPv4Address kDnsProxySystemIPv4Address(100, 115, 93, 53);
+ const net_base::IPv4Address kDnsProxyDefaultIPv4Address(127, 0, 0, 3);
+ 
+ // Responsible for address provisioning for guest networks.
+diff -ruN a/patchpanel/datapath.cc b/patchpanel/datapath.cc
+--- a/patchpanel/datapath.cc
++++ b/patchpanel/datapath.cc
+@@ -335,12 +335,20 @@
+   // Additional loopback interface IPv6 addresses for DNS proxy to listen to.
+   AddIPv6Address(kLoopbackIfname, kDnsProxySystemIPv6Address.ToString());
+   AddIPv6Address(kLoopbackIfname, kDnsProxyDefaultIPv6Address.ToString());
++  // NickelOS: the system proxy's IPv4 address isn't a loopback one
++  // (address_manager.h). Host scope: never a source address for traffic out.
++  process_runner_->ip("addr", "add",
++                      {kDnsProxySystemIPv4Address.ToString() + "/32", "dev",
++                       kLoopbackIfname, "scope", "host"});
+ }
+ 
+ void Datapath::Stop() {
+   // Additional loopback interface IPv6 addresses for DNS proxy to listen to.
+   RemoveIPv6Address(kLoopbackIfname, kDnsProxySystemIPv6Address.ToString());
+   RemoveIPv6Address(kLoopbackIfname, kDnsProxyDefaultIPv6Address.ToString());
++  process_runner_->ip("addr", "del",
++                      {kDnsProxySystemIPv4Address.ToString() + "/32", "dev",
++                       kLoopbackIfname});
+ 
+   // Disable packet forwarding
+   if (!system_->SysNetSet(System::SysNet::kIPv6Forward, "0")) {

@@ -40,4 +40,5 @@ chromeos-base/cros-camera-diagnostics nickel-patches.bashrc
 chromeos-base/power_manager nickel-patches.bashrc
 chromeos-base/resourced nickel-patches.bashrc
 chromeos-base/patchpanel nickel-patches.bashrc
+chromeos-base/dns-proxy nickel-patches.bashrc
 chromeos-base/debugd nickel-patches.bashrc

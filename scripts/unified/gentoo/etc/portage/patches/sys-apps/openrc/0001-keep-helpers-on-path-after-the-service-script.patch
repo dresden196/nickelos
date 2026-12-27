@@ -1,0 +1,40 @@
+From: NickelOS
+Subject: openrc-run, gendepends: keep our helpers on PATH after the service script
+
+k3s's OpenRC script (written for Alpine) sources /etc/environment with
+allexport on. ChromeOS's /etc/environment sets PATH, so the helpers in
+@LIBEXECDIR@/bin were no longer found: "ebegin: not found",
+"service_set_value: not found", "shell_var: not found" (dependencies),
+and k3s never started.
+
+--- a/sh/gendepends.sh.in	2026-12-24 21:11:01.015292974 -0500
++++ b/sh/gendepends.sh.in	2026-12-24 21:11:01.023680729 -0500
+@@ -119,6 +119,11 @@
+ 		fi
+ 
+ 		if . "$_dir/$RC_SVCNAME"; then
++			# As in openrc-run.sh: the script may have set PATH.
++			case ":$PATH:" in
++				*":@LIBEXECDIR@/bin:"*) ;;
++				*) PATH="@LIBEXECDIR@/bin:$PATH"; export PATH ;;
++			esac
+ 			echo "$RC_SVCNAME" >&3
+ 			if [ -n "$supervisor" ] && [ "$supervisor" = s6 ]; then
+ 				need s6-svscan
+--- a/sh/openrc-run.sh.in	2026-12-24 21:10:46.972729813 -0500
++++ b/sh/openrc-run.sh.in	2026-12-24 21:10:46.984915620 -0500
+@@ -292,6 +292,14 @@
+ # Load our script
+ sourcex "$RC_SERVICE"
+ 
++# A script may set PATH itself, k3s's by sourcing /etc/environment, which
++# sets one on ChromeOS: our helpers (ebegin, service_set_value...) must
++# still be found.
++case ":$PATH:" in
++	*":@LIBEXECDIR@/bin:"*) ;;
++	*) PATH="@LIBEXECDIR@/bin:$PATH"; export PATH ;;
++esac
++
+ # Set verbose mode
+ if yesno "${rc_verbose:-$RC_VERBOSE}"; then
+ 	EINFO_VERBOSE=yes

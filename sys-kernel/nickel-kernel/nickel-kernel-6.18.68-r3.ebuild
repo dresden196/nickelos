@@ -12,15 +12,16 @@ EAPI=7
 #     genpatches-6.18-77 base + extras, one commit each, checked against
 #     Gentoo's Manifest: the same sources gentoo-sources-6.18.68 unpacks;
 #   - branch nickel on it: chromeos/ (ChromeOS's config and scripts, which
-#     cros-kernel reads), the ChromiumOS LSM and its fixes, our two LSM
-#     patches (formerly patches/sys-kernel/chromeos-kernel-6_12), SELinux's
+#     cros-kernel reads), the ChromiumOS LSM and its fixes, our LSM
+#     patches (memfds may run; one line per blocked symlink; two for overlayfs, formerly
+#     patches/sys-kernel/chromeos-kernel-6_12), SELinux's
 #     PERMISSIVE_DONTAUDIT, /proc/.../latency_sensitive (resourced writes
 #     it) and dm-verity's ChromeOS table format (imageloader mounts every DLC
 #     with it), each from chromeos-6.12. NTSYNC is upstream since 6.14.
 # NickelOS's config additions stay in profiles/base/bashrc/nickel-kernel.bashrc.
 
-CROS_WORKON_COMMIT="95a1a688e6089b723a271b7047cda23d76f68c8f"
-CROS_WORKON_TREE="008c6da2f4d1f335afe03a9db8769e75771570d1"
+CROS_WORKON_COMMIT="79b68184ccc7f4c225bc97bb58f61b002a39cfc1"
+CROS_WORKON_TREE="2f51445532b917b223709fcaad629b630bdd04b7"
 CROS_WORKON_PROJECT="nickelos/kernel-gentoo"
 CROS_WORKON_LOCALNAME="kernel/gentoo-6.18"
 CROS_WORKON_EGIT_BRANCH="nickel"

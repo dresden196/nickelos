@@ -1,0 +1,53 @@
+From 79b68184ccc7f4c225bc97bb58f61b002a39cfc1 Mon Sep 17 00:00:00 2001
+From: dresden196 <50474030+dresden196@users.noreply.github.com>
+Date: Fri, 25 Dec 2026 22:43:42 +0000
+Subject: [PATCH] CHROMIUM: LSM: one line for a blocked symlink or FIFO, not a
+ stack trace
+
+Each blocked traversal was a WARN(): registers and a call trace, some fifty
+lines, every time. A program that keeps trying writes as fast as the disk
+takes it: 54 GB of /var/log/messages in 25 minutes. Say which path, rate
+limited.
+
+NickelOS patch.
+---
+ security/chromiumos/lsm.c | 16 ++++++++--------
+ 1 file changed, 8 insertions(+), 8 deletions(-)
+
+diff --git a/security/chromiumos/lsm.c b/security/chromiumos/lsm.c
+index da6ec08b3..1aa24b673 100644
+--- a/security/chromiumos/lsm.c
++++ b/security/chromiumos/lsm.c
+@@ -195,10 +195,10 @@ static int chromiumos_security_inode_follow_link(struct dentry *dentry,
+ 		dentry, inode,
+ 		CHROMIUMOS_SYMLINK_TRAVERSAL);
+ 
+-	WARN(policy == CHROMIUMOS_INODE_POLICY_BLOCK,
+-	     "Blocked symlink traversal for path %x:%x:%s (see https://goo.gl/8xICW6 for context and rationale)\n",
+-	     MAJOR(dentry->d_sb->s_dev), MINOR(dentry->d_sb->s_dev),
+-	     dentry_path(dentry, accessed_path, PATH_MAX));
++	if (policy == CHROMIUMOS_INODE_POLICY_BLOCK)
++		pr_warn_ratelimited("Blocked symlink traversal for path %x:%x:%s (see https://goo.gl/8xICW6 for context and rationale)\n",
++		     MAJOR(dentry->d_sb->s_dev), MINOR(dentry->d_sb->s_dev),
++		     dentry_path(dentry, accessed_path, PATH_MAX));
+ 
+ 	return policy == CHROMIUMOS_INODE_POLICY_BLOCK ? -EACCES : 0;
+ }
+@@ -222,10 +222,10 @@ static int chromiumos_security_file_open(struct file *file)
+ 	 * show up in kernel warning reports collected by the crash reporter,
+ 	 * so we have some insight on spurious failures that need addressing.
+ 	 */
+-	WARN(policy == CHROMIUMOS_INODE_POLICY_BLOCK,
+-	     "Blocked fifo access for path %x:%x:%s\n (see https://goo.gl/8xICW6 for context and rationale)\n",
+-	     MAJOR(dentry->d_sb->s_dev), MINOR(dentry->d_sb->s_dev),
+-	     dentry_path(dentry, accessed_path, PATH_MAX));
++	if (policy == CHROMIUMOS_INODE_POLICY_BLOCK)
++		pr_warn_ratelimited("Blocked fifo access for path %x:%x:%s (see https://goo.gl/8xICW6 for context and rationale)\n",
++		     MAJOR(dentry->d_sb->s_dev), MINOR(dentry->d_sb->s_dev),
++		     dentry_path(dentry, accessed_path, PATH_MAX));
+ 
+ 	return policy == CHROMIUMOS_INODE_POLICY_BLOCK ? -EACCES : 0;
+ }
+-- 
+2.43.0
+

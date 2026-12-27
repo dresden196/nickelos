@@ -1,0 +1,135 @@
+From: dresden196 <50474030+dresden196@users.noreply.github.com>
+Subject: [PATCH] startup: symlinks and FIFOs in /var, but not in services' directories
+
+chromeos_startup blocks symlinks and FIFOs in all of /var, with a list of
+exceptions; everything the user's software keeps there needed an entry
+(Portage, container runtimes...). Turn it round: block them in the
+directories ChromeOS's own non-root services own, which the image's
+tmpfiles.d names, so there is no list to keep. Those are the ones where a
+broken-into service could plant a link for root to follow at the next
+startup, which the block is for. Once before tmpfiles.d is applied, for the
+directories that exist, and once after, for the ones it made.
+
+---
+diff -ruN a/init/startup/chromeos_startup.cc b/init/startup/chromeos_startup.cc
+--- a/init/startup/chromeos_startup.cc
++++ b/init/startup/chromeos_startup.cc
+@@ -1196,6 +1196,11 @@
+                                            root_.Append(kVar).value()};
+   TmpfilesConfiguration(tmpfile_args);
+ 
++  // NickelOS: again, for the services' directories tmpfiles just made.
++  if (enable_stateful_security_hardening_) {
++    BlockSymlinkAndFifoInServiceDirs(platform_, root_);
++  }
++
+   MoveToLibDeviceSettings();
+ 
+   MaybeRunUefiStartup(*UefiDelegate::Create(platform_, root_));
+diff -ruN a/init/startup/security_manager.cc b/init/startup/security_manager.cc
+--- a/init/startup/security_manager.cc
++++ b/init/startup/security_manager.cc
+@@ -10,6 +10,7 @@
+ 
+ #include <iostream>
+ #include <memory>
++#include <set>
+ #include <string>
+ #include <vector>
+ 
+@@ -51,6 +52,7 @@
+     "usr/share/cros/startup/symlink_exceptions";
+ constexpr char kFifoExceptionsDir[] = "usr/share/cros/startup/fifo_exceptions";
+ constexpr char kVar[] = "var";
++constexpr char kTmpfilesDir[] = "usr/lib/tmpfiles.d";
+ 
+ constexpr std::array<const char*, 2> kBlkCryptoPassthroughExceptions = {
+     "mnt/stateful_partition/unencrypted",
+@@ -326,6 +328,58 @@
+   }
+ }
+ 
++// NickelOS: see security_manager.h.
++void BlockSymlinkAndFifoInServiceDirs(libstorage::Platform* platform,
++                                      const base::FilePath& root) {
++  const base::FilePath var = root.Append(kVar);
++  std::set<base::FilePath> dirs;
++  std::unique_ptr<libstorage::FileEnumerator> iter(
++      platform->GetFileEnumerator(root.Append(kTmpfilesDir), false,
++                                  base::FileEnumerator::FileType::FILES));
++  for (base::FilePath file = iter->Next(); !file.empty();
++       file = iter->Next()) {
++    std::string contents;
++    if (!platform->ReadFileToString(file, &contents)) {
++      PLOG(WARNING) << "Can't read " << file.value();
++      continue;
++    }
++    for (const auto& line :
++         base::SplitString(contents, "\n", base::TRIM_WHITESPACE,
++                           base::SPLIT_WANT_NONEMPTY)) {
++      // Type Path Mode User Group Age Argument
++      const auto f = base::SplitString(line, base::kWhitespaceASCII,
++                                       base::TRIM_WHITESPACE,
++                                       base::SPLIT_WANT_NONEMPTY);
++      if (f.size() < 4 || (f[0][0] != 'd' && f[0][0] != 'D') ||
++          !base::StartsWith(f[1], "/") || f[3] == "root" || f[3] == "0" ||
++          f[3] == "-") {
++        continue;
++      }
++      // Gentoo's own in the image, not services: Portage's build and cache
++      // directories, where links are a matter of course, and man-db's.
++      if (f[3] == "portage" || f[3] == "man") {
++        continue;
++      }
++      const base::FilePath dir =
++          root.Append(f[1].substr(1)).StripTrailingSeparators();
++      if (!var.IsParent(dir)) {
++        continue;
++      }
++      bool excepted = false;
++      for (auto e : kSymlinkExceptions) {
++        excepted |= dir == root.Append(e) || root.Append(e).IsParent(dir);
++      }
++      if (!excepted && platform->DirectoryExists(dir) &&
++          !platform->IsLink(dir)) {
++        dirs.insert(dir);
++      }
++    }
++  }
++  for (const auto& dir : dirs) {
++    BlockSymlinkAndFifo(platform, root, dir.value());
++  }
++}
++
+ // Set up symlink traversal and FIFO blocking policy, and project
+ // specific symlink and FIFO exceptions.
+ void ConfigureFilesystemExceptions(libstorage::Platform* platform,
+@@ -334,7 +388,11 @@
+   // reside on a separate file system than /mnt/stateful_partition. Block
+   // symlink traversal and opening of FIFOs by default, but allow exceptions
+   // in the few instances where they are used intentionally.
+-  BlockSymlinkAndFifo(platform, root, root.Append(kVar).value());
++  // NickelOS: not all of /var, where the user's software keeps symlinks as on
++  // other distributions, but the directories in it that ChromeOS's services
++  // own. A service that isn't root could plant a symlink or a FIFO there for
++  // root to follow at the next startup.
++  BlockSymlinkAndFifoInServiceDirs(platform, root);
+   SymlinkExceptions(platform, root);
+ 
+   // Set up blk-crypto passthrough directories for the unencrypted directory
+diff -ruN a/init/startup/security_manager.h b/init/startup/security_manager.h
+--- a/init/startup/security_manager.h
++++ b/init/startup/security_manager.h
+@@ -58,6 +58,12 @@
+                                                 const base::FilePath& root,
+                                                 const std::string& path));
+ 
++// NickelOS: block symlink traversal and FIFOs in the directories under /var
++// that the image's tmpfiles.d gives to a user other than root (the ones that
++// exist), except where kSymlinkExceptions allows them.
++void BlockSymlinkAndFifoInServiceDirs(libstorage::Platform* platform,
++                                      const base::FilePath& root);
++
+ // Set up symlink traversal, FIFO blocking policy, and project specific
+ // symlink and FIFO exceptions.
+ void ConfigureFilesystemExceptions(libstorage::Platform* platform,

@@ -17,16 +17,20 @@ src-root: the ChromiumOS source root (for the existing license directories),
     e.g. /srv/nickel/src
 modules-dir: the board kernel's modules, e.g.
     /srv/nickel/src/out/build/nickel/lib/modules/6.18.65-g<commit>. Every
-    firmware file its GPU drivers (amdgpu, radeon, i915, xe) can load is
-    added to Flex's selection: Flex's image predates newer GPUs (Strix Point,
-    RDNA 3 and 4, Lunar Lake), and a GPU without its firmware shows nothing
-    past the splash (release-bugs 47). Give it on every run.
+    firmware file any of its drivers names (MODULE_FIRMWARE) is added to
+    Flex's selection, as far as upstream has it: Flex's image is a list of
+    the hardware Google tested, and other distributions ship all of
+    linux-firmware (release-bugs 47, a GPU without its firmware shows nothing
+    past the splash; 63, everything else). Users can't add a file themselves
+    (LoadPin). Give it on every run. nickel-build-stock stops when a driver
+    names a file that upstream has and the image doesn't: run this again.
 
 Writes:
     sys-kernel/linux-firmware-nickel/files/firmware.list
     the LICENSE block of the ebuild (between the GENERATED markers)
     licenses/<name> for licenses the tree does not already carry
 """
+import fnmatch
 import glob
 import os
 import re
@@ -49,19 +53,26 @@ subprocess.run([os.path.join(upstream, "copy-firmware.sh"), stage], cwd=upstream
 # 1. Selection: Flex's set minus what the board's own packages install, minus
 #    what upstream does not carry, closed over symlinks.
 want = [l.rstrip("\n") for l in open(flex_list) if l.strip()]
-# The GPU drivers' own list (MODULE_FIRMWARE), from the kernel we ship.
-gpu = set()
+# The drivers' own lists (MODULE_FIRMWARE), from the kernel we ship. Some
+# name a pattern (brcmfmac: a file per board).
 if modules:
-    for drv in ("amdgpu", "radeon", "i915", "xe"):
-        ko = glob.glob(os.path.join(modules, "kernel", "**", drv + ".ko*"), recursive=True)
-        if not ko:
-            sys.exit(f"no {drv}.ko under {modules}")
-        out = subprocess.run(["modinfo", "-F", "firmware", ko[0]], check=True,
+    kos = glob.glob(os.path.join(modules, "**", "*.ko*"), recursive=True)
+    if not any(os.path.basename(k).startswith("amdgpu.ko") for k in kos):
+        sys.exit(f"no kernel modules under {modules}")
+    named = set()
+    for i in range(0, len(kos), 200):
+        out = subprocess.run(["modinfo", "-F", "firmware"] + kos[i:i + 200], check=True,
                              capture_output=True, text=True).stdout
-        gpu.update(l.strip() for l in out.splitlines() if l.strip())
-    want += sorted(gpu - set(want))
+        named.update(l.strip() for l in out.splitlines() if l.strip())
+    everything = [os.path.relpath(os.path.join(r, n), stage)
+                  for r, ds, fs in os.walk(stage) for n in fs + ds
+                  if n in fs or os.path.islink(os.path.join(r, n))]
+    for pattern in [n for n in named if "*" in n]:
+        named.discard(pattern)
+        named.update(fnmatch.filter(everything, pattern))
+    want += sorted(named - set(want))
 else:
-    print("no modules-dir: Flex's selection only (newer GPUs get no firmware)", file=sys.stderr)
+    print("no modules-dir: Flex's selection only", file=sys.stderr)
 # Whole upstream directories, for what drivers load by names no module lists:
 # intel/avs, the audio DSP firmware and topologies of Apollo Lake
 # Chromebooks (2 MB; the topologies are named per board at runtime).
@@ -90,11 +101,32 @@ if not any(o for o in owned):
     sys.exit(f"no firmware package CONTENTS under {sysroot}; emerge them first")
 
 present = lambda p: os.path.lexists(os.path.join(stage, p))
+
+
+def through_links(p):
+    """P, and where a directory in its path is a link (NVIDIA's chips share a
+    family's firmware that way), the links and the real path instead: copied
+    through the link, every chip got its own 50 MB (16883.39.9 ran out of
+    room)."""
+    parts, at, links = p.split("/"), "", set()
+    for i, part in enumerate(parts):
+        q = os.path.normpath(os.path.join(at, part))
+        while i < len(parts) - 1 and os.path.islink(os.path.join(stage, q)):
+            links.add(q)
+            q = os.path.normpath(os.path.join(os.path.dirname(q),
+                                              os.readlink(os.path.join(stage, q))))
+        at = q
+    return links | {at}
+
+
 sel, missing = set(), []
 for p in want:
     if p in owned:
         continue
-    (sel.add(p) if present(p) else missing.append(p))
+    if present(p):
+        sel |= through_links(p)
+    else:
+        missing.append(p)
 changed = True
 while changed:
     changed = False
@@ -102,10 +134,13 @@ while changed:
         full = os.path.join(stage, p)
         if os.path.islink(full):
             t = os.path.normpath(os.path.join(os.path.dirname(p), os.readlink(full)))
-            if t not in sel and t not in owned:
+            if os.path.isdir(os.path.join(stage, t)):
+                continue  # what is wanted from it is listed by its real path
+            new = through_links(t) - sel - owned
+            if new:
                 if not present(t):
                     sys.exit(f"link {p} -> {t}: target missing upstream")
-                sel.add(t)
+                sel |= new
                 changed = True
 
 with open(os.path.join(pkgdir, "files", "firmware.list"), "w") as f:

@@ -1,0 +1,213 @@
+From: dresden196 <50474030+dresden196@users.noreply.github.com>
+Subject: [PATCH] patchpanel: show a default route in the main routing table
+
+ChromeOS keeps each network's routes in a table of its own and none in the
+main one, so /proc/net/route has no default route. Software from other
+distributions takes this computer's address and interface from there: k3s and
+kubeadm stop with "no default routes found".
+
+Put the primary physical network's default route in the main table too, with
+a metric behind anybody else's, and route nothing by it. The rule at 1000
+looks the main table up before the other networks' rules: it now takes any
+route there but a default one, then (next rule) a default one too unless it
+leaves through a real network device (interface group 20041, from udev:
+nickel-gentoo's 98-nickel-net-groups.rules). A default route that a VPN
+client puts in the main table, through its tunnel, is followed as before.
+
+---
+diff -ruN a/patchpanel/network/network_applier.cc b/patchpanel/network/network_applier.cc
+--- a/patchpanel/network/network_applier.cc
++++ b/patchpanel/network/network_applier.cc
+@@ -9,8 +9,12 @@
+ #include <utility>
+ #include <vector>
+ 
++#include <base/files/file_path.h>
++#include <base/files/file_util.h>
+ #include <base/logging.h>
+ #include <base/memory/ptr_util.h>
++#include <base/strings/string_number_conversions.h>
++#include <base/strings/string_util.h>
+ #include <chromeos/net-base/ip_address.h>
+ #include <chromeos/net-base/ipv4_address.h>
+ #include <chromeos/net-base/network_priority.h>
+@@ -82,6 +86,22 @@
+ constexpr uint32_t kCatchallPriority =
+     RoutingPolicyService::kRulePriorityMain - 1;
+ 
++// NickelOS: the interface group of real network devices, given by udev
++// (98-nickel-net-groups.rules, chromeos-base/nickel-gentoo).
++constexpr uint32_t kUplinkIfgroup = 20041;
++
++bool IsInUplinkIfgroup(const std::string& interface_name) {
++  std::string group;
++  unsigned int value;
++  return base::ReadFileToString(base::FilePath("/sys/class/net")
++                                    .Append(interface_name)
++                                    .Append("netdev_group"),
++                                &group) &&
++         base::StringToUint(
++             base::TrimWhitespaceASCII(group, base::TRIM_ALL), &value) &&
++         value == kUplinkIfgroup;
++}
++
+ }  // namespace
+ 
+ NetworkApplier::NetworkApplier()
+@@ -121,6 +141,7 @@
+ }
+ 
+ void NetworkApplier::Clear(int interface_index) {
++  routing_table_->PublishDefaultRoute(interface_index, std::nullopt);
+   rule_table_->FlushRules(interface_index);
+   routing_table_->FlushRoutes(interface_index);
+   routing_table_->FlushRoutesWithTag(interface_index,
+@@ -196,9 +217,21 @@
+     // changes, but since the rule itself is identical, there will only be one
+     // instance added into kernel.
+     for (const auto family : net_base::kIPFamilies) {
++      // NickelOS: the main table also shows a default route
++      // (PublishDefaultRoute()), for programs that expect one there. Nothing
++      // may be routed by it: it would come before the rules of the other
++      // networks below. So: any route of the main table but a default one,
++      // then a default one too unless it leaves through a real network device.
++      // The default route a VPN client puts there, through its tunnel, is
++      // followed as before.
+       auto main_table_rule = RoutingPolicyEntry(family);
+-      main_table_rule.priority = kPhysicalPriorityOffset;
++      main_table_rule.priority = kPhysicalPriorityOffset - 1;
+       main_table_rule.table = RT_TABLE_MAIN;
++      main_table_rule.suppress_prefixlen = 0;
++      rule_table_->AddRule(-1, main_table_rule);
++      main_table_rule.priority = kPhysicalPriorityOffset;
++      main_table_rule.suppress_prefixlen = std::nullopt;
++      main_table_rule.suppress_ifgroup = kUplinkIfgroup;
+       rule_table_->AddRule(-1, main_table_rule);
+     }
+     // Add a default routing rule to use the primary interface if there is
+@@ -539,6 +572,15 @@
+     ApplyRoutingPolicy(interface_index, interface_name, technology, priority,
+                        all_addresses, rfc3442_dsts);
+   }
++  if (area & (Area::kIPv4Route | Area::kRoutingPolicy)) {
++    // Only where the rules above pass over it.
++    std::optional<net_base::IPAddress> published = std::nullopt;
++    if (priority.is_primary_physical && technology != Technology::kVPN &&
++        network_config.ipv4_gateway && IsInUplinkIfgroup(interface_name)) {
++      published = net_base::IPAddress(*network_config.ipv4_gateway);
++    }
++    routing_table_->PublishDefaultRoute(interface_index, published);
++  }
+   if (area & Area::kDNS) {
+     ApplyDNS(priority, network_config.dns_servers,
+              network_config.dns_search_domains);
+diff -ruN a/patchpanel/network/routing_policy_service.cc b/patchpanel/network/routing_policy_service.cc
+--- a/patchpanel/network/routing_policy_service.cc
++++ b/patchpanel/network/routing_policy_service.cc
+@@ -241,6 +241,16 @@
+         FRA_OIFNAME,
+         net_base::byte_utils::StringToCStringBytes(*entry.oif_name));
+   }
++  if (entry.suppress_prefixlen.has_value()) {
++    message->SetAttribute(
++        FRA_SUPPRESS_PREFIXLEN,
++        net_base::byte_utils::ToBytes<uint32_t>(*entry.suppress_prefixlen));
++  }
++  if (entry.suppress_ifgroup.has_value()) {
++    message->SetAttribute(
++        FRA_SUPPRESS_IFGROUP,
++        net_base::byte_utils::ToBytes<uint32_t>(*entry.suppress_ifgroup));
++  }
+   if (!entry.dst.address().IsZero()) {
+     message->SetAttribute(FRA_DST, entry.dst.address().ToBytes());
+   }
+@@ -315,6 +325,8 @@
+             uid_range == b.uid_range &&
+             iif_name == b.iif_name &&
+             oif_name == b.oif_name &&
++            suppress_prefixlen == b.suppress_prefixlen &&
++            suppress_ifgroup == b.suppress_ifgroup &&
+             invert_rule == b.invert_rule);
+ }
+ // clang-format on
+diff -ruN a/patchpanel/network/routing_policy_service.h b/patchpanel/network/routing_policy_service.h
+--- a/patchpanel/network/routing_policy_service.h
++++ b/patchpanel/network/routing_policy_service.h
+@@ -53,6 +53,11 @@
+   std::optional<fib_rule_uid_range> uid_range;
+   std::optional<std::string> iif_name;
+   std::optional<std::string> oif_name;
++  // NickelOS: take no route from |table| with a prefix this short or shorter
++  // (0: no default route), or through an interface of this group; lookup goes
++  // on with the next rule.
++  std::optional<uint32_t> suppress_prefixlen;
++  std::optional<uint32_t> suppress_ifgroup;
+ 
+   bool invert_rule = false;
+ };
+diff -ruN a/patchpanel/network/routing_table.cc b/patchpanel/network/routing_table.cc
+--- a/patchpanel/network/routing_table.cc
++++ b/patchpanel/network/routing_table.cc
+@@ -205,6 +205,26 @@
+   tables_.erase(interface_index);
+ }
+ 
++void RoutingTable::PublishDefaultRoute(
++    int interface_index, const std::optional<net_base::IPAddress>& gateway) {
++  if (published_ && (gateway || published_->first == interface_index)) {
++    // The kernel may have dropped it already, with the link.
++    RemoveRouteFromKernelTable(published_->first, published_->second);
++    published_ = std::nullopt;
++  }
++  if (!gateway) {
++    return;
++  }
++  auto entry = RoutingTableEntry(net_base::IPFamily::kIPv4);
++  entry.gateway = *gateway;
++  // Behind any default route somebody else puts in the main table.
++  entry.metric = kPublishedRouteMetric;
++  entry.table = RT_TABLE_MAIN;
++  if (AddRouteToKernelTable(interface_index, entry)) {
++    published_ = {interface_index, entry};
++  }
++}
++
+ bool RoutingTable::AddRouteToKernelTable(int interface_index,
+                                          const RoutingTableEntry& entry) {
+   VLOG(2) << __func__ << ": " << " index " << interface_index << " " << entry;
+diff -ruN a/patchpanel/network/routing_table.h b/patchpanel/network/routing_table.h
+--- a/patchpanel/network/routing_table.h
++++ b/patchpanel/network/routing_table.h
+@@ -5,6 +5,8 @@
+ #ifndef PATCHPANEL_NETWORK_ROUTING_TABLE_H_
+ #define PATCHPANEL_NETWORK_ROUTING_TABLE_H_
+ 
++#include <utility>
++#include <optional>
+ #include <memory>
+ #include <set>
+ #include <string>
+@@ -90,6 +92,13 @@
+   // Reset local state for this interface.
+   virtual void ResetTable(int interface_index);
+ 
++  // NickelOS: shows |gateway| of |interface_index| as the IPv4 default route in
++  // the main table, for programs that look for one there (network_applier.cc
++  // says why nothing is routed by it). One at a time: a new one takes the
++  // place of the last. nullopt takes away |interface_index|'s, if it's shown.
++  virtual void PublishDefaultRoute(
++      int interface_index, const std::optional<net_base::IPAddress>& gateway);
++
+   static uint32_t GetInterfaceTableId(int interface_index);
+ 
+  private:
+@@ -120,6 +129,9 @@
+ 
+   RouteTables tables_;
+ 
++  static constexpr uint32_t kPublishedRouteMetric = 4000000000;
++  std::optional<std::pair<int, RoutingTableEntry>> published_;
++
+   // Cache singleton pointer for performance and test purposes.
+   net_base::RTNLHandler* rtnl_handler_;
+ };

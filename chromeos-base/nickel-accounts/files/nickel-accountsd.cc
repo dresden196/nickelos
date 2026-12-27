@@ -19,7 +19,8 @@
 // Each user also gets subordinate uids and gids (/etc/subuid, /etc/subgid):
 // 65536 of each, the first user's at 100000 as useradd would hand them out
 // (login.defs), placed by uid so they never move or overlap. Rootless
-// containers (Podman) map their users there.
+// containers (Podman) map their users there. root gets a range above all
+// of them (kRootFirstSubId: Incus, LXD).
 //
 // Each user gets a group of their own (gid = uid), membership in every group
 // chronos belongs to (Chrome runs as the user; those groups grant it the
@@ -52,6 +53,7 @@
 #include <fcntl.h>
 #include <gio/gio.h>
 #include <glib.h>
+#include <shadow.h>
 #include <sys/stat.h>
 #include <syslog.h>
 #include <time.h>
@@ -70,12 +72,23 @@
 #include <string>
 #include <vector>
 
+#include "account-merge.h"
+
 namespace {
 
 constexpr char kDbDir[] = "/var/lib/nickel/accounts";
 constexpr char kUsersFile[] = "/var/lib/nickel/accounts/users";
 constexpr char kShadowFile[] = "/var/lib/nickel/accounts/shadow";
 constexpr char kRunDir[] = "/run/nickel/accounts";
+// The files nickel-accountsd keeps, and what they held when it last wrote
+// them (account-merge.h: what differs since is somebody else's change).
+constexpr const char* kFiles[] = {"passwd", "group", "shadow", "subuid",
+                                  "subgid"};
+constexpr char kLastDir[] = "/var/lib/nickel/accounts/last";
+// Made by nickel-accounts-setup when /etc can be written (Gentoo's layer):
+// /etc/passwd and the others are plain files there, which usermod and an
+// editor can replace. Without it they are bind mounts of kRunDir's.
+constexpr char kPlainFiles[] = "/run/nickel/accounts/plain";
 
 constexpr uid_t kFirstUid = 5000;
 constexpr uid_t kLastUid = 5999;
@@ -84,6 +97,16 @@ constexpr uid_t kChronosUid = 1000;
 // SUB_UID_COUNT, a block per uid from kFirstUid on.
 constexpr uint64_t kFirstSubId = 100000;
 constexpr uint64_t kSubIdCount = 65536;
+// root's, for containers that root's daemons map (Incus and LXD need one;
+// Gentoo's docs have you add it by hand, and these files are rewritten):
+// Incus's usual billion, above every user's block (the last ends at
+// 100000 + 1000 * 65536 = 65636000), so root's containers never share ids
+// with a user's rootless ones. An image's own root line wins.
+constexpr uint64_t kRootFirstSubId = 100000000;
+constexpr uint64_t kRootSubIdCount = 1000000000;
+static_assert(kFirstSubId + uint64_t(kLastUid - kFirstUid + 1) * kSubIdCount <=
+                  kRootFirstSubId,
+              "root's subordinate ids overlap a user's");
 constexpr char kChronos[] = "chronos";
 constexpr char kWheel[] = "wheel";
 constexpr char kCamera[] = "camera";
@@ -240,11 +263,11 @@ bool SaveDb(const std::vector<User>& users,
          WriteAtomically(kShadowFile, s.str(), 0600);
 }
 
-// Builds the merged passwd/group/shadow and writes them to kRunDir. The
-// image's own files are read from kRunDir/*.base.
-bool Merge(bool create) {
+// What /etc/passwd, group, shadow, subuid and subgid hold as far as NickelOS
+// goes: the image's lines and Gentoo's (kRunDir/*.base) and the people in
+// |users|.
+std::map<std::string, nickel::Lines> Generate(const std::vector<User>& users) {
   const std::string run = kRunDir;
-  auto users = LoadUsers();
   auto hashes = LoadShadow();
   long days = time(nullptr) / 86400;
 
@@ -295,35 +318,148 @@ bool Merge(bool create) {
            << ':' << days << ":0:99999:7:::\n";
   }
 
-  // Subordinate ids: only for rootless containers, so a failure here never
-  // fails an account change (and an image without the files has none).
+  std::map<std::string, nickel::Lines> gen;
+  auto lines = [](const std::ostringstream& s) {
+    nickel::Lines l;
+    std::istringstream in(s.str());
+    for (std::string line; std::getline(in, line);) {
+      l.push_back(line);
+    }
+    return l;
+  };
+  gen["passwd"] = lines(passwd);
+  gen["group"] = lines(group);
+  gen["shadow"] = lines(shadow);
+
   for (const char* file : {"subuid", "subgid"}) {
     std::ostringstream sub;
+    bool root = false;
     for (const auto& line : ReadLines(run + "/" + file + ".base")) {
       sub << line << '\n';
+      root = root || line.rfind("root:", 0) == 0;
+    }
+    if (!root) {
+      sub << "root:" << kRootFirstSubId << ':' << kRootSubIdCount << '\n';
     }
     for (const auto& user : users) {
       sub << user.name << ':'
           << kFirstSubId + uint64_t(user.uid - kFirstUid) * kSubIdCount << ':'
           << kSubIdCount << '\n';
     }
-    std::string path = run + "/" + file;
-    bool ok = create ? WriteAtomically(path, sub.str(), 0644)
-                     : access(path.c_str(), F_OK) != 0 ||
-                           WriteInPlace(path, sub.str());
-    if (!ok) {
-      NICKEL_WARN("cannot write %s", path.c_str());
+    gen[file] = lines(sub);
+  }
+  return gen;
+}
+
+std::string Text(const nickel::Lines& lines) {
+  std::string s;
+  for (const auto& l : lines) {
+    s += l + '\n';
+  }
+  return s;
+}
+
+mode_t ModeOf(const std::string& file) {
+  // shadow holds the accounts' hashes.
+  return file == "shadow" ? 0600 : 0644;
+}
+
+// /etc's plain files: generated, with what others changed in them kept.
+// |etc|: /etc, or at boot the layer's etc before it is mounted over it.
+bool MergePlain(const std::string& etc,
+                const std::vector<User>& users,
+                const std::map<std::string, nickel::Lines>& gen) {
+  // The lock useradd, usermod and passwd take. Without it (15 seconds) go on:
+  // an account change must not fail for somebody's forgotten editor.
+  // At boot nobody else is there yet, and /etc can't be written.
+  const bool live = etc == "/etc";
+  const bool locked = live && lckpwdf() == 0;
+  if (live && !locked) {
+    NICKEL_WARN("/etc/.pwd.lock is held; writing the account files anyway");
+  }
+  std::map<std::string, nickel::Lines> last, now, out;
+  for (const char* file : kFiles) {
+    last[file] = ReadLines(std::string(kLastDir) + "/" + file);
+    now[file] = ReadLines(etc + "/" + file);
+    // A write the power cut short left it empty or without its first account
+    // (root, which nothing removes): what it was to be, then.
+    const std::string first = last[file].empty() ? "" : nickel::Fields(last[file][0])[0];
+    if (!first.empty() &&
+        std::none_of(now[file].begin(), now[file].end(), [&](const auto& l) {
+          return nickel::Fields(l)[0] == first;
+        })) {
+      NICKEL_WARN("%s/%s is damaged; taking the copy of it", etc.c_str(),
+                  file);
+      now[file] = ReadLines(std::string(kLastDir) + "/" + file + ".whole");
     }
   }
-
-  if (create) {
-    return WriteAtomically(run + "/passwd", passwd.str(), 0644) &&
-           WriteAtomically(run + "/group", group.str(), 0644) &&
-           WriteAtomically(run + "/shadow", shadow.str(), 0600);
+  std::set<std::string> people, names;
+  for (const auto& user : users) {
+    people.insert(user.name);
   }
-  return WriteInPlace(run + "/passwd", passwd.str()) &&
-         WriteInPlace(run + "/group", group.str()) &&
-         WriteInPlace(run + "/shadow", shadow.str());
+  out["passwd"] = nickel::MergePasswd(gen.at("passwd"), last["passwd"],
+                                      now["passwd"], people);
+  for (const auto& line : out["passwd"]) {
+    names.insert(nickel::Fields(line)[0]);
+  }
+  out["group"] =
+      nickel::MergeGroup(gen.at("group"), last["group"], now["group"], names);
+  out["shadow"] = nickel::MergeShadow(gen.at("shadow"), last["shadow"],
+                                      now["shadow"], people, names);
+  for (const char* file : {"subuid", "subgid"}) {
+    out[file] = nickel::MergeSubIds(gen.at(file), last[file], now[file]);
+  }
+  bool ok = g_mkdir_with_parents(kLastDir, 0700) == 0;
+  for (const char* file : kFiles) {
+    const std::string path = etc + "/" + file;
+    // In place: services with the file bound into a sandbox of their own see
+    // it, and it keeps its label.
+    if (access(path.c_str(), F_OK) != 0 && std::string(file).rfind("sub", 0) == 0) {
+      continue;  // not every image has these
+    }
+    WriteAtomically(std::string(kLastDir) + "/" + file + ".whole",
+                    Text(out[file]), ModeOf(file));
+    if (!WriteInPlace(path, Text(out[file])) ||
+        chmod(path.c_str(), ModeOf(file)) != 0) {
+      NICKEL_WARN("cannot write %s", path.c_str());
+      // Subordinate ids are for containers only: no reason to fail an account.
+      ok = ok && std::string(file).rfind("sub", 0) == 0;
+      continue;  // and keep last as it was, so nothing kept is forgotten
+    }
+    if (!WriteAtomically(std::string(kLastDir) + "/" + file,
+                         Text(gen.at(file)), ModeOf(file))) {
+      NICKEL_WARN("cannot write %s/%s", kLastDir, file);
+      ok = false;
+    }
+  }
+  if (locked) {
+    ulckpwdf();
+  }
+  return ok;
+}
+
+// Writes the account files: /etc's, or kRunDir's where those are bind-mounted
+// over /etc's (|create|: before they are).
+bool Merge(bool create) {
+  const auto users = LoadUsers();
+  const auto gen = Generate(users);
+  if (access(kPlainFiles, F_OK) == 0) {
+    return MergePlain("/etc", users, gen);
+  }
+  bool ok = true;
+  for (const char* file : kFiles) {
+    const std::string path = std::string(kRunDir) + "/" + file;
+    const bool sub = std::string(file).rfind("sub", 0) == 0;
+    if (!create && sub && access(path.c_str(), F_OK) != 0) {
+      continue;
+    }
+    if (!(create ? WriteAtomically(path, Text(gen.at(file)), ModeOf(file))
+                 : WriteInPlace(path, Text(gen.at(file))))) {
+      NICKEL_WARN("cannot write %s", path.c_str());
+      ok = ok && sub;
+    }
+  }
+  return ok;
 }
 
 std::set<std::string> BaseNames(const std::string& file, uid_t* max_id) {
@@ -463,6 +599,17 @@ void HandleCreateUser(GDBusMethodInvocation* invocation, GVariant* params) {
   uid_t max_id = 0;
   auto taken = BaseNames("passwd.base", nullptr);
   auto taken_groups = BaseNames("group.base", nullptr);
+  // And the ones somebody added with useradd or groupadd.
+  std::set<std::string> ids;
+  for (const char* file : {"/etc/passwd", "/etc/group"}) {
+    for (const auto& line : ReadLines(file)) {
+      const auto f = nickel::Fields(line);
+      (std::string(file) == "/etc/passwd" ? taken : taken_groups).insert(f[0]);
+      if (f.size() > 2) {
+        ids.insert(f[2]);
+      }
+    }
+  }
   auto users = LoadUsers();
   for (const auto& user : users) {
     taken.insert(user.name);
@@ -473,6 +620,9 @@ void HandleCreateUser(GDBusMethodInvocation* invocation, GVariant* params) {
                        "username is taken");
   }
   uid_t uid = std::max(kFirstUid, max_id + 1);
+  while (ids.count(std::to_string(uid))) {
+    ++uid;
+  }
   if (uid > kLastUid) {
     return ReturnError(invocation, G_DBUS_ERROR_LIMITS_EXCEEDED,
                        "no free user ids");
@@ -717,6 +867,11 @@ void OnNameLost(GDBusConnection*, const gchar* name, gpointer loop) {
 
 int main(int argc, char** argv) {
   openlog("nickel-accountsd", LOG_PID, LOG_AUTHPRIV);
+  // Boot, Gentoo's layer: into DIR, which goes over /etc after this.
+  if (argc == 3 && g_strcmp0(argv[1], "--merge-into") == 0) {
+    const auto users = LoadUsers();
+    return MergePlain(argv[2], users, Generate(users)) ? 0 : 1;
+  }
   if (argc == 2 && g_strcmp0(argv[1], "--merge") == 0) {
     if (!Merge(true)) {
       NICKEL_WARN("cannot write the merged account files");

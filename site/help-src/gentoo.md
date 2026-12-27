@@ -132,9 +132,94 @@ For 32-bit programs, `nickel-gentoo gpu` downloads NVIDIA's 32-bit libraries for
 
 Don't emerge `x11-drivers/nvidia-drivers`. The driver is the system's job.
 
+## Containers: Podman, Docker, Kubernetes
+
+Podman, Docker, Kubernetes, nerdctl and Incus come from Gentoo (or their own installers) and run as they do on other distributions. What they need from the system comes with NickelOS: cgroups v2, the kernel features they use, and a way through ChromeOS's firewall for their networks.
+
+### Podman
+
+```
+sudo emerge --ask app-containers/podman
+podman run --rm -it docker.io/library/alpine
+```
+
+That works rootless, as you, with nothing to set up: your account has its subordinate IDs, and containers reach the network through pasta. `sudo podman` runs rootful containers on Podman's own network, with published ports open to your network as on other distributions.
+
+### Docker
+
+```
+sudo emerge --ask app-containers/docker app-containers/docker-cli app-containers/docker-buildx app-containers/docker-compose
+sudo rc-service docker start
+```
+
+`sudo rc-update add docker default` starts it at every startup. `docker-buildx` gives `docker build` BuildKit; without it, Docker falls back to its old builder.
+
+To use `docker` without `sudo`, add yourself to its group, then sign out and back in:
+
+```
+sudo usermod -aG docker $USER
+```
+
+Being in the `docker` group is the same as being root without a password, which is why it isn't the default.
+
+Containers on Docker's default network (`docker run`, `docker build`) look names up through the same DNS as the rest of the system, so they work on networks that block public DNS servers. Docker's own networks (`docker network create`, Compose) use Docker's resolver, which asks the system's.
+
+### Kubernetes
+
+[kind](https://kind.sigs.k8s.io/) runs a cluster in Docker containers and needs nothing else: install its release binary into `/usr/local/bin`, then `kind create cluster`.
+
+[k3s](https://k3s.io/) runs on NickelOS itself, from its own install script, as an OpenRC service:
+
+```
+curl -sfL https://get.k3s.io | sh -
+sudo k3s kubectl get nodes
+```
+
+The script adds k3s to the default runlevel, so it starts at every startup; `sudo rc-update del k3s default` stops that.
+
+Pods resolve names through the same DNS as the rest of the system, and NodePort services answer on your addresses.
+
+Gentoo's own packages (`sudo emerge --ask sys-cluster/kubeadm sys-cluster/kubelet sys-cluster/kubectl`, with containerd) set up a cluster with `kubeadm init` as Kubernetes' documentation describes, for more than one computer or to follow upstream closely. As elsewhere, kubelet needs its options in `/etc/conf.d/kubelet`, and `failSwapOn: false` if swap stays on (NickelOS has compressed swap in memory).
+
+### containerd and nerdctl
+
+containerd, which Docker runs on, also runs containers by itself, through [nerdctl](https://github.com/containerd/nerdctl), a command line like Docker's. nerdctl is still in testing in Gentoo, so accept its keyword first:
+
+```
+echo 'app-containers/nerdctl ~amd64' | sudo tee /etc/portage/package.accept_keywords/nerdctl
+sudo emerge --ask app-containers/nerdctl app-containers/cni-plugins
+sudo rc-service containerd start
+sudo nerdctl run --rm -it docker.io/library/alpine
+```
+
+If Docker is installed, containerd is already running. nerdctl's default network and the networks you create look names up through the same DNS as the rest of the system; volumes and published ports work as with Docker.
+
+### Incus and LXC
+
+[Incus](https://linuxcontainers.org/incus/) runs whole-system containers (and manages their network and storage):
+
+```
+sudo emerge --ask app-containers/incus
+sudo rc-service incus start
+sudo incus admin init --minimal
+sudo usermod -aG incus-admin $USER
+```
+
+Sign out and back in, then `incus launch images:debian/13 first` and `incus shell first`. `sudo rc-update add incus default` starts it at every startup.
+
+Gentoo's guide has you give root subordinate IDs in `/etc/subuid` and `/etc/subgid` first: NickelOS already has. Incus runs on NickelOS's own LXC, the one Android apps use; Gentoo's LXC stays masked. Containers get their addresses from Incus's network (`incusbr0`) and reach yours and the internet.
+
+Plain LXC works too: `sudo lxc-create -n first -t download` makes a container under `/var/lib/lxc`. Its default config joins LXC's bridge, `lxcbr0`, which isn't set up for you: create one, or change `lxc.net.0` in the container's config.
+
+### What's different
+
+- Containers don't use a VPN you set up in ChromeOS's settings: their traffic goes out directly.
+
 ## Accounts
 
-Gentoo's packages make system users and groups (`portage` and the like) as on Gentoo. They're kept in `/var/lib/nickel-gentoo/accounts`, and NickelOS adds them to the device's accounts at every startup, beside the system's and yours.
+People's accounts are made in Settings > Accounts. `/etc/passwd`, `/etc/group` and the files next to them are ordinary files: `useradd`, `groupadd`, `usermod`, `gpasswd`, `chsh` and your editor work on them, and what you change stays across restarts and updates. NickelOS writes its own accounts into them again when it needs to, so nothing you do there can lock you out: the IDs, home folders and sign-in passwords of the people in Settings are always its own.
+
+System users and groups that Gentoo's packages make (`portage` and the like) are also kept in `/var/lib/nickel-gentoo/accounts`.
 
 ## Paths
 

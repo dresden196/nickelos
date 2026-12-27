@@ -1,0 +1,19 @@
+From: dresden196 <50474030+dresden196@users.noreply.github.com>
+Subject: [PATCH] dns-proxy: the system proxy's address isn't a loopback one
+
+The address comes from patchpanel's header (its patch 0004 changes it),
+compiled in here. This says so in the code, and makes the build compile
+dns-proxy again instead of taking a binary with the old address.
+
+---
+diff -ruN a/dns-proxy/proxy.cc b/dns-proxy/proxy.cc
+--- a/dns-proxy/proxy.cc	2026-12-25 09:44:12.078805733 -0500
++++ b/dns-proxy/proxy.cc	2026-12-25 09:44:12.104852446 -0500
+@@ -307,6 +307,7 @@
+   if (root_ns_enabled_) {
+     switch (opts_.type) {
+       case Type::kSystem:
++        // NickelOS: not a loopback address (patchpanel/address_manager.h).
+         ipv4_address_ = patchpanel::kDnsProxySystemIPv4Address;
+         ipv6_address_ = patchpanel::kDnsProxySystemIPv6Address;
+         break;

@@ -139,7 +139,32 @@
 #   release-bugs 41): UCSI found no USB role switch on Intel USB-C ports
 #   ("failed to get usb role switch", "PPM init failed") and
 #   /sys/class/typec stayed empty.
+#
+# Docker and Kubernetes (since 1.1.2, release-bugs 54), what Moby's and
+# k3s's check-config.sh ask for on top of Podman's:
+#   CONFIG_POSIX_MQUEUE=y: runc mounts mqueue on every container's
+#   /dev/mqueue (Docker, containerd, k3s): "error mounting mqueue ... no
+#   such device" without it. Podman never mounts it. Its syscalls stay out
+#   of Chrome's sandboxes and ChromeOS's services' seccomp policies.
+#   CONFIG_BRIDGE_NETFILTER=m (and the physdev match): Kubernetes needs
+#   bridged pod traffic to pass iptables (kube-proxy's services); Docker
+#   loads it for --icc=false. A module, so the bridges of a system without
+#   them (Waydroid's) aren't filtered.
+#   The multiport, ipvs and set matches, IP_SET and IP_VS: kube-proxy (its
+#   iptables mode needs multiport; IPVS mode ip_vs with rr, wrr, sh and
+#   ipsets) and k3s's network policies (ipsets).
+#   VXLAN, BRIDGE_VLAN_FILTERING, MACVLAN, IPVLAN, DUMMY: flannel (k3s's
+#   default network), Docker's overlay, macvlan and ipvlan networks.
+#   All modules but the two booleans: loaded only when a tool asks.
+#   CONFIG_NETFILTER_XT_MATCH_DEVGROUP=y: ChromeOS's firewall lets local
+#   networks through by interface group (our patchpanel patch 0003). Built
+#   in: patchpanel loads its rules in one go, all or none.
+# CONFIG_FW_LOADER_COMPRESS_ZSTD=y (since 1.1.2, release-bugs 63): the image
+#   ships linux-firmware compressed, which makes room for all of it our
+#   drivers name.
 NICKEL_KERNEL_CONFIG=(
+	CONFIG_FW_LOADER_COMPRESS=y
+	CONFIG_FW_LOADER_COMPRESS_ZSTD=y
 	CONFIG_VIRTIO_BLK=y
 	CONFIG_HSA_AMD=y
 	CONFIG_LEDS_CLASS_MULTICOLOR=y
@@ -208,6 +233,37 @@ NICKEL_KERNEL_CONFIG=(
 	CONFIG_MEMCG=y
 	CONFIG_USB_ROLE_SWITCH=y
 	CONFIG_USB_ROLES_INTEL_XHCI=m
+	CONFIG_POSIX_MQUEUE=y
+	CONFIG_NETFILTER_XT_MATCH_DEVGROUP=y
+	CONFIG_BRIDGE_NETFILTER=m
+	CONFIG_NETFILTER_XT_MATCH_PHYSDEV=m
+	CONFIG_NETFILTER_XT_MATCH_MULTIPORT=m
+	CONFIG_NETFILTER_XT_MATCH_IPVS=m
+	CONFIG_NETFILTER_XT_SET=m
+	CONFIG_IP_SET=m
+	CONFIG_IP_SET_BITMAP_IP=m
+	CONFIG_IP_SET_BITMAP_PORT=m
+	CONFIG_IP_SET_HASH_IP=m
+	CONFIG_IP_SET_HASH_IPPORT=m
+	CONFIG_IP_SET_HASH_IPPORTIP=m
+	CONFIG_IP_SET_HASH_IPPORTNET=m
+	CONFIG_IP_SET_HASH_NET=m
+	CONFIG_IP_SET_HASH_NETPORT=m
+	CONFIG_IP_SET_HASH_NETIFACE=m
+	CONFIG_IP_SET_LIST_SET=m
+	CONFIG_IP_VS=m
+	CONFIG_IP_VS_IPV6=y
+	CONFIG_IP_VS_PROTO_TCP=y
+	CONFIG_IP_VS_PROTO_UDP=y
+	CONFIG_IP_VS_RR=m
+	CONFIG_IP_VS_WRR=m
+	CONFIG_IP_VS_SH=m
+	CONFIG_IP_VS_NFCT=y
+	CONFIG_VXLAN=m
+	CONFIG_BRIDGE_VLAN_FILTERING=y
+	CONFIG_MACVLAN=m
+	CONFIG_IPVLAN=m
+	CONFIG_DUMMY=m
 )
 
 # ChromeOS's 6.12 config sets these, and on 6.18 olddefconfig dropped them

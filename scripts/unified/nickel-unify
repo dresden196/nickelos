@@ -239,6 +239,14 @@ name=$(sed -n 's/^NAME=//p' "$R/etc/os-release" | tr -d '"')
 echo "PRETTY_NAME=\"${name:-NickelOS}${nver:+ $nver}\"" >> "$R/etc/os-release"
 [ -n "$nver" ] && echo "NICKELOS_VERSION=$nver" >> "$R/etc/os-release"
 ln -sfn ../../etc/os-release "$R/usr/lib/os-release"
+# useradd gives subordinate ids of its own: those up to 65636000 are
+# nickel-accountsd's, for the people in Settings > Accounts; root's range
+# starts at 100000000.
+if [ -f "$R/etc/login.defs" ]; then
+	sed -i -E 's/^#?(SUB_(U|G)ID_MIN)[[:space:]].*/\1 65700000/; s/^#?(SUB_(U|G)ID_MAX)[[:space:]].*/\1 99999999/' "$R/etc/login.defs"
+	[ "$(grep -cE '^SUB_(U|G)ID_(MIN 65700000|MAX 99999999)$' "$R/etc/login.defs")" = 4 ] ||
+		{ echo "login.defs: the id ranges didn't take" >&2; exit 1; }
+fi
 note "os-release: $(sed -n 's/^PRETTY_NAME=//p' "$R/etc/os-release"), /usr/lib/os-release -> $(readlink "$R/usr/lib/os-release")"
 chroot "$R" /usr/bin/fc-cache -s -f >/dev/null 2>&1 && note "font cache made"
 # The module caches from the image's own modules: Portage's install steps
@@ -406,6 +414,8 @@ location = /usr/share/nickel-gentoo/repo/nickel-os
 auto-sync = no
 priority = 5
 EOF
+
+python3 "$HERE/nickel-unify-var.py" "$R" "$B" "$G" | sed 's/^/nickel-unify: /'
 
 note "5. the records into the image"
 mkdir -p "$R/usr/share/nickel-gentoo"

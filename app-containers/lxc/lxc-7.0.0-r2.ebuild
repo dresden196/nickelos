@@ -24,6 +24,13 @@ LICENSE="GPL-2 LGPL-2.1 LGPL-3"
 SLOT="0/1.700"
 KEYWORDS="*"
 
+# Gentoo's flag names, fixed to how this is built: packages from Gentoo
+# depend on them (Incus and LXD: lxc[apparmor?,seccomp(+)], where apparmor?
+# needs the flag in IUSE), and without them the OS's lxc satisfied none of
+# those, so emerge wanted Gentoo's lxc (masked: untried under Waydroid).
+IUSE="apparmor +caps +seccomp +ssl +tools"
+REQUIRED_USE="!apparmor caps seccomp ssl tools"
+
 RDEPEND="
 	sys-libs/libcap
 	sys-libs/libseccomp

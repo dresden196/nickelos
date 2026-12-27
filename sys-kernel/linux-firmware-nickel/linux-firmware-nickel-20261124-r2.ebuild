@@ -12,22 +12,29 @@ SRC_URI="https://cdn.kernel.org/pub/linux/kernel/firmware/linux-firmware-${PV}.t
 LICENSE="
 	Apache-2.0
 	GPL-2
+	LICENCE.HP
 	LICENCE.Marvell
 	LICENCE.NXP
 	LICENCE.adsp_sst
 	LICENCE.atheros_firmware
 	LICENCE.broadcom_bcm43xx
+	LICENCE.ca0132
 	LICENCE.cypress
+	LICENCE.e100
 	LICENCE.ibt_firmware
 	LICENCE.iwlwifi_firmware
+	LICENCE.lenovo
 	LICENCE.mediatek
 	LICENCE.nvidia
 	LICENCE.open-ath9k-htc-firmware
 	LICENCE.ralink-firmware.txt
 	LICENCE.ralink_a_mediatek_company_firmware
 	LICENCE.rtlwifi_firmware.txt
+	LICENCE.tigon
 	LICENSE.QualcommAtheros_ath10k
 	LICENSE.amdgpu
+	LICENSE.cirrus
+	LICENSE.dell
 	LICENSE.i915
 	LICENSE.intel
 	LICENSE.ipu3_firmware
@@ -36,10 +43,15 @@ LICENSE="
 	LICENSE.r8169
 	LICENSE.radeon
 	LICENSE.xe
+	linux-firmware-WHENCE
 "
 # END GENERATED LICENSE
 SLOT="0"
 KEYWORDS="*"
+BDEPEND="app-arch/zstd"
+# The board's own part of it, uncompressed: some of our links lead there.
+DEPEND="sys-kernel/linux-firmware"
+RDEPEND="${DEPEND}"
 RESTRICT="binchecks mirror strip test"
 
 S="${WORKDIR}/linux-firmware-${PV}"
@@ -53,17 +65,33 @@ S="${WORKDIR}/linux-firmware-${PV}"
 src_compile() {
 	# copy-firmware.sh materializes the WHENCE "Link:" entries (compat
 	# symlinks for files upstream has moved) into a staging tree.
-	./copy-firmware.sh "${WORKDIR}/stage" >/dev/null || die "copy-firmware.sh failed"
+	# Compressed, as other distributions ship it (the kernel reads .zst:
+	# CONFIG_FW_LOADER_COMPRESS_ZSTD). Files WHENCE calls raw stay as they are.
+	./copy-firmware.sh --zstd "${WORKDIR}/stage" >/dev/null || die "copy-firmware.sh failed"
 }
 
 src_install() {
 	local stage="${WORKDIR}/stage" f n=0
 	while IFS= read -r f; do
 		[[ -z ${f} || ${f} == \#* ]] && continue
+		[[ -e ${stage}/${f}.zst || -L ${stage}/${f}.zst ]] && f+=.zst
 		[[ -e ${stage}/${f} || -L ${stage}/${f} ]] || die "listed but not in upstream ${PV}: ${f}"
 		mkdir -p "${ED}/lib/firmware/$(dirname "${f}")" || die
 		cp -a "${stage}/${f}" "${ED}/lib/firmware/${f}" || die
 		n=$((n + 1))
 	done < "${FILESDIR}/firmware.list"
+	# A link to a file sys-kernel/linux-firmware installs, as it is there:
+	# without .zst, on both ends.
+	local l t
+	while IFS= read -r l; do
+		t=$(readlink "${l}")
+		[[ ${l} == *.zst && -e ${SYSROOT}/lib/firmware/$(dirname "${l#"${ED}/lib/firmware/"}")/${t%.zst} ]] ||
+			die "${l} leads nowhere (${t})"
+		rm "${l}" && ln -s "${t%.zst}" "${l%.zst}" || die
+	done < <(find "${ED}/lib/firmware" -xtype l)
 	einfo "installed ${n} firmware files"
+	# Who made each file and on what terms; scripts/check-firmware.py reads
+	# what upstream has from it.
+	insinto /usr/share/linux-firmware-nickel
+	doins WHENCE
 }

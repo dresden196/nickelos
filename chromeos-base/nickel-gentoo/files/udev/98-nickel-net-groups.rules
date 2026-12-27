@@ -1,0 +1,24 @@
+# NickelOS: network interfaces by kind, as interface groups. Two parts of
+# ChromeOS's patchpanel (our patches 0002 and 0003 to it) go by them, so
+# neither has to know any program's interfaces by name:
+#   20041  real network devices. The main routing table shows a default route
+#          through one for programs to find; nothing is routed by it.
+#   20042  local networks: whatever bridge, veth or the like software on this
+#          computer makes (containers, pods, VMs). The firewall lets them
+#          through.
+# Neither: ChromeOS's own (its firewall has rules for each) and tunnels,
+# which lead to somebody else's network.
+ACTION!="add", GOTO="nickel_net_end"
+SUBSYSTEM!="net", GOTO="nickel_net_end"
+DEVPATH!="/devices/virtual/*", ATTR{netdev_group}="20041", GOTO="nickel_net_end"
+# ChromeOS's: loopback, shill's dummy, patchpanel's for Android and VMs.
+KERNEL=="lo|dummy*|arc*|vmtap*|crosvm*|placeholder*", GOTO="nickel_net_end"
+# Tunnels: tun and tap devices, WireGuard, PPP, and the kernel's IP tunnels.
+TEST=="tun_flags", GOTO="nickel_net_end"
+ENV{DEVTYPE}=="wireguard|ppp", GOTO="nickel_net_end"
+# ARPHRD_ values: PPP, TUNNEL(6), SIT, IPGRE, NONE (tunnels without one).
+ATTR{type}=="512|768|769|776|778|823|65534", GOTO="nickel_net_end"
+# A VLAN or a bond is a way onto a real network.
+ENV{DEVTYPE}=="vlan|bond", GOTO="nickel_net_end"
+ATTR{netdev_group}="20042"
+LABEL="nickel_net_end"

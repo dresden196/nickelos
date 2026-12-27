@@ -1,0 +1,19 @@
+# NickelOS: Broadcom Wi-Fi that needs Broadcom's own driver, wl (release-bugs
+# 55). Before 80-drivers.rules, which would load the kernel's open drivers
+# for these: driver_override keeps every driver but wl off the device, and
+# off no other device.
+ACTION!="add", GOTO="nickel_wl_end"
+SUBSYSTEM!="pci", GOTO="nickel_wl_end"
+ATTR{vendor}!="0x14e4", GOTO="nickel_wl_end"
+ATTR{class}!="0x028000", GOTO="nickel_wl_end"
+# What Broadcom's README lists, less what brcmsmac runs (4727, 4353, 4357,
+# 0576). 4331, 43a0 (BCM4360) and 43b1 (BCM4352) are the Macs'. The rest are
+# b43's, whose firmware may not be passed on.
+ATTR{device}!="0x4311|0x4312|0x4313|0x4315|0x4328|0x4329|0x432a|0x432b|0x432c|0x432d|0x4331|0x4358|0x4359|0x4365|0x43a0|0x43b1", GOTO="nickel_wl_end"
+# Not on a CPU with indirect branch tracking (Intel 11th generation and
+# newer): the kernel uses it, Broadcom's compiled code has no
+# branch targets marked, and its first call would stop the kernel. No Mac
+# with these chips has such a CPU; a desktop with one of the cards might.
+PROGRAM=="/bin/grep -qw ibt /proc/cpuinfo", GOTO="nickel_wl_end"
+ATTR{driver_override}="wl", RUN{builtin}+="kmod load wl"
+LABEL="nickel_wl_end"

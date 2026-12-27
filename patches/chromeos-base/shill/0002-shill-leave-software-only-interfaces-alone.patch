@@ -1,0 +1,107 @@
+From: dresden196 <50474030+dresden196@users.noreply.github.com>
+Subject: [PATCH] shill: leave software-only interfaces alone
+
+shill takes every network device it doesn't know for Ethernet. On NickelOS
+most of those are made by the user's software: containers' and pods' veths,
+bridges, VXLANs, tunnels. shill asked them for addresses over DHCP, and
+one without a MAC address (sit0, gre0, tunl0, which the kernel's IP tunnel
+modules make when Calico, a VPN or `ip tunnel` loads them) failed a DCHECK:
+shill crashed, came back, found it again, and the computer was off the
+network until a restart, five seconds up at a time (release-bugs 64).
+
+Veths and bridges aren't Ethernet to manage any more, nor is any other
+device of /sys/devices/virtual that isn't a kind shill knows (tunnels and
+VPNs, guests, VLANs, modems keep theirs). A device that should have a MAC
+address and has none is ignored with an error instead of the DCHECK.
+
+---
+diff -ruN a/shill/device_info.cc b/shill/device_info.cc
+--- a/shill/device_info.cc
++++ b/shill/device_info.cc
+@@ -382,6 +382,14 @@
+   return arp_type;
+ }
+ 
++// NickelOS: whether the interface is one of /sys/devices/virtual, with no
++// hardware (or modem, or VM's network card) behind it.
++bool DeviceInfo::IsVirtualDevice(const std::string& iface_name) const {
++  const base::FilePath path =
++      base::MakeAbsoluteFilePath(device_info_root_.Append(iface_name));
++  return path.value().find("/devices/virtual/net/") != std::string::npos;
++}
++
+ Technology DeviceInfo::GetDeviceTechnology(
+     const std::string& iface_name,
+     const std::optional<std::string>& kind) const {
+@@ -441,11 +449,11 @@
+     return Technology::kEthernet;
+   }
+ 
+-  // No point delaying veth devices just because they don't have a device
+-  // symlink. Treat it as Ethernet directly.
++  // NickelOS: not Ethernet to manage. A veth here is a container's or a pod's,
++  // whatever its name: shill asked each for an address over DHCP.
+   if (kind.has_value() && kind.value() == kKindVeth) {
+     SLOG(2) << __func__ << ": device " << iface_name << " is kind veth";
+-    return Technology::kEthernet;
++    return Technology::kUnknown;
+   }
+ 
+   // 'rmnet' is Qualcomm's data-path cellular netdevice.
+@@ -476,11 +484,12 @@
+   }
+ 
+   // Similarly, if the uevent file contains "DEVTYPE=bridge\n" then we can
+-  // safely assume this is a bridge device and can be treated as ethernet.
++  // safely assume this is a bridge device. NickelOS: and leave it to the
++  // software that made it (containers, VMs), which gives it its address.
+   if (contents.find(kInterfaceUeventBridgeSignature) != std::string::npos) {
+     SLOG(2) << __func__ << ": device " << iface_name
+             << " has bridge signature in uevent file";
+-    return Technology::kEthernet;
++    return Technology::kUnknown;
+   }
+ 
+   // VLANs are virtual interfaces that have a lower real network interface;
+@@ -1262,6 +1271,14 @@
+       LOG(INFO) << "In " << __func__ << ": device " << link_name
+                 << " is now assumed to be regular Ethernet.";
+       technology = Technology::kEthernet;
++    } else if (technology == Technology::kNoDeviceSymlink &&
++               IsVirtualDevice(link_name)) {
++      // NickelOS: a network device that exists only in software and is none of
++      // the kinds shill knows: VXLAN, macvlan, dummy, the kernel's IP tunnels
++      // (sit0, gre0, tunl0 appear with their modules)... Whatever made it
++      // looks after it.
++      LOG(INFO) << "Ignoring virtual device " << link_name;
++      continue;
+     } else if (technology == Technology::kNoDeviceSymlink) {
+       // Act the same as if there was a driver symlink, but we did not
+       // recognize the driver name.
+@@ -1282,7 +1299,13 @@
+     // NB: ARHRD_RAWIP was introduced in kernel 4.14.
+     if (technology != Technology::kTunnel &&
+         technology != Technology::kUnknown && arp_type != ARPHRD_RAWIP) {
+-      DCHECK(mac_address.has_value());
++      // NickelOS: nothing shill could manage, and no reason to go down (a
++      // failed check here took the network with it, every five seconds).
++      if (!mac_address.has_value()) {
++        LOG(ERROR) << "Ignoring device " << link_name << " (" << technology
++                   << ") without a MAC address";
++        continue;
++      }
+     }
+ 
+     DeviceRefPtr device =
+diff -ruN a/shill/device_info.h b/shill/device_info.h
+--- a/shill/device_info.h
++++ b/shill/device_info.h
+@@ -221,6 +221,8 @@
+   // Return the path of the lower device, if any
+   bool GetLowerDeviceInfoPath(const std::string& iface_name,
+                               base::FilePath* path_out) const;
++  // NickelOS: see device_info.cc.
++  bool IsVirtualDevice(const std::string& iface_name) const;
+   // Classify the device named |iface_name| with RTNL kind |kind|, and return
+   // an identifier indicating its type.
+   virtual Technology GetDeviceTechnology(

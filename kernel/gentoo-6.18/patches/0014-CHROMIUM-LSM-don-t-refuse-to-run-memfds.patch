@@ -1,0 +1,82 @@
+From e37c76f730262ab5f5d7ab93611a265a1d311d5c Mon Sep 17 00:00:00 2001
+From: dresden196 <50474030+dresden196@users.noreply.github.com>
+Date: Fri, 25 Dec 2026 14:49:43 +0000
+Subject: [PATCH] CHROMIUM: LSM: don't refuse to run memfds
+
+The ChromiumOS LSM refuses to execute any shmem file: memfds, and with them
+every file on a tmpfs, whatever the mount's options. No other distribution
+does, and software counts on it: Alpine's apk runs package scripts from a
+memfd ("apk add" fails in every container and Dockerfile), Podman and
+Kubernetes give containers tmpfs mounts that programs run from, NVIDIA's GL
+driver maps its compiled code through an executable memfd.
+
+The check is for a system that only runs what its verified image holds.
+NickelOS runs software its user installs, from a writable layer over /usr.
+Remove it. A tmpfs mount's noexec still decides for what is on it, and
+ChromeOS mounts its own noexec.
+
+NickelOS patch.
+---
+ security/chromiumos/lsm.c | 25 -------------------------
+ 1 file changed, 25 deletions(-)
+
+diff --git a/security/chromiumos/lsm.c b/security/chromiumos/lsm.c
+index 3fdda7145..da6ec08b3 100644
+--- a/security/chromiumos/lsm.c
++++ b/security/chromiumos/lsm.c
+@@ -20,7 +20,6 @@
+ #define pr_fmt(fmt) "Chromium OS LSM: " fmt
+ 
+ #include <asm/syscall.h>
+-#include <linux/audit.h>
+ #include <linux/binfmts.h>
+ #include <linux/cred.h>
+ #include <linux/fs.h>
+@@ -35,7 +34,6 @@
+ #include <linux/sched/task_stack.h>
+ #include <linux/sched.h>	/* current and other task related stuff */
+ #include <linux/security.h>
+-#include <linux/shmem_fs.h>
+ #include <uapi/linux/mount.h>
+ #include <uapi/linux/lsm.h>
+ 
+@@ -276,28 +274,6 @@ static int chromiumos_sb_eat_lsm_opts(char *options, void **mnt_opts)
+ 	return 0;
+ }
+ 
+-static int chromiumos_bprm_creds_for_exec(struct linux_binprm *bprm)
+-{
+-	struct file *file = bprm->file;
+-
+-	if (shmem_file(file)) {
+-		char *cmdline = printable_cmdline(current);
+-
+-		audit_log(
+-			audit_context(),
+-			GFP_ATOMIC,
+-			AUDIT_AVC,
+-			"ChromeOS LSM: memfd execution attempt, cmd=%s, pid=%d",
+-			cmdline ? cmdline : "(null)",
+-			task_pid_nr(current));
+-		kfree(cmdline);
+-
+-		pr_notice_ratelimited("memfd execution blocked\n");
+-		return -EACCES;
+-	}
+-	return 0;
+-}
+-
+ static int chromiumos_locked_down(enum lockdown_reason what)
+ {
+ 	if (what == LOCKDOWN_BPF_WRITE_USER) {
+@@ -313,7 +289,6 @@ static struct security_hook_list chromiumos_security_hooks[] = {
+ 	LSM_HOOK_INIT(inode_follow_link, chromiumos_security_inode_follow_link),
+ 	LSM_HOOK_INIT(file_open, chromiumos_security_file_open),
+ 	LSM_HOOK_INIT(sb_eat_lsm_opts, chromiumos_sb_eat_lsm_opts),
+-	LSM_HOOK_INIT(bprm_creds_for_exec, chromiumos_bprm_creds_for_exec),
+ 	LSM_HOOK_INIT(locked_down, chromiumos_locked_down),
+ };
+ 
+-- 
+2.43.0
+

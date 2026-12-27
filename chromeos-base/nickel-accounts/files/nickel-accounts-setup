@@ -4,9 +4,12 @@
 # Puts NickelOS local accounts into /etc/passwd, /etc/group and /etc/shadow,
 # and their subordinate ids into /etc/subuid and /etc/subgid (rootless
 # containers).
-# The root filesystem is read-only, so those become copies of the image's
-# files plus the users kept in /var/lib/nickel/accounts, bind-mounted over the
-# originals. nickel-accountsd rewrites the copies whenever accounts change.
+# With Gentoo's layer on /etc they are plain files in it, as on any other
+# system: the image's lines plus the users kept in /var/lib/nickel/accounts,
+# written by nickel-accountsd at boot (--layer) and whenever accounts change, and what
+# useradd, usermod, groupadd or an editor changed in them stays
+# (account-merge.h). Without the layer the root filesystem is read-only: they
+# become copies, bind-mounted over the originals.
 # Gentoo's world's system accounts (portage, its daemons' users and groups:
 # /var/lib/nickel-gentoo/accounts, nickel-gentoo) count as the system's: the
 # image's files plus those (names the image has stay the image's) are the
@@ -40,6 +43,45 @@ if [ "${1:-}" = --gentoo ]; then
 fi
 install -d -m 0755 /run/nickel
 install -d -m 0700 "${run}"
+# --layer DIR: DIR is about to be mounted over /etc (nickel-gentoo mount, which
+# runs this first). Before, not after: ChromeOS's services start as soon as
+# the layer is there, and with a damaged passwd none of them finds its user
+# and the system doesn't come up.
+if [ "${1:-}" = --layer ]; then
+  layer=$2
+  last=/var/lib/nickel/accounts/last
+  for f in passwd group shadow subuid subgid; do
+    [ -e "/etc/${f}" ] || continue
+    cp -p "/etc/${f}" "${run}/${f}.image"
+    # Not there yet, deleted (overlayfs keeps a device node for that) or no
+    # plain file any more: the copy of what it was, or the image's.
+    if [ ! -f "${layer}/${f}" ] || [ -L "${layer}/${f}" ]; then
+      rm -rf "${layer:?}/${f}"
+      if [ -s "${last}/${f}.whole" ]; then
+        cp "${last}/${f}.whole" "${layer}/${f}"
+      else
+        cp "/etc/${f}" "${layer}/${f}"
+      fi
+    fi
+  done
+  base
+  if /usr/sbin/nickel-accountsd --merge-into "${layer}"; then
+    for f in passwd group shadow subuid subgid; do
+      [ -e "/etc/${f}" ] || continue
+      chown --reference="/etc/${f}" "${layer}/${f}"
+      chcon --reference="/etc/${f}" "${layer}/${f}" 2>/dev/null || true
+    done
+    : > "${run}/plain"
+    exit 0
+  fi
+  # Nobody could sign in without the accounts: the image's files show
+  # through, and the bind mounts below go over them.
+  for f in passwd group shadow subuid subgid; do
+    rm -rf "${layer:?}/${f}"
+  done
+  exit 1
+fi
+[ ! -e "${run}/plain" ] || exit 0
 for f in passwd group shadow; do
   bound "/etc/${f}" && continue
   cp -p "/etc/${f}" "${run}/${f}.image"

@@ -26,6 +26,9 @@
 #   nickel-gentoo gpu      32-bit NVIDIA libraries for the running driver
 #   nickel-gentoo account  record a Gentoo system user or group (useradd's
 #                          stand-in calls it) and merge it into the accounts
+#   nickel-gentoo group add|remove GROUP [USER]  you (or USER) in a group
+#                          Gentoo added, such as docker: usermod -aG's
+#                          stand-in, since /etc/group is merged read-only
 #   nickel-gentoo relabel CATEGORY/PF  SELinux labels by path for what a
 #                          package installed (Portage's bashrc calls it)
 # An OS update, at the next boot, before the overlays: the records of
@@ -351,28 +354,80 @@ def claimed_whiteouts():
     return n
 
 
+def write_state(name, text):
+    """A file of STATE, whole and on the disk before it has its name."""
+    path = os.path.join(STATE, name)
+    os.makedirs(STATE, exist_ok=True)
+    with open(path + '.new', 'w') as f:
+        f.write(text)
+        f.flush()
+        os.fsync(f.fileno())
+    os.replace(path + '.new', path)
+    sync_dir(STATE)
+
+
+def sync_dir(path):
+    d = os.open(path, os.O_RDONLY)
+    try:
+        os.fsync(d)
+    finally:
+        os.close(d)
+
+
+def damaged(path):
+    """A record a power cut emptied: Portage and the image's records always
+    have a build time."""
+    try:
+        return os.stat(os.path.join(path, 'BUILD_TIME')).st_size == 0
+    except OSError:
+        return os.path.isdir(path)
+
+
 def sync_records():
     """After an OS update (or at the first boot): /var/db/pkg brought in
-    line with the image's records. Only while the overlays are down: your
-    layer changes under them. Returns what happened, for the log."""
+    line with the image's records; also when a power cut damaged the OS's
+    (release-bugs 72). Only while the overlays are down: your layer changes
+    under them. Returns what happened, for the log."""
     image = os_build()
-    if open_or(os.path.join(STATE, 'build')) == image or not os.path.exists(PKGDB):
+    if not os.path.exists(PKGDB):
         return None
+    # The OS's records as last brought. Missing: the first boot. Unreadable:
+    # damaged, and what isn't the image's counts as yours.
+    try:
+        old_stamps = set(json.load(open(os.path.join(STATE, 'records.json'))))
+    except FileNotFoundError:
+        old_stamps = None
+    except (OSError, ValueError):
+        old_stamps = set()
+    old_cpvs = {s.split(' ')[0] for s in old_stamps or ()}
+    if open_or(os.path.join(STATE, 'build')) == image:
+        n = sum(damaged(os.path.join(VDB, c)) for c in old_cpvs)
+        if not n:
+            return None
+        log('%d of the OS\'s package records are damaged (a power cut?): all brought again' % n)
+    # Not done until it is: a power cut from here on starts over.
+    try:
+        os.unlink(os.path.join(STATE, 'build'))
+        sync_dir(STATE)
+    except FileNotFoundError:
+        pass
     new_dir = tempfile.mkdtemp(prefix='pkgdb-', dir='/run/nickel-gentoo')
     try:
         run('tar', '--zstd', '-xf', PKGDB, '-C', new_dir)
         new = records(new_dir)
         new_stamps = sorted(r.stamp() for r in new.values())
-        try:
-            old_stamps = set(json.load(open(os.path.join(STATE, 'records.json'))))
-        except (OSError, ValueError):
-            old_stamps = None
         dev = records(VDB)
+        # The image's own from a start that a power cut ended, and the OS's
+        # damaged ones (their build time, slot and flags are gone, so they
+        # would look like yours).
+        ours = set(new_stamps) | (old_stamps or set())
+        os_cpvs = old_cpvs | set(new)
         # Yours: every record that isn't one the last OS build brought. At
         # the first boot nothing is yours, whatever /var/db/pkg held (the
         # image build's own, or a test image's).
         yours = {} if old_stamps is None else {
-            r.key: r for r in dev.values() if r.stamp() not in old_stamps}
+            r.key: r for r in dev.values() if r.stamp() not in ours
+            and not (damaged(r.path) and r.cpv() in os_cpvs)}
         cleared, waiting, kept = [], set(), []
         for r in dev.values():
             if r.key not in yours or yours[r.key] is not r:
@@ -416,11 +471,12 @@ def sync_records():
             old = set(open_or(WAITING).split())
             with open(WAITING, 'w') as f:
                 f.write('\n'.join(sorted(old | waiting)) + '\n')
-        os.makedirs(STATE, exist_ok=True)
-        with open(os.path.join(STATE, 'records.json'), 'w') as f:
-            json.dump(new_stamps, f)
-        with open(os.path.join(STATE, 'build'), 'w') as f:
-            f.write(image + '\n')
+        # The records on the disk before the marks that say so: they are on
+        # another file system, and a PC whose power went minutes after an
+        # update kept the marks and lost 1050 packages' records.
+        os.sync()
+        write_state('records.json', json.dumps(new_stamps))
+        write_state('build', image + '\n')
         return dict(os=len(new), yours=len(yours), cleared=cleared, kept=kept, waiting=sorted(waiting))
     finally:
         shutil.rmtree(new_dir, ignore_errors=True)
@@ -510,6 +566,10 @@ def mount_overlays():
             continue
         for d in ('.work/' + top, top):
             os.makedirs(os.path.join(G, d), exist_ok=True)
+        # The account files, plain files in the layer, whole and up to date
+        # before anything can read them there.
+        if top == 'etc' and os.path.exists('/usr/sbin/nickel-accounts-setup'):
+            run('/usr/sbin/nickel-accounts-setup', '--layer', os.path.join(G, top), check=False)
         # The overlay's top directory shows the upper directory's SELinux
         # label: the image's /usr or /etc's, not the data partition's, which
         # ChromeOS's confined services may not even search (it kept
@@ -579,8 +639,14 @@ def write_db(path, rows, mode=0o644):
     with open(tmp, 'w') as f:
         for r in rows:
             f.write(':'.join(r) + '\n')
+        # On the disk before it has its name: /var commits every ten minutes,
+        # and the first file of a name came back empty after a power cut, the
+        # package's user or group with it.
+        f.flush()
+        os.fsync(f.fileno())
     os.chmod(tmp, mode)
     os.replace(tmp, path)
+    sync_dir(os.path.dirname(path))
 
 
 def accounts_merge():
@@ -637,6 +703,45 @@ def cmd_account(args):
                     r[3] = ','.join(filter(None, r[3].split(',') + [name]))
             write_db(os.path.join(ACCOUNTS, 'group'), rows)
     accounts_merge()
+    return 0
+
+
+def cmd_group(args):
+    """usermod -aG's stand-in for a group Gentoo added (docker, libvirt...):
+    shadow's usermod and gpasswd can't write /etc/group, which nickel-accounts
+    merges and mounts read-only, and their change would be gone at the next
+    merge. The member is kept with Gentoo's accounts, so it lasts through OS
+    updates. The OS's groups stay the OS's (they carry ChromeOS's
+    permissions). Being in docker's group is root without a password, as on
+    every distro; that's why it's asked for, not given."""
+    as_root()
+    if len(args) not in (2, 3) or args[0] not in ('add', 'remove'):
+        die('usage: sudo nickel-gentoo group add|remove GROUP [USER]', 2)
+    action, name = args[0], args[1]
+    user = args[2] if len(args) == 3 else os.environ.get('SUDO_USER', '')
+    if not user or user == 'root':
+        die('whose? sudo nickel-gentoo group %s %s USER' % (action, name), 2)
+    try:
+        pwd.getpwnam(user)
+    except KeyError:
+        die('no user %s' % user)
+    for f in ('group', 'gshadow'):
+        path = os.path.join(ACCOUNTS, f)
+        rows = read_db(path)
+        row = next((r for r in rows if r[0] == name), None)
+        if row is None:
+            if f == 'gshadow':
+                continue
+            die("%s isn't a group Gentoo added (the OS's groups "
+                "are the OS's)" % name)
+        members = [m for m in row[3].split(',') if m and m != user]
+        if action == 'add':
+            members.append(user)
+        row[3] = ','.join(members)
+        write_db(path, rows, 0o600 if f == 'gshadow' else 0o644)
+    accounts_merge()
+    print('%s %s %s. Sign out and back in for it to take effect.' % (
+        'Added' if action == 'add' else 'Removed', user, ('to ' if action == 'add' else 'from ') + name))
     return 0
 
 
@@ -1274,7 +1379,7 @@ def cmd_status(_):
 def main():
     cmds = dict(setup=cmd_setup, firstboot=cmd_firstboot, wait=cmd_wait, status=cmd_status, mount=cmd_mount,
                 boot=cmd_boot, restore=cmd_restore, rebuild=cmd_rebuild, gpu=cmd_gpu,
-                account=cmd_account, relabel=cmd_relabel)
+                account=cmd_account, group=cmd_group, relabel=cmd_relabel)
     if len(sys.argv) < 2 or sys.argv[1] not in cmds:
         die('usage: nickel-gentoo %s' % '|'.join(cmds), 2)
     return cmds[sys.argv[1]](sys.argv[2:])

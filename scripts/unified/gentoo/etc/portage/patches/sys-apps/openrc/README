@@ -1,0 +1,8 @@
+OpenRC (sys-apps/openrc; Portage applies this directory when it builds
+OpenRC, in the Unified root for the image and on the device): a service
+script may set PATH itself. k3s's (from get.k3s.io, written for Alpine)
+sources /etc/environment with allexport on, and ChromeOS's sets PATH, so
+OpenRC's helpers in /usr/libexec/rc/bin (ebegin, service_set_value,
+shell_var...) were no longer found and k3s never started. 0001 puts that
+directory back at the front of PATH after the script is sourced, in
+openrc-run.sh and in gendepends.sh. Worth sending upstream.

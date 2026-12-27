@@ -47,3 +47,9 @@ LINUX_FIRMWARE="${LINUX_FIRMWARE}
 # Bridge, Ivy Bridge, Haswell) decode video in hardware only through i965;
 # iHD starts at Broadwell. Unmasked in package.unmask.
 VIDEO_CARDS="${VIDEO_CARDS} i965"
+
+# Broadcom's Wi-Fi driver (net-wireless/nickel-broadcom-wl, release-bugs 55):
+# Portage counts its licence among the ones to accept by name (@EULA). It lets
+# a distributor pass the driver on with a copy of the licence.
+# (Not incremental in a profile: chromiumos-overlay's own value first.)
+ACCEPT_LICENSE="* -@EULA -@CHROMEOS Broadcom"

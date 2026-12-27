@@ -1,0 +1,33 @@
+From: dresden196 <50474030+dresden196@users.noreply.github.com>
+Subject: [PATCH] patchpanel: local networks through the firewall
+
+ChromeOS's firewall drops what it doesn't know, and with it every network
+that containers, pods and VMs of the user's software make. Let them through
+by what they are, not by name: interfaces in group 20042, which udev gives
+to virtual interfaces that are neither ChromeOS's nor tunnels
+(nickel-gentoo's 98-nickel-net-groups.rules). From real networks and VPNs
+nothing new gets in but what that software forwards (DNAT). The rules come
+last, after ChromeOS's filters, and with patchpanel's own, so there is no
+moment without them.
+
+---
+diff -ruN a/patchpanel/iptables/iptables.start.jinja2 b/patchpanel/iptables/iptables.start.jinja2
+--- a/patchpanel/iptables/iptables.start.jinja2
++++ b/patchpanel/iptables/iptables.start.jinja2
+@@ -285,5 +285,16 @@
+ 
+ -A vpn_egress_filters -j vpn_accept
+ -A vpn_egress_filters -j vpn_lockdown
++
++  {#- NickelOS: local networks that aren't ChromeOS's (containers, pods, VMs:   #}
++  {#- whatever bridge or virtual interface their software makes), by interface  #}
++  {#- group, which udev gives them (98-nickel-net-groups.rules). They reach     #}
++  {#- this computer and whatever it reaches, as on other distributions; from    #}
++  {#- outside, only connections their software forwards (DNAT: published ports) #}
++  {#- get in. Last in both chains, after every filter above; real networks and  #}
++  {#- VPN tunnels aren't in the group.                                          #}
++-A INPUT -m devgroup --src-group 20042 -j ACCEPT
++-A FORWARD -m devgroup --src-group 20042 -j ACCEPT
++-A FORWARD -m devgroup --dst-group 20042 -m conntrack --ctstate DNAT -j ACCEPT
+ COMMIT
+ 

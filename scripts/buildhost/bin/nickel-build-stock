@@ -209,7 +209,7 @@ fi
 # kernel package has no subslot, so their := dependency never rebuilds them,
 # and a module from an older kernel build is refused at boot. Rebuild each
 # whenever the kernel package is newer than its own.
-KMOD_PKGS=(x11-drivers/nvidia-open x11-drivers/evdi games-util/xonedo games-util/xpadneo
+KMOD_PKGS=(x11-drivers/nvidia-open net-wireless/nickel-broadcom-wl x11-drivers/evdi games-util/xonedo games-util/xpadneo
 	media-video/v4l2loopback sys-fs/zfs-kmod)
 OUT=out/build/$BOARD/packages
 kpkg=$(ls -t "$OUT"/sys-kernel/chromeos-kernel-*.tbz2 "$OUT"/sys-kernel/nickel-kernel-*.tbz2 2>/dev/null | head -1 || true)
@@ -246,6 +246,11 @@ if [ "$BOARD" != reven ] && { [ ! -f "$chrome_bin" ] ||
   echo "Chrome's binary in the board root is missing or truncated;" \
     "rebuild chromeos-chrome before making an image" >&2
   exit 1
+fi
+
+# Firmware for every driver the image has (release-bugs 63).
+if [ "$BOARD" != reven ] && [ -f "$OVL/scripts/check-firmware.py" ]; then
+  python3 "$OVL/scripts/check-firmware.py" "out/build/$BOARD" || exit 1
 fi
 
 # Updates (docs/vision.md "Updates"): where the image's update_engine asks

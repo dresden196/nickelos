@@ -1,0 +1,29 @@
+From: dresden196 <50474030+dresden196@users.noreply.github.com>
+Subject: [PATCH] mount-encrypted: programs may run from /var
+
+As on other distributions: container volumes, k3s's own binaries and LXC's
+root filesystems live in /var/lib. Only /var: the encrypted volume itself
+and /home/chronos stay noexec, and /var stays nosuid and nodev. (The flag is
+on the bind mount: Platform::Bind() puts noexec on each, whatever the volume
+under it has.)
+
+---
+diff -ruN a/init/mount_encrypted/encrypted_fs.cc b/init/mount_encrypted/encrypted_fs.cc
+--- a/init/mount_encrypted/encrypted_fs.cc
++++ b/init/mount_encrypted/encrypted_fs.cc
+@@ -302,6 +302,15 @@
+       TeardownByStage(TeardownStage::kTeardownUnbind, true);
+       return false;
+     }
++    // NickelOS: programs may run from /var (Bind() makes every mount noexec),
++    // as on other distributions: software the user installs keeps them there
++    // (containers' volumes, k3s, LXC). It's no less guarded than /usr, whose
++    // Gentoo layer the same root can write. Without it /var still works.
++    if (bind.dst == rootdir_.Append("var") &&
++        !platform_->Mount(base::FilePath(), bind.dst, "",
++                          MS_REMOUNT | MS_BIND | MS_NODEV | MS_NOSUID, "")) {
++      PLOG(ERROR) << "remount exec: " << bind.dst;
++    }
+   }
+ 
+   // Everything completed without error.
