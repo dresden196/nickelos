@@ -1438,6 +1438,56 @@ void HandleSetDefaultHandler(GDBusMethodInvocation* invocation,
   g_dbus_method_invocation_return_value(invocation, nullptr);
 }
 
+// Chrome can ask for an app before X11 is there: signed in again, it opens
+// the last session's apps at once (Steam said "unable to open a connection
+// to X", release-bugs 103; a Flatpak app gets X11's socket only if it exists
+// when it starts). So a launch waits for the displays as autostart does;
+// less long, as Chrome waits for the answer, and once only when they don't
+// come.
+constexpr guint kLaunchCheckMs = 200;
+constexpr guint kLaunchWaitMs = 20000;
+using LaunchHandler = void (*)(GDBusMethodInvocation*, GVariant*);
+bool g_launch_waits = true;
+
+struct WaitingLaunch {
+  LaunchHandler handler;
+  GDBusMethodInvocation* invocation;
+  GVariant* parameters;
+  guint waited_ms = 0;
+};
+
+gboolean OnLaunchWait(gpointer user_data) {
+  WaitingLaunch* launch = static_cast<WaitingLaunch*>(user_data);
+  launch->waited_ms += kLaunchCheckMs;
+  if (!DisplaysUp() && launch->waited_ms < kLaunchWaitMs) {
+    return G_SOURCE_CONTINUE;
+  }
+  if (launch->waited_ms >= kLaunchWaitMs) {
+    NICKEL_WARN("no display after %u ms; starting the app anyway",
+                launch->waited_ms);
+    g_launch_waits = false;
+  } else {
+    NICKEL_INFO("an app waited %u ms for the displays", launch->waited_ms);
+  }
+  launch->handler(launch->invocation, launch->parameters);
+  g_variant_unref(launch->parameters);
+  delete launch;
+  return G_SOURCE_REMOVE;
+}
+
+void LaunchOnceDisplaysUp(LaunchHandler handler,
+                          GDBusMethodInvocation* invocation,
+                          GVariant* parameters) {
+  if (!g_launch_waits || DisplaysUp()) {
+    handler(invocation, parameters);
+    return;
+  }
+  // The handler answers the call, which ends its own hold on |invocation|.
+  g_timeout_add(kLaunchCheckMs, OnLaunchWait,
+                new WaitingLaunch{handler, invocation,
+                                  g_variant_ref(parameters)});
+}
+
 void OnMethodCall(GDBusConnection* bus,
                   const gchar* sender,
                   const gchar*,
@@ -1454,11 +1504,11 @@ void OnMethodCall(GDBusConnection* bus,
     return;
   }
   if (g_strcmp0(method_name, "LaunchApplication") == 0) {
-    HandleLaunchApplication(invocation, parameters);
+    LaunchOnceDisplaysUp(HandleLaunchApplication, invocation, parameters);
     return;
   }
   if (g_strcmp0(method_name, "LaunchTool") == 0) {
-    HandleLaunchTool(invocation, parameters);
+    LaunchOnceDisplaysUp(HandleLaunchTool, invocation, parameters);
     return;
   }
   if (g_strcmp0(method_name, "SpawnShell") == 0) {
@@ -1508,7 +1558,7 @@ void OnMethodCall(GDBusConnection* bus,
     return;
   }
   if (g_strcmp0(method_name, "LaunchDesktopFile") == 0) {
-    HandleLaunchDesktopFile(invocation, parameters);
+    LaunchOnceDisplaysUp(HandleLaunchDesktopFile, invocation, parameters);
     return;
   }
   if (g_strcmp0(method_name, "GetAppearance") == 0) {

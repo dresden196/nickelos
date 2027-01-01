@@ -1,7 +1,7 @@
-From 54400a798ff6133a785b5b13ea734774b80552f7 Mon Sep 17 00:00:00 2001
+From ae9c2a73280ce278d752ef026967d6234b8d9b87 Mon Sep 17 00:00:00 2001
 From: Brady Norander <bradynorander@gmail.com>
 Date: Tue, 25 Mar 2025 17:05:17 -0400
-Subject: [PATCH 12/13] drm/amdgpu: use static ids for ACP platform devs
+Subject: [PATCH 12/15] drm/amdgpu: use static ids for ACP platform devs
 
 mfd_add_hotplug_devices() assigns child platform devices with
 PLATFORM_DEVID_AUTO, but the ACP machine drivers expect the platform
@@ -19,10 +19,10 @@ NickelOS, on 6.18: unchanged. 6.18 already has the ASoC half (51590571433e, "ASo
  1 file changed, 8 insertions(+), 2 deletions(-)
 
 diff --git a/drivers/gpu/drm/amd/amdgpu/amdgpu_acp.c b/drivers/gpu/drm/amd/amdgpu/amdgpu_acp.c
-index 37ef67eb8..0b7951ec6 100644
+index a9cb0eb29..6822ddb40 100644
 --- a/drivers/gpu/drm/amd/amdgpu/amdgpu_acp.c
 +++ b/drivers/gpu/drm/amd/amdgpu/amdgpu_acp.c
-@@ -302,17 +302,19 @@ static int acp_hw_init(struct amdgpu_ip_block *ip_block)
+@@ -304,17 +304,19 @@ static int acp_hw_init(struct amdgpu_ip_block *ip_block)
  		adev->acp.acp_res[2].end = adev->acp.acp_res[2].start;
  
  		adev->acp.acp_cell[0].name = "acp_audio_dma";
@@ -43,7 +43,7 @@ index 37ef67eb8..0b7951ec6 100644
  		if (r)
  			goto failure;
  		r = device_for_each_child(adev->acp.parent, &adev->acp.acp_genpd->gpd,
-@@ -410,30 +412,34 @@ static int acp_hw_init(struct amdgpu_ip_block *ip_block)
+@@ -412,30 +414,34 @@ static int acp_hw_init(struct amdgpu_ip_block *ip_block)
  		adev->acp.acp_res[4].end = adev->acp.acp_res[4].start;
  
  		adev->acp.acp_cell[0].name = "acp_audio_dma";

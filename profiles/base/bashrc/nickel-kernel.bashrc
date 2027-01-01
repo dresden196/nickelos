@@ -27,7 +27,15 @@
 #   On a PC that only means slow storage: a sync to a cheap USB stick
 #   rebooted the NVIDIA test PC mid-write twice (2026-10-06), losing the
 #   data and leaving ext2 inconsistent. Hung tasks are still detected and
-#   logged; softlockup and hardlockup panics, real kernel bugs, stay.
+#   logged.
+#
+# CONFIG_BOOTPARAM_SOFTLOCKUP_PANIC off: ChromeOS restarts when a core runs
+#   nothing else for 10 s. Slow storage and a virtual machine on a busy host
+#   do that too, and it passes: an install to an SD card restarted halfway
+#   (release-bugs 78). Other distributions log it; so does NickelOS, after
+#   the kernel's 20 s (chromeos-bsp-nickel, 31-nickel-lockups.conf). A core
+#   that stops answering altogether (hardlockup) still restarts the PC: it
+#   won't come back, and nothing else would end it.
 #
 # CONFIG_ANDROID_BINDERFS=y: Android in Waydroid talks over binder. The
 #   kernel's three fixed binder devices (binder, hwbinder, vndbinder) are
@@ -162,7 +170,13 @@
 # CONFIG_FW_LOADER_COMPRESS_ZSTD=y (since 1.1.2, release-bugs 63): the image
 #   ships linux-firmware compressed, which makes room for all of it our
 #   drivers name.
+# CONFIG_IKCONFIG=y (since 1.1.3): the kernel's config at /proc/config.gz, as
+#   Arch has it. Gentoo's packages check it for what they need and said they
+#   couldn't, each of them; so do Docker's and Kubernetes' own checks. It was a
+#   module (configs) that nothing loads.
 NICKEL_KERNEL_CONFIG=(
+	CONFIG_IKCONFIG=y
+	CONFIG_IKCONFIG_PROC=y
 	CONFIG_FW_LOADER_COMPRESS=y
 	CONFIG_FW_LOADER_COMPRESS_ZSTD=y
 	CONFIG_VIRTIO_BLK=y
@@ -175,6 +189,7 @@ NICKEL_KERNEL_CONFIG=(
 	"# CONFIG_SECURITY_CHROMIUMOS_NO_UNPRIVILEGED_UNSAFE_MOUNTS is not set"
 	"# CONFIG_SECURITY_CHROMIUMOS_NO_SYMLINK_MOUNT is not set"
 	"# CONFIG_BOOTPARAM_HUNG_TASK_PANIC is not set"
+	"# CONFIG_BOOTPARAM_SOFTLOCKUP_PANIC is not set"
 	CONFIG_ANDROID_BINDERFS=y
 	CONFIG_SYSFB_SIMPLEFB=y
 	CONFIG_DRM_SIMPLEDRM=y
@@ -350,10 +365,16 @@ NICKEL_KERNEL_CONFIG_FROM_612=(
 cros_post_src_configure_nickel_kernel_config() {
 	local cfg opt
 	cfg="$(get_build_cfg)"
-	printf '%s\n' "${NICKEL_KERNEL_CONFIG[@]}" "${NICKEL_KERNEL_CONFIG_FROM_612[@]}" >> "${cfg}" || die
+	# The hardware drivers other distributions have (since 1.1.3,
+	# release-bugs 68 and 70): scripts/gen-kernel-hardware.py makes the list.
+	# First, so the options above win.
+	local hardware=()
+	mapfile -t hardware < <(grep '^CONFIG_' "${FILESDIR}/hardware.config")
+	[ ${#hardware[@]} -gt 0 ] || die "nickel: no hardware.config"
+	printf '%s\n' "${hardware[@]}" "${NICKEL_KERNEL_CONFIG[@]}" "${NICKEL_KERNEL_CONFIG_FROM_612[@]}" >> "${cfg}" || die
 	kmake olddefconfig
-	for opt in "${NICKEL_KERNEL_CONFIG[@]}" "${NICKEL_KERNEL_CONFIG_FROM_612[@]}"; do
+	for opt in "${hardware[@]}" "${NICKEL_KERNEL_CONFIG[@]}" "${NICKEL_KERNEL_CONFIG_FROM_612[@]}"; do
 		grep -qx "${opt}" "${cfg}" || die "nickel: ${opt} did not survive olddefconfig"
 	done
-	einfo "nickel: applied ${NICKEL_KERNEL_CONFIG[*]}"
+	einfo "nickel: applied ${#hardware[@]} hardware drivers and ${NICKEL_KERNEL_CONFIG[*]}"
 }

@@ -25,6 +25,8 @@ RDEPEND="
 
 src_install() {
 	dosbin "${FILESDIR}"/nickel-gentoo
+	# nickel install NAME: emerge by an app's plain name.
+	dobin "${FILESDIR}"/nickel
 	# Portage's useradd/groupadd/usermod (Gentoo's PATH, /etc/env.d/00-nickelos).
 	exeinto /usr/libexec/nickel-gentoo/accounts
 	doexe "${FILESDIR}"/accounts/*
@@ -50,9 +52,10 @@ src_install() {
 	doins "${FILESDIR}"/init/nickel-openrc.conf
 	# Not in /etc/init.d: ChromeOS's install mask drops that directory from
 	# every board package, so services that need "net" (sshd, CUPS,
-	# Tailscale) found nothing to provide it. nickel-unify links it there.
+	# Tailscale) found nothing to provide it. nickel-unify links it there;
+	# and sshd's, which the mask takes from the image's own openssh.
 	exeinto /usr/libexec/nickel-gentoo
-	doexe "${FILESDIR}"/openrc/nickel-os
+	doexe "${FILESDIR}"/openrc/nickel-os "${FILESDIR}"/openrc/sshd
 	# Removing a Gentoo app from the launcher (nickel-appd, under pkexec).
 	exeinto /usr/libexec
 	doexe "${FILESDIR}"/nickel-gentoo-uninstall

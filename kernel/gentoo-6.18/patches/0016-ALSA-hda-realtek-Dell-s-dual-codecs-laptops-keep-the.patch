@@ -1,0 +1,40 @@
+From 9acce7365b9fcb466bc29f17eda2196e86928759 Mon Sep 17 00:00:00 2001
+From: dresden196 <50474030+dresden196@users.noreply.github.com>
+Date: Thu, 31 Dec 2026 16:50:06 +0000
+Subject: [PATCH 16/16] ALSA: hda/realtek: Dell's "dual codecs" laptops keep their
+ Master control
+
+ALC236_FIXUP_DELL_DUAL_CODECS named a function but had the type of a pin
+table since it was added, so alc1220_fixup_gb_dual_codecs() never ran.
+Upstream e93088bd28c7 ("ALSA: hda/realtek: Fix incorrect fixup definitions
+in alc269", 6.18.69) corrected the type, and now it does: it takes away the
+Master control, renames Capture to "Rear-Panel Capture" and the card to a
+Gigabyte board's name. That is for boards with two Realtek codecs. The
+quirk's machines (1028:0c19 to 0c1e, Dell Latitude 3340, 3440, 3540 and
+their Precision names) also come with one, and lost their speaker and
+microphone: userspace (UCM, ChromeOS's CRAS) finds no Master.
+
+Leave the function out: the quirk does what it did in every kernel before,
+the headset microphone's fixup it chains to. Seen on a Latitude 3440.
+---
+ sound/hda/codecs/realtek/alc269.c | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/sound/hda/codecs/realtek/alc269.c b/sound/hda/codecs/realtek/alc269.c
+index f7d3df4b4..e5bcc35c9 100644
+--- a/sound/hda/codecs/realtek/alc269.c
++++ b/sound/hda/codecs/realtek/alc269.c
+@@ -6437,9 +6437,9 @@ static const struct hda_fixup alc269_fixups[] = {
+ 		.chained = true,
+ 		.chain_id = ALC269_FIXUP_DELL4_MIC_NO_PRESENCE,
+ 	},
++	/* NickelOS: only the fixup it chains to, as before 6.18.69 */
+ 	[ALC236_FIXUP_DELL_DUAL_CODECS] = {
+ 		.type = HDA_FIXUP_FUNC,
+-		.v.func = alc1220_fixup_gb_dual_codecs,
+ 		.chained = true,
+ 		.chain_id = ALC255_FIXUP_DELL1_MIC_NO_PRESENCE,
+ 	},
+-- 
+2.43.0
+

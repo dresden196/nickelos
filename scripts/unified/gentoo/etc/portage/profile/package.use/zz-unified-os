@@ -80,3 +80,6 @@ dev-libs/libpcre2 pcre32
 # xdg-user-dirs-gtk, a dialog that offers to rename the folders after a
 # language change (NickelOS keeps them as they are: nickel-session).
 x11-misc/xdg-user-dirs -gtk
+# openvpn as Google built it: certificates from ChromeOS's store (shill,
+# Settings' VPNs) are PKCS#11's. No kernel offload: shill's tunnels are its own.
+net-vpn/openvpn pkcs11 pam lz4 lzo plugins openssl -dco -iproute2

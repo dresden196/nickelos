@@ -1,0 +1,27 @@
+From: dresden196 <50474030+dresden196@users.noreply.github.com>
+Subject: [PATCH] NickelOS: the on-screen keyboard opens in guest sessions
+
+In a guest session the on-screen keyboard's button lit up and no keyboard
+came. The keyboard's page runs in the guest's off-the-record profile, which
+has to exist when the component extensions load; Chrome makes sure of that
+(crbug.com/1005083) only in Google's own builds. Now in every build.
+
+---
+diff -ruN a/chrome/browser/extensions/component_loader.cc b/chrome/browser/extensions/component_loader.cc
+--- a/chrome/browser/extensions/component_loader.cc
++++ b/chrome/browser/extensions/component_loader.cc
+@@ -803,13 +803,12 @@
+       AddGuestModeTestExtension(path);
+     }
+ 
+-#if BUILDFLAG(GOOGLE_CHROME_BRANDING)
+     // TODO(https://crbug.com/1005083): Force the off the record profile to be
+     // created to allow the virtual keyboard to work in guest mode.
++    // NickelOS: in every build, not only Google's.
+     if (!IsNormalSession()) {
+       ExtensionsBrowserClient::Get()->GetOffTheRecordContext(profile_);
+     }
+-#endif  // BUILDFLAG(GOOGLE_CHROME_BRANDING)
+ 
+     Add(IDR_ARC_SUPPORT_MANIFEST,
+         base::FilePath(FILE_PATH_LITERAL("chromeos/arc_support")));

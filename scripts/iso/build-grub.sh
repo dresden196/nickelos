@@ -12,10 +12,15 @@ sb=$here/../secureboot
 t=$(mktemp -d)
 trap 'rm -rf "$t"' EXIT
 mkdir -p "$t/m/boot/grub"
+. "$sb/splash.sh"
+splash_files "$t/m"
 sed "s|@ARGS@|${ARGS:-}|" "$here/grub.cfg" > "$t/m/boot/grub/grub.cfg"
 tar -C "$t/m" -cf "$t/memdisk.tar" boot
+early_config "$t/early.cfg"
 grub-mkimage -O x86_64-efi -d "$mods" -o "$out" -p '(memdisk)/boot/grub' \
-	-c "$sb/early.cfg" -m "$t/memdisk.tar" --sbat "$sb/sbat.csv" \
+	-c "$t/early.cfg" -m "$t/memdisk.tar" --sbat "$sb/sbat.csv" \
 	part_gpt part_msdos fat iso9660 normal boot linux search search_fs_file \
-	test echo sleep reboot halt efi_gop memdisk tar password_pbkdf2
+	test echo sleep reboot halt efi_gop memdisk tar password_pbkdf2 \
+	$splash_modules
+grep -q "HIRES_FILE" "$out" || { echo "build-grub: GRUB lacks NickelOS's background_image -m center" >&2; exit 1; }
 echo "ISO GRUB: $out"

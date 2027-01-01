@@ -1,7 +1,7 @@
-From 5343769bfcda9369390cb5e7db9c544f4405e9e1 Mon Sep 17 00:00:00 2001
+From 42cf16348652ae963bc8a91f8aa9d170db12e6e5 Mon Sep 17 00:00:00 2001
 From: Sarthak Kukreti <sarthakkukreti@chromium.org>
 Date: Mon, 29 Jan 2024 12:50:04 -0800
-Subject: [PATCH 03/13] CHROMIUM: security: Add a cmdline opt for overlayfs
+Subject: [PATCH 03/15] CHROMIUM: security: Add a cmdline opt for overlayfs
 
 Add a kernel command line option fo allowing overlayfs
 mounts. By default, this will never be set but it allows

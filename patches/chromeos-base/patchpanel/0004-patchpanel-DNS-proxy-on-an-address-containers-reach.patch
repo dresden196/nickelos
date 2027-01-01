@@ -51,3 +51,25 @@ diff -ruN a/patchpanel/datapath.cc b/patchpanel/datapath.cc
  
    // Disable packet forwarding
    if (!system_->SysNetSet(System::SysNet::kIPv6Forward, "0")) {
+--- a/patchpanel/datapath_test.cc
++++ b/patchpanel/datapath_test.cc
+@@ -131,6 +131,9 @@
+     EXPECT_CALL(runner_,
+                 ip6tables_restore("/etc/patchpanel/ip6tables.start", _));
+ 
++    // NickelOS: the system DNS proxy's.
++    runner_.ExpectCallIp(IpFamily::kIPv4,
++                         "addr add <internal address>/32 dev lo scope host");
+     runner_.ExpectCallIp(IpFamily::kIPv6, "addr add fd64:ffff::2 dev lo");
+     runner_.ExpectCallIp(IpFamily::kIPv6, "addr add fd64:ffff::3 dev lo");
+ 
+@@ -158,6 +161,9 @@
+ 
+   // Sets the expectation for Datapath's destructor.
+   void ExpectForDestructor() {
++    // NickelOS: the system DNS proxy's.
++    runner_.ExpectCallIp(IpFamily::kIPv4,
++                         "addr del <internal address>/32 dev lo");
+     runner_.ExpectCallIp(IpFamily::kIPv6, "addr del fd64:ffff::2 dev lo");
+     runner_.ExpectCallIp(IpFamily::kIPv6, "addr del fd64:ffff::3 dev lo");
+     EXPECT_CALL(system_, SysNetSet(System::SysNet::kIPv4Forward, "0", ""));

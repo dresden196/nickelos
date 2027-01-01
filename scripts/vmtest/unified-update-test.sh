@@ -203,7 +203,7 @@ echo "== 5. your layer on N+1"
 # rebuild of what it left waiting, at this startup with nobody asking
 # (nickel-gentoo firstboot, at idle priority once Gentoo's mirrors answer):
 # the setup job ends when it is done.
-root 'grep -ahE "records for this OS build|yours cleared|yours stays|waiting to be rebuilt" /var/log/nickel-gentoo-mount.log 2>/dev/null | tail -6 | cut -c1-300'
+root 'grep -ahE "records for this OS build|yours cleared|yours stays|waiting to be rebuilt" /var/log/nickel-gentoo-mount.log 2>/dev/null | tail -20 | cut -c1-300'
 for i in $(seq 1 180); do
   root 'initctl status nickel-gentoo-setup' | grep -q "stop/waiting" && break
   sleep 10

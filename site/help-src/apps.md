@@ -11,7 +11,7 @@ On NickelOS you install a Linux app the same way you would on any other Linux di
 | Source | How | Lands in |
 |---|---|---|
 | Flathub | Bazaar, or `flatpak install` in the Terminal | `/var/lib/flatpak` (for everyone) or `~/.local/share/flatpak` (just you) |
-| Gentoo | `sudo emerge` in the Terminal (see [Gentoo and Portage](/help/gentoo/)) | `/usr`, like on any Gentoo (really on the data partition) |
+| Gentoo | `nickel install` or `sudo emerge` in the Terminal (see [Gentoo and Portage](/help/gentoo/)) | `/usr`, like on any Gentoo (really on the data partition) |
 | AppImage | Download it and run it, or let Gear Lever manage it | Wherever you keep it |
 | Android | Set up Android in Settings, then open an APK (see [Android apps](/help/android/)) | Your own Android, in `~/.local/share/waydroid` |
 | Built in | Comes with NickelOS | The system image |

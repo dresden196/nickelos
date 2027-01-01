@@ -1,0 +1,43 @@
+From: dresden196 <50474030+dresden196@users.noreply.github.com>
+Subject: [PATCH] shill: options for openvpn 2.7
+
+NickelOS has Gentoo's current openvpn, not ChromeOS's 2.4.12 (release-bugs
+89). A profile's cipher is offered and used as the fallback, as 2.4 did with
+"cipher" alone; the data channel stays in openvpn, on shill's own interface.
+
+--- a/shill/vpn/openvpn_driver.cc
++++ b/shill/vpn/openvpn_driver.cc
+@@ -871,7 +871,17 @@
+     AppendOption("verify-x509-name", tls_remote, "name-prefix", options);
+   }
+ 
+-  AppendValueOption(kOpenVPNCipherProperty, "cipher", options);
++  // NickelOS: openvpn 2.7. It leaves "cipher" out of what it offers a server
++  // unless told to, and a server without negotiation needs it as a fallback.
++  const auto cipher = args()->Lookup<std::string>(kOpenVPNCipherProperty, "");
++  if (!cipher.empty()) {
++    AppendOption("data-ciphers",
++                 "AES-256-GCM:AES-128-GCM:CHACHA20-POLY1305:" + cipher,
++                 options);
++    AppendOption("data-ciphers-fallback", cipher, options);
++  }
++  // The tunnel's interface is shill's, made before openvpn starts.
++  AppendOption("disable-dco", options);
+   AppendValueOption(kOpenVPNAuthProperty, "auth", options);
+   AppendFlag(kOpenVPNAuthNoCacheProperty, "auth-nocache", options);
+   AppendValueOption(kOpenVPNAuthRetryProperty, "auth-retry", options);
+--- a/shill/vpn/openvpn_driver_test.cc
++++ b/shill/vpn/openvpn_driver_test.cc
+@@ -783,7 +783,11 @@
+   driver_->InitOptions(&options, &error);
+   EXPECT_TRUE(error.IsSuccess());
+   ExpectInFlags(options, {"auth", "MD5"});
+-  ExpectInFlags(options, {"cipher", "AES-192-CBC"});
++  ExpectInFlags(options, {"data-ciphers",
++                          "AES-256-GCM:AES-128-GCM:CHACHA20-POLY1305:"
++                          "AES-192-CBC"});
++  ExpectInFlags(options, {"data-ciphers-fallback", "AES-192-CBC"});
++  ExpectInFlags(options, {"disable-dco"});
+   ExpectInFlags(options, {"compress", "lzo"});
+   ExpectInFlags(options, {"key-direction", "1"});
+   ExpectInFlags(options, {"tls-auth", driver_->tls_auth_file_.value()});

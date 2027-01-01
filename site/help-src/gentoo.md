@@ -215,6 +215,20 @@ Plain LXC works too: `sudo lxc-create -n first -t download` makes a container un
 
 - Containers don't use a VPN you set up in ChromeOS's settings: their traffic goes out directly.
 
+## SSH
+
+SSH lets you sign in to your PC from another one. It's off until you start it:
+
+```
+sudo rc-service sshd start
+```
+
+`sudo rc-update add sshd default` starts it at every startup. NickelOS's firewall lets SSH in while it runs, and closes the port again when you stop it.
+
+You sign in with a key, not a password. On the other computer, `ssh-keygen` makes one if you don't have one yet; add the line in its `~/.ssh/id_ed25519.pub` to `~/.ssh/authorized_keys` on your NickelOS PC, then connect with `ssh yourname@address`. Your home has to be open for the key to be found, so sign in on the PC first.
+
+To change a setting, put a file in `/etc/ssh/sshd_config.d`, like `10-mine.conf`, then run `sudo rc-service sshd restart`. `PasswordAuthentication yes` in it allows passwords too, which makes a strong password matter a lot more; `Port 2222` uses another port, and the firewall follows it.
+
 ## Accounts
 
 People's accounts are made in Settings > Accounts. `/etc/passwd`, `/etc/group` and the files next to them are ordinary files: `useradd`, `groupadd`, `usermod`, `gpasswd`, `chsh` and your editor work on them, and what you change stays across restarts and updates. NickelOS writes its own accounts into them again when it needs to, so nothing you do there can lock you out: the IDs, home folders and sign-in passwords of the people in Settings are always its own.

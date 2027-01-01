@@ -15,33 +15,69 @@ LICENSE="
 	LICENCE.HP
 	LICENCE.Marvell
 	LICENCE.NXP
+	LICENCE.Netronome
+	LICENCE.OLPC
 	LICENCE.adsp_sst
+	LICENCE.advansys
+	LICENCE.alacritech
 	LICENCE.atheros_firmware
+	LICENCE.bnx2
+	LICENCE.bnx2x
 	LICENCE.broadcom_bcm43xx
 	LICENCE.ca0132
+	LICENCE.cavium_liquidio
+	LICENCE.chelsio_firmware
+	LICENCE.cxgb3
 	LICENCE.cypress
 	LICENCE.e100
+	LICENCE.emi26
+	LICENCE.ene_firmware
+	LICENCE.go7007
 	LICENCE.ibt_firmware
+	LICENCE.it913x
 	LICENCE.iwlwifi_firmware
+	LICENCE.kaweth
 	LICENCE.lenovo
 	LICENCE.mediatek
+	LICENCE.microchip
+	LICENCE.moxa
+	LICENCE.multitech
+	LICENCE.myri10ge_firmware
 	LICENCE.nvidia
 	LICENCE.open-ath9k-htc-firmware
+	LICENCE.phanfw
+	LICENCE.qla1280
 	LICENCE.ralink-firmware.txt
 	LICENCE.ralink_a_mediatek_company_firmware
 	LICENCE.rtlwifi_firmware.txt
+	LICENCE.sensoray
+	LICENCE.siano
+	LICENCE.ti-connectivity
+	LICENCE.ti-tspa
 	LICENCE.tigon
+	LICENCE.typhoon
+	LICENCE.wl1251
 	LICENSE.QualcommAtheros_ath10k
+	LICENSE.airoha
 	LICENSE.amdgpu
+	LICENSE.amdnpu
+	LICENSE.atmel
+	LICENSE.bfa
 	LICENSE.cirrus
+	LICENSE.conexant
 	LICENSE.dell
+	LICENSE.dib0700
 	LICENSE.i915
 	LICENSE.intel
+	LICENSE.intel_vpu
 	LICENSE.ipu3_firmware
 	LICENSE.ivsc
 	LICENSE.qcom
+	LICENSE.qed
 	LICENSE.r8169
 	LICENSE.radeon
+	LICENSE.rp2
+	LICENSE.tehuti
 	LICENSE.xe
 	linux-firmware-WHENCE
 "

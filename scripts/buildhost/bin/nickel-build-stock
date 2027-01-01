@@ -77,6 +77,26 @@ for kdir in "$OVL"/kernel/*/; do
   grep -q "^CROS_WORKON_COMMIT=\"$want\"" "$OVL"/sys-kernel/nickel-kernel/*.ebuild ||
     { echo "${kdir#"$OVL"/}COMMIT ($want) isn't the commit sys-kernel/nickel-kernel builds: export the kernel's patches again" >&2; exit 1; }
 done
+# The Unified Gentoo root (below) must have this overlay's repository. Checked
+# first: it only takes the sources, and the packages take an hour.
+if [ "$BOARD" != reven ]; then
+  UNIFIED_ROOT=${NICKEL_UNIFIED_ROOT:-/srv/nickel/unified/root}
+  # The root builds NickelOS's own Gentoo packages (Waydroid, gbinder...) from
+  # its copy of nickel-gentoo's repository, and the image takes them from the
+  # root. A copy older than the overlay's put Waydroid -r4 into 16883.39.1
+  # while devices' repository had -r5, and a world update then wanted to
+  # update the OS. Stop until the copy is synced and what changed is rebuilt
+  # in the root (docs/unified.md).
+  repo_src="$OVL/chromeos-base/nickel-gentoo/files/repo/nickel"
+  repo_root="$UNIFIED_ROOT/usr/share/nickel-gentoo/repo/nickel"
+  if ! diff -rq "$repo_src" "$repo_root" >/dev/null 2>&1; then
+    echo "the Unified root's copy of nickel-gentoo's repository differs from the overlay's:" >&2
+    diff -rq "$repo_src" "$repo_root" 2>&1 | head -10 >&2
+    echo "sync it (rsync -a --delete, as root) and rebuild the changed packages in the root first" >&2
+    exit 1
+  fi
+fi
+
 STAMPS="$HOME/.nickel-state/hook-stamps/$BOARD"
 mkdir -p "$STAMPS"
 declare -A HOOKFILES=()
@@ -274,24 +294,9 @@ fi
 # installs Gentoo's packages into the image (scripts/unified/nickel-unify,
 # from build_image's hook), bound into the checkout so the SDK sees it.
 if [ "$BOARD" != reven ]; then
-  UNIFIED_ROOT=${NICKEL_UNIFIED_ROOT:-/srv/nickel/unified/root}
   [ -x "$UNIFIED_ROOT/usr/bin/emerge" ] || { echo "no Unified Gentoo root at $UNIFIED_ROOT" >&2; exit 1; }
   mkdir -p .nickel-unified-root
   mountpoint -q .nickel-unified-root || sudo mount --bind "$UNIFIED_ROOT" .nickel-unified-root
-  # The root builds NickelOS's own Gentoo packages (Waydroid, gbinder...) from
-  # its copy of nickel-gentoo's repository, and the image takes them from the
-  # root. A copy older than the overlay's put Waydroid -r4 into 16883.39.1
-  # while devices' repository had -r5, and a world update then wanted to
-  # update the OS. Stop until the copy is synced and what changed is rebuilt
-  # in the root (docs/unified.md).
-  repo_src="$OVL/chromeos-base/nickel-gentoo/files/repo/nickel"
-  repo_root="$UNIFIED_ROOT/usr/share/nickel-gentoo/repo/nickel"
-  if ! diff -rq "$repo_src" "$repo_root" >/dev/null 2>&1; then
-    echo "the Unified root's copy of nickel-gentoo's repository differs from the overlay's:" >&2
-    diff -rq "$repo_src" "$repo_root" 2>&1 | head -10 >&2
-    echo "sync it (rsync -a --delete, as root) and rebuild the changed packages in the root first" >&2
-    exit 1
-  fi
 fi
 
 VERSION=$(grep -E '^CHROMEOS_(BUILD|BRANCH|PATCH)=' "$VERSION_SH" | cut -d= -f2 | paste -sd.)

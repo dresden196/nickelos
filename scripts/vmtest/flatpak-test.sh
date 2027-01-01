@@ -39,13 +39,6 @@ vm 'mkdir -p /run/user/1000 && chown chronos:chronos /run/user/1000 && chmod 700
 vm 'sudo -u chronos env XDG_RUNTIME_DIR=/run/user/1000 flatpak run --command=sh io.github.kolunmi.Bazaar -c "echo inside sandbox as \$(id -un) on \$(uname -r); ls /app/bin | head -3" 2>&1 | tail -4'
 
 echo "== 5. GUI: guest session, then Bazaar on Exo"
-wait_log "AdvanceToScreen" 40; sleep 15
-nickel-vmctl click 214 649
-wait_log "AdvanceToScreen user-creation" 60 && sleep 15
-nickel-vmctl click 87 776
-wait_log "SetCurrentScreen: guest-tos" 60 && sleep 25
-nickel-vmctl click 1028 647
-for i in $(seq 1 30); do [ "$(state)" = 'string "started"' ] && { echo "guest session started"; break; }; sleep 3; done
-sleep 20
+bash "$(dirname "$0")/guest-login.sh" || exit 1
 vm 'ln -sfn /run/chrome/wayland-0 /run/user/1000/wayland-0; nohup sudo -u chronos env XDG_RUNTIME_DIR=/run/user/1000 WAYLAND_DISPLAY=wayland-0 dbus-run-session -- flatpak run io.github.kolunmi.Bazaar > /tmp/bazaar.log 2>&1 < /dev/null & sleep 40; pgrep -af bazaar | head -2 | cut -c1-120; tail -8 /tmp/bazaar.log | cut -c1-200'
 nickel-vmctl shot "$V/flow/bazaar.png"

@@ -41,7 +41,10 @@ nickel_chrome_patch_set() {
 	cat "${dir}"/*.patch "${NICKEL_OVERLAY_ROOT}"/scripts/i18n/*.py \
 		"${NICKEL_OVERLAY_ROOT}"/i18n/chrome/*.json 2>/dev/null |
 		sha256sum | cut -d' ' -f1
-	sed -n 's|^+++ b/||p' "${dir}"/*.patch 2>/dev/null | sort -u
+	# Without the time plain diff writes after the name: with it, the name
+	# matched no file, so the file stayed patched and the next set failed on
+	# it (2026-12-30).
+	sed -n -e 's|\t.*||' -e 's|^+++ b/||p' "${dir}"/*.patch 2>/dev/null | sort -u
 }
 
 nickel_chrome_git() {

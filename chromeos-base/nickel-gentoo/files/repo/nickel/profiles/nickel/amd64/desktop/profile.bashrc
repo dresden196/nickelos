@@ -196,6 +196,25 @@ __nickel_ln() {
 	command ln "${a[@]}"
 }
 
+# GCC's runtime library is in /usr/lib64 on NickelOS, where ChromeOS's
+# sandboxed services see it. gcc-config (sys-devel/gcc-config) takes a
+# libgcc_s there for an old leftover and deletes it whenever a compiler is
+# installed: until ldconfig ran, no program that needs it started (a sign-out
+# in that moment never got back to the sign-in screen: release-bugs 83). The
+# OS's stays, as its libstdc++ does.
+__nickel_gcc_config() {
+	[[ ${CATEGORY}/${PN} == sys-devel/gcc-config ]] || return 0
+	local f=${ED%/}/usr/bin/gcc-config
+	[[ -f ${f} ]] || return 0
+	grep -q '# NickelOS: the OS' "${f}" ||
+		sed -i '/^handle_split_usr() {$/a\\treturn 0  # NickelOS: the OS has libgcc_s in /usr/lib64 (the ::nickel profile)' "${f}"
+	if grep -q '# NickelOS: the OS' "${f}"; then
+		einfo "NickelOS: gcc-config leaves the OS's libgcc_s in place"
+	else
+		ewarn "NickelOS: this gcc-config could not be fitted: it deletes the OS's libgcc_s for a moment"
+	fi
+}
+
 # Tailscale's service (net-vpn/tailscale): ChromeOS's routing keeps each
 # network's default route in a table of its own and sends sockets there by
 # firewall marks; Tailscale marks its own connections (to its servers and
@@ -223,6 +242,26 @@ __nickel_tailscale() {
 	return 0
 }
 
+# Google Chrome (www-client/google-chrome): its directory, /opt/google/chrome,
+# is where ChromeOS has the Chrome that is NickelOS's desktop. Portage refused
+# to merge it over that (file collisions). It goes next to it, as Google's
+# beta and unstable Chrome do (chrome-beta, chrome-unstable); it finds its own
+# files from where it is. While it's built: Portage looks for collisions
+# before preinst. (Never a binary package: Google's license.)
+if [[ ${EBUILD_PHASE} == install && ${CATEGORY}/${PN} == www-client/google-chrome ]]; then
+	post_src_install() {
+		local from=/opt/google/chrome to=/opt/google/chrome-stable f
+		[[ -d ${ED%/}${from} ]] || return 0
+		mv "${ED%/}${from}" "${ED%/}${to}" || die
+		while IFS= read -r -d '' f; do
+			[[ $(readlink "${f}") == ${from}/* ]] || continue
+			ln -sfn "${to}/$(readlink "${f}" | cut -c$((${#from} + 2))-)" "${f}" || die
+		done < <(find "${ED}" -type l -print0)
+		grep -rlIZ "${from}/" "${ED}" | xargs -0 -r sed -i "s#${from}/#${to}/#g" || die
+		einfo "NickelOS: in ${to}; ${from} is the system's own Chrome"
+	}
+fi
+
 case ${EBUILD_PHASE} in
 preinst|postinst|prerm|postrm|config)
 	if [[ -d ${EROOT%/}/bin && ! -L ${EROOT%/}/bin && -r ${EROOT%/}/usr/share/nickel-gentoo/chromeos-files ]]; then
@@ -243,5 +282,6 @@ if [[ ${EBUILD_PHASE} == preinst ]]; then
 	__nickel_merged_usr
 	__nickel_os_files
 	__nickel_portage
+	__nickel_gcc_config
 	__nickel_tailscale
 fi

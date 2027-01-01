@@ -26,6 +26,7 @@ chromeos-base/libhwsec-foundation nickel-patches.bashrc
 chromeos-base/missive nickel-patches.bashrc
 chromeos-base/minijail nickel-patches.bashrc
 chromeos-base/spaced nickel-patches.bashrc
+chromeos-base/chromeos-installer nickel-patches.bashrc
 chromeos-base/chromeos-test-init nickel-patches.bashrc
 chromeos-base/screen-capture-utils nickel-patches.bashrc
 chromeos-base/crosh-extension nickel-patches.bashrc

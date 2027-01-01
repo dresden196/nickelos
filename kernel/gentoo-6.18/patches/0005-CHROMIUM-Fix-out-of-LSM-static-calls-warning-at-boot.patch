@@ -1,7 +1,7 @@
-From 8ef25d3eabe033010ae4868228bbe838f46120ba Mon Sep 17 00:00:00 2001
+From 06f050037bde8fb0bd10fedc595cbeb097dd7cab Mon Sep 17 00:00:00 2001
 From: Suleiman Souhlal <suleiman@google.com>
 Date: Tue, 18 Mar 2025 13:45:06 +0900
-Subject: [PATCH 05/13] CHROMIUM: Fix "out of LSM static calls!?" warning at
+Subject: [PATCH 05/15] CHROMIUM: Fix "out of LSM static calls!?" warning at
  boot.
 
 Upstream commit d51e783c17ba started counting LSMs, but the chromiumos

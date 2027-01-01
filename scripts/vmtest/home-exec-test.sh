@@ -13,14 +13,7 @@ wait_log() { for i in $(seq 1 "${2:-40}"); do vm "grep -qs '$1' /var/log/chrome/
 systemctl stop nickel-vmtest 2>/dev/null; systemctl reset-failed nickel-vmtest 2>/dev/null
 systemd-run --unit nickel-vmtest --collect -E NICKEL_VMTEST_DISK=virtio /usr/local/bin/nickel-vmtest "$IMG" >/dev/null
 for i in $(seq 1 60); do timeout 8 vm true 2>/dev/null && break; sleep 3; done
-wait_log "AdvanceToScreen" 40; sleep 20
-nickel-vmctl click 214 649                       # Get started
-wait_log "AdvanceToScreen user-creation" 60 && sleep 15
-nickel-vmctl click 87 776                        # Browse as Guest
-wait_log "SetCurrentScreen: guest-tos" 60 && sleep 25
-nickel-vmctl click 1028 647                      # Accept and continue
-for i in $(seq 1 30); do [ "$(state)" = 'string "started"' ] && { echo "guest session started"; break; }; sleep 3; done
-sleep 20
+bash "$(dirname "$0")/guest-login.sh" || exit 1
 
 vm 'bash -s' <<'GUEST'
 P=$(pgrep -o -x chrome)

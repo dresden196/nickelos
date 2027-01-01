@@ -48,29 +48,6 @@ struct Run {
   guint waited = 0;
 };
 
-bool DisplaysUp() {
-  const char* wayland = g_getenv("WAYLAND_DISPLAY");
-  if (wayland && *wayland) {
-    g_autofree gchar* socket =
-        g_path_is_absolute(wayland)
-            ? g_strdup(wayland)
-            : g_build_filename(g_get_user_runtime_dir(), wayland, nullptr);
-    if (!g_file_test(socket, G_FILE_TEST_EXISTS)) {
-      return false;
-    }
-  }
-  const char* x11 = g_getenv("DISPLAY");
-  if (x11 && x11[0] == ':') {
-    std::string number(x11 + 1);
-    number = number.substr(0, number.find('.'));
-    std::string socket = "/tmp/.X11-unix/X" + number;
-    if (!g_file_test(socket.c_str(), G_FILE_TEST_EXISTS)) {
-      return false;
-    }
-  }
-  return true;
-}
-
 bool ListHas(GKeyFile* entry, const char* key, const char* value) {
   g_auto(GStrv) list =
       g_key_file_get_string_list(entry, kGroup, key, nullptr, nullptr);
@@ -217,6 +194,29 @@ gboolean OnWait(gpointer data) {
 }
 
 }  // namespace
+
+bool DisplaysUp() {
+  const char* wayland = g_getenv("WAYLAND_DISPLAY");
+  if (wayland && *wayland) {
+    g_autofree gchar* socket =
+        g_path_is_absolute(wayland)
+            ? g_strdup(wayland)
+            : g_build_filename(g_get_user_runtime_dir(), wayland, nullptr);
+    if (!g_file_test(socket, G_FILE_TEST_EXISTS)) {
+      return false;
+    }
+  }
+  const char* x11 = g_getenv("DISPLAY");
+  if (x11 && x11[0] == ':') {
+    std::string number(x11 + 1);
+    number = number.substr(0, number.find('.'));
+    std::string socket = "/tmp/.X11-unix/X" + number;
+    if (!g_file_test(socket.c_str(), G_FILE_TEST_EXISTS)) {
+      return false;
+    }
+  }
+  return true;
+}
 
 void AutostartRun(GDBusConnection* session) {
   const gchar* guid = session ? g_dbus_connection_get_guid(session) : nullptr;

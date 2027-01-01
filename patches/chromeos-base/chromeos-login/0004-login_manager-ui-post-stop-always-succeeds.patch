@@ -1,0 +1,22 @@
+From: dresden196 <50474030+dresden196@users.noreply.github.com>
+Subject: [PATCH] login_manager: a sign-out always gets back to the sign-in screen
+
+ui-respawn starts the ui job again after a session ends, while ui is still
+stopping. ui-post-stop's exit status was its last command's, and Upstart
+drops that start when a job's post-stop fails: nothing on the screen until a
+restart (NickelOS release-bugs 83). What it cleans up is best effort (set +e);
+it now ends successfully.
+
+---
+diff -ruN a/login_manager/init/scripts/ui-post-stop b/login_manager/init/scripts/ui-post-stop
+--- a/login_manager/init/scripts/ui-post-stop	2026-12-28 05:59:22.462429968 -0500
++++ b/login_manager/init/scripts/ui-post-stop	2026-12-28 05:59:22.517429064 -0500
+@@ -120,3 +120,8 @@
+ # unmount: lazy unmount cleans up mounts from the root namespace and
+ # newly launched processes will no be able to clone the mount.
+ process_killer --session --mount_holders
++
++# NickelOS: always a success. When a post-stop fails, Upstart drops the restart
++# ui-respawn asked for, and a sign-out ends on a black screen: the last
++# command above failed once while a compiler was being installed.
++exit 0

@@ -1,0 +1,75 @@
+From: dresden196 <50474030+dresden196@users.noreply.github.com>
+Subject: [PATCH] NickelOS: the search engine question's order is random, as it
+ says, and has no empty logos
+
+A Minimal device's first browser window asks which search engine to use
+(0092), with the design Chrome has for Europe (0095): "These are shown in
+random order". Chrome shuffles the list in Europe only; elsewhere it came in
+the regional list's own order, Google first. The question's list is shuffled
+wherever it is shown, by the profile's own seed, as Europe's: the order holds
+when it is shown again. Settings' list, which doesn't say so, stays.
+
+The engines' logos are in Google's own builds only; others got the same grey
+globe five times. Without a logo there is no picture.
+
+---
+--- a/chrome/browser/resources/search_engine_choice/app.html.ts
++++ b/chrome/browser/resources/search_engine_choice/app.html.ts
+@@ -28,7 +28,8 @@
+       <cr-radio-button aria-label="${item.name}" role="listitem"
+           class="label-first hoverable" name="${item.prepopulateId}">
+         <div class="choice">
+-          <div class="choice-icon" .style="background-image: ${item.iconPath};">
++          <div class="choice-icon" .style="background-image: ${item.iconPath};"
++              ?hidden="${item.iconPath.includes('IDR_DEFAULT_FAVICON')}">
+           </div>
+           <div class="choice-text">
+             <div class="search-engine-name">${item.name}</div>
+--- a/chrome/browser/resources/search_engine_choice/app_refresh.html.ts
++++ b/chrome/browser/resources/search_engine_choice/app_refresh.html.ts
+@@ -21,7 +21,8 @@
+             class="label-first hoverable" name="${item.prepopulateId}">
+           <div class="choice">
+             <div class="choice-icon"
+-                style="background-image: ${item.iconPath};">
++                style="background-image: ${item.iconPath};"
++                ?hidden="${item.iconPath.includes('IDR_DEFAULT_FAVICON')}">
+             </div>
+             <div class="choice-text">
+               <div class="search-engine-name">${item.name}</div>
+--- a/components/search_engines/search_engine_choice/search_engine_choice_service.cc
++++ b/components/search_engines/search_engine_choice/search_engine_choice_service.cc
+@@ -9,6 +9,7 @@
+ #include <algorithm>
+ #include <memory>
+ #include <optional>
++#include <random>
+ 
+ #include "base/callback_list.h"
+ #include "base/check_deref.h"
+@@ -40,6 +41,7 @@
+ #include "components/regional_capabilities/program_settings.h"
+ #include "components/regional_capabilities/regional_capabilities_country_id.h"
+ #include "components/regional_capabilities/regional_capabilities_metrics.h"
++#include "components/regional_capabilities/regional_capabilities_prefs.h"
+ #include "components/regional_capabilities/regional_capabilities_service.h"
+ #include "components/regional_capabilities/regional_capabilities_switches.h"
+ #include "components/regional_capabilities/regional_capabilities_utils.h"
+@@ -806,6 +808,17 @@
+   std::vector<std::unique_ptr<TemplateURLData>> engines =
+       prepopulate_data_resolver_->GetPrepopulatedEngines();
+ 
++  // NickelOS: the screen says the engines are in random order; outside the EEA
++  // the regional list comes in its own order. The seed is the profile's, so
++  // the order holds each time the screen is shown.
++  if (base::CommandLine::ForCurrentProcess()->HasSwitch(
++          "nickel-search-engine-choice")) {
++    std::default_random_engine generator;
++    generator.seed(
++        regional_capabilities::prefs::GetShuffleSeed(profile_prefs_.get()));
++    std::shuffle(engines.begin(), engines.end(), generator);
++  }
++
+   std::optional<int> engine_index_to_highlight =
+       MaybeGetCurrentDefaultToHighlight(
+           regional_capabilities_service_->GetChoiceScreenEligibilityConfig(),

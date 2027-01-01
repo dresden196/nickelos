@@ -1,7 +1,7 @@
-From ef2e40f55d214f70f3c2879cc39fde3c5f6a6611 Mon Sep 17 00:00:00 2001
+From bf8c1c373846fb0ad2a6ac8fa36fcbc53309ecd1 Mon Sep 17 00:00:00 2001
 From: Paul Taysom <taysom@chromium.org>
 Date: Wed, 16 Jan 2013 14:55:05 -0800
-Subject: [PATCH 11/13] CHROMIUM: dm-verity: fixes chromeos needs
+Subject: [PATCH 11/15] CHROMIUM: dm-verity: fixes chromeos needs
 
 This CL has all the changes that needed to be made to
 the upstream version of dm-verity.

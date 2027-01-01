@@ -75,8 +75,11 @@ else:
     print("no modules-dir: Flex's selection only", file=sys.stderr)
 # Whole upstream directories, for what drivers load by names no module lists:
 # intel/avs, the audio DSP firmware and topologies of Apollo Lake
-# Chromebooks (2 MB; the topologies are named per board at runtime).
-for d in ("intel/avs",):
+# Chromebooks (2 MB; the topologies are named per board at runtime), and
+# cirrus and ti, the tuning of laptops' speaker amplifiers (CS35L41, CS35L56,
+# TAS2781: a file per laptop, named from its ID; without it the speakers stay
+# silent or quiet).
+for d in ("intel/avs", "cirrus", "ti"):
     for root, _, files in os.walk(os.path.join(stage, d)):
         for name in files:
             p = os.path.relpath(os.path.join(root, name), stage)

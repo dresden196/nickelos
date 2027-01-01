@@ -1,7 +1,7 @@
-From a8c1093c4d8b589d840671920ccf4c2baa0a4c2f Mon Sep 17 00:00:00 2001
+From 0839d302fdfd815b0d0a906b9647fb2bf962c5b6 Mon Sep 17 00:00:00 2001
 From: Jae Hoon Kim <kimjae@google.com>
 Date: Thu, 8 Feb 2024 00:26:08 +0000
-Subject: [PATCH 10/13] CHROMIUM: dm verity: Add error_behavior to status
+Subject: [PATCH 10/15] CHROMIUM: dm verity: Add error_behavior to status
 
 Having error_behavior printed as part of optional verity arguments
 makes it easier to set up and view existing verity device mappers on

@@ -1,0 +1,57 @@
+Subject: tell scripts the redirect gateway flags
+
+ChromeOS's patch for openvpn 2.4.12, for shill, carried to 2.7.8.
+
+--- a/src/openvpn/route.c
++++ b/src/openvpn/route.c
+@@ -602,6 +602,42 @@
+            && (rl->spec.flags & RTSA_REMOTE_ENDPOINT) && rl->spec.remote_host_local != TLA_LOCAL;
+ }
+ 
++/* CHROMIUM: tell the scripts --redirect-gateway's and --redirect-private's
++ * flags, for a system that sets the routes itself (--route-noexec). */
++static void
++setenv_redirect_gateway(struct env_set *es, unsigned int flags)
++{
++    static const struct
++    {
++        unsigned int flag;
++        const char *name;
++    } names[] = {
++        { RG_LOCAL, "local," },
++        { RG_AUTO_LOCAL, "autolocal," },
++        { RG_DEF1, "def1," },
++        { RG_BYPASS_DHCP, "bypass-dhcp," },
++        { RG_BYPASS_DNS, "bypass-dns," },
++        { RG_BLOCK_LOCAL, "block-local," },
++    };
++
++    if (!(flags & RG_ENABLE))
++    {
++        return;
++    }
++    struct gc_arena gc = gc_new();
++    struct buffer val = alloc_buf_gc(256, &gc);
++    for (size_t i = 0; i < SIZE(names); i++)
++    {
++        if (flags & names[i].flag)
++        {
++            buf_printf(&val, "%s", names[i].name);
++        }
++    }
++    buf_rmtail(&val, ',');
++    setenv_str(es, (flags & RG_REROUTE_GW) ? "redirect_gateway" : "redirect_private", BSTR(&val));
++    gc_free(&gc);
++}
++
+ bool
+ init_route_list(struct route_list *rl, const struct route_option_list *opt,
+                 const char *remote_endpoint, int default_metric, in_addr_t remote_host,
+@@ -673,6 +709,7 @@
+             add_block_local_routes(rl);
+         }
+         get_bypass_addresses(&rl->spec.bypass, rl->flags);
++        setenv_redirect_gateway(es, rl->flags);
+ #ifdef ENABLE_DEBUG
+         print_bypass_addresses(&rl->spec.bypass);
+ #endif

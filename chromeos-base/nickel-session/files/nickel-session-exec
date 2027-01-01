@@ -30,6 +30,11 @@ fi
 #   helpers: sudo, fusermount3 for Flatpak system installs and AppImages) and
 #   no default seccomp filter.
 # shellcheck disable=SC2046 # one VAR=value word per line, no spaces in values
+# Open files: an app may ask for up to 524288, as under systemd; the kernel's
+# own 4096 is too few for Wine, databases and big builds (release-bugs 101).
+# What it starts with stays 1024: select() can't go past that.
+ulimit -Hn 524288 || true
+
 exec /sbin/minijail0 -T static --no-default-runtime-environment \
 	-u "${user}" -g "${user}" -G \
 	${mntns:+-V "${mntns}"} -- \

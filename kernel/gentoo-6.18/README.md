@@ -1,14 +1,14 @@
 # NickelOS's kernel: Gentoo's gentoo-sources 6.18 with these patches
 
-NickelOS 1.1.1 runs Gentoo's kernel, `sys-kernel/gentoo-sources-6.18.68`,
+NickelOS 1.1.3 runs Gentoo's kernel, `sys-kernel/gentoo-sources-6.18.71`,
 with the patches in `patches/` on top. It is built the way ChromiumOS builds
 its own kernel (`sys-kernel/nickel-kernel`, ChromiumOS's cros-kernel eclass),
 with NickelOS's config additions in `profiles/base/bashrc/nickel-kernel.bashrc`.
 
-The base is exactly what gentoo-sources-6.18.68 unpacks:
+The base is exactly what gentoo-sources-6.18.71 unpacks:
 
 - `linux-6.18.tar.xz` from kernel.org;
-- `genpatches-6.18-77.base.tar.xz` and `genpatches-6.18-77.extras.tar.xz`
+- `genpatches-6.18-82.base.tar.xz` and `genpatches-6.18-82.extras.tar.xz`
   from Gentoo, applied in order.
 
 On that, `patches/` (`git am` them in order):
@@ -27,6 +27,8 @@ On that, `patches/` (`git am` them in order):
 - the audio DSP driver (AVS) on Apollo Lake Chromebooks only: 6.18 would
   also give it Skylake/Kaby Lake PCs and Raptor Lake-M, off the drivers
   they work with.
+- sound on Dell laptops that 6.18.69 took it from: a quirk for two sound
+  codecs, which had never run before, hides their volume control.
 
 Each patch keeps its original author and says what changed for 6.18.
 `COMMIT` is the commit of NickelOS's kernel tree these patches come from; the

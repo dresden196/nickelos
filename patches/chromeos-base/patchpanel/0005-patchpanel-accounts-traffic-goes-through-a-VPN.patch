@@ -1,0 +1,34 @@
+From: dresden196 <50474030+dresden196@users.noreply.github.com>
+Subject: [PATCH] patchpanel: accounts' traffic goes through a VPN
+
+A VPN set up in Settings carries the traffic of a fixed list of users, by
+their IDs: chronos, as whom Chrome runs on ChromeOS, and a few services. On
+NickelOS Chrome and every app run as the person's account, 5000 to 5999: the
+VPN connected, and the browser, the apps and their DNS went past it
+(release-bugs 93). The accounts join the list, for the routing rules and for
+the firewall's marks, which DNS goes by.
+
+--- a/patchpanel/iptables/iptables.start.jinja2
++++ b/patchpanel/iptables/iptables.start.jinja2
+@@ -32,6 +32,8 @@
+ -A apply_local_source_mark -m mark ! --mark 0x0/0x3f00 -j RETURN
+   {#- Create rules for tagging local sources with the source tag.                 #}
+ -A apply_local_source_mark -m owner --uid-owner 1000 -j MARK --set-xmark 0x0100/0x3f00
++  {#- NickelOS: people's accounts, as chronos: Chrome runs as them.             #}
++-A apply_local_source_mark -m owner --uid-owner 5000-5999 -j MARK --set-xmark 0x0100/0x3f00
+ -A apply_local_source_mark -m owner --uid-owner 216 -j MARK --set-xmark 0x0200/0x3f00
+ -A apply_local_source_mark -m owner --uid-owner 277 -j MARK --set-xmark 0x0200/0x3f00
+ -A apply_local_source_mark -m owner --uid-owner 269 -j MARK --set-xmark 0x0200/0x3f00
+--- a/patchpanel/network/routing_policy_service.cc
++++ b/patchpanel/network/routing_policy_service.cc
+@@ -46,6 +46,10 @@
+     }
+     uids[username] = fib_rule_uid_range{uid, uid};
+   }
++  // NickelOS: people's accounts (nickel-accountsd's IDs), which Chrome and
++  // their apps run as; "chronos" is only guests' and the sign-in screen's.
++  // iptables.start.jinja2 marks the same range.
++  uids["nickel-accounts"] = fib_rule_uid_range{5000, 5999};
+   return uids;
+ }
+ 

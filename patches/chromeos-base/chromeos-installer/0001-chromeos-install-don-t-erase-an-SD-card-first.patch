@@ -1,0 +1,24 @@
+From: dresden196 <50474030+dresden196@users.noreply.github.com>
+Subject: [PATCH] chromeos-install: don't erase an SD card first
+
+mkfs.ext4 discards the whole data partition before it formats it. On an SSD
+or eMMC that takes a moment; an SD card erases when told to, and slow ones
+take seconds for each 4 MB: the installation stood still at "Clearing the
+stateful partition" with nothing to show for it. The file system needs no
+discard, so an SD card is formatted without one.
+
+---
+--- a/installer/chromeos-install.sh
++++ b/installer/chromeos-install.sh
+@@ -314,6 +314,11 @@
+     set -- "$@" -O verity
+   fi
+ 
++  # NickelOS: no discard on an SD card, which can take hours over it.
++  if [ "$(cat "/sys/block/${DST#/dev/}/device/type" 2>/dev/null)" = SD ]; then
++    set -- "$@" -E nodiscard
++  fi
++
+   # Calculate the number of 4k sectors for the ext4 partition.
+   local num_4k_sectors
+   local sector_size=4096

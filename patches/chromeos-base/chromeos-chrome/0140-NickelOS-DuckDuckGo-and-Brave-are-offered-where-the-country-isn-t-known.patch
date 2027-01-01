@@ -1,0 +1,28 @@
+From: dresden196 <50474030+dresden196@users.noreply.github.com>
+Subject: [PATCH] NickelOS: DuckDuckGo and Brave are offered where the country
+ isn't known
+
+Chrome offers the search engines of the device's country, which it takes from
+a Chromebook's factory data (or from Google's experiments, which NickelOS
+doesn't ask for). No other PC has it, so every one got the list for an unknown
+country: Google, Bing and Yahoo. That was all a Minimal device could choose
+from (0092), and all Settings had besides setup's DuckDuckGo.
+
+DuckDuckGo and Brave Search join them: five, as many as Chrome takes from a
+list outside Europe. The data's version stays, so that Google's next one still
+reaches every account; accounts made before this get the two with it.
+
+---
+diff -ruN a/third_party/search_engines_data/resources/definitions/regional_settings.json b/third_party/search_engines_data/resources/definitions/regional_settings.json
+--- a/third_party/search_engines_data/resources/definitions/regional_settings.json
++++ b/third_party/search_engines_data/resources/definitions/regional_settings.json
+@@ -1420,7 +1420,9 @@
+     "ZZ": {
+       "search_engines": [
+         "&google",
++        "&duckduckgo",
+         "&bing",
++        "&brave",
+         "&yahoo"
+       ]
+     }

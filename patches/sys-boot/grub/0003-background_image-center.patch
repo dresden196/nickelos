@@ -1,0 +1,111 @@
+From: dresden196 <50474030+dresden196@users.noreply.github.com>
+Subject: [PATCH] background_image: -m center, and a second file for hi-DPI
+
+A picture at its own size in the middle of a black screen: GRUB could only
+stretch one over the whole screen or put it in the top left corner (centering
+is for themes, which show with the menu only). NickelOS's menus draw its logo
+while the kernel loads. A second file is the one for screens over 1920x1080,
+as frecon chooses the boot splash's frames; the cursor goes.
+
+---
+diff -ru a/grub-core/term/gfxterm_background.c b/grub-core/term/gfxterm_background.c
+--- a/grub-core/term/gfxterm_background.c	2026-12-27 22:26:00.734835947 -0500
++++ b/grub-core/term/gfxterm_background.c	2026-12-27 22:26:00.735716991 -0500
+@@ -31,6 +31,7 @@
+ #include <grub/bitmap_scale.h>
+ #include <grub/i18n.h>
+ #include <grub/color.h>
++#include <grub/term.h>
+ 
+ GRUB_MOD_LICENSE ("GPLv3+");
+ 
+@@ -52,11 +53,46 @@
+        may not know the word stretch or normal I recommend
+        putting the translation either here or in "Background image mode."
+        string.  */
+-     N_("stretch|normal"),
++     N_("stretch|normal|center"),
+      ARG_TYPE_STRING},
+     {0, 0, 0, 0, 0, 0}
+   };
+ 
++/* NickelOS: BITMAP in the middle of a black one of the screen's size, in place
++   of it.  Left as it is when it doesn't fit or there is no memory.  */
++static void
++center_bitmap (struct grub_video_bitmap **bitmap,
++	       unsigned int width, unsigned int height)
++{
++  struct grub_video_bitmap *screen;
++  struct grub_video_mode_info from, to;
++  unsigned int x, y;
++
++  grub_video_bitmap_get_mode_info (*bitmap, &from);
++  if (from.width > width || from.height > height
++      || from.blit_format != GRUB_VIDEO_BLIT_FORMAT_RGB_888)
++    return;
++  /* All its bytes are zero: black.  */
++  if (grub_video_bitmap_create (&screen, width, height,
++				GRUB_VIDEO_BLIT_FORMAT_RGB_888)
++      != GRUB_ERR_NONE)
++    {
++      grub_errno = GRUB_ERR_NONE;
++      return;
++    }
++  grub_video_bitmap_get_mode_info (screen, &to);
++  x = (width - from.width) / 2;
++  y = (height - from.height) / 2;
++  for (unsigned int row = 0; row < from.height; row++)
++    grub_memcpy ((grub_uint8_t *) grub_video_bitmap_get_data (screen)
++		 + (y + row) * to.pitch + x * to.bytes_per_pixel,
++		 (grub_uint8_t *) grub_video_bitmap_get_data (*bitmap)
++		 + row * from.pitch,
++		 from.width * from.bytes_per_pixel);
++  grub_video_bitmap_destroy (*bitmap);
++  *bitmap = screen;
++}
++
+ static grub_err_t
+ grub_gfxterm_background_image_cmd (grub_extcmd_context_t ctxt,
+                                    int argc, char **args)
+@@ -81,11 +117,31 @@
+   /* If filename was provided, try to load that.  */
+   if (argc >= 1)
+     {
+-      /* Try to load new one.  */
++      unsigned int screen_width, screen_height;
++      int center = (state[BACKGROUND_CMD_ARGINDEX_MODE].set
++		    && grub_strcmp (state[BACKGROUND_CMD_ARGINDEX_MODE].arg,
++				    "center") == 0);
++
++      grub_gfxterm_get_dimensions (&screen_width, &screen_height);
++      /* Try to load new one.  Centered, a second file is the one for screens
++	 over 1920x1080 (as frecon's boot splash chooses).  */
++      if (center && argc >= 2 && screen_width > 1920 && screen_height > 1080)
++	args++;
+       grub_video_bitmap_load (&grub_gfxterm_background.bitmap, args[0]);
+       if (grub_errno != GRUB_ERR_NONE)
+         return grub_errno;
+ 
++      if (center)
++	{
++	  struct grub_term_output *term;
++
++	  center_bitmap (&grub_gfxterm_background.bitmap,
++			 screen_width, screen_height);
++	  /* A picture to wait by: no cursor over it.  */
++	  FOR_ACTIVE_TERM_OUTPUTS(term)
++	    grub_term_setcursor (term, 0);
++	}
++
+       /* Determine if the bitmap should be scaled to fit the screen.  */
+       if (!state[BACKGROUND_CMD_ARGINDEX_MODE].set
+           || grub_strcmp (state[BACKGROUND_CMD_ARGINDEX_MODE].arg,
+@@ -173,7 +229,7 @@
+   background_image_cmd_handle =
+     grub_register_extcmd ("background_image",
+                           grub_gfxterm_background_image_cmd, 0,
+-                          N_("[-m (stretch|normal)] FILE"),
++                          N_("[-m (stretch|normal|center)] FILE [HIRES_FILE]"),
+                           N_("Load background image for active terminal."),
+                           background_image_cmd_options);
+   background_color_cmd_handle =

@@ -24,6 +24,7 @@ BOARD=${NICKEL_BOARD:-nickel}
 mods=/build/${BOARD}/lib64/grub/x86_64-efi
 sbdir=$(dirname "$(readlink -f "$0")")/../../secureboot
 shim=/build/${BOARD}/usr/share/nickel-shim
+. "${sbdir}/splash.sh"
 [ -f "${mods}/gptpriority.mod" ] || { echo "nickel-image-grub: no board GRUB in ${mods}" >&2; exit 1; }
 t=$(mktemp -d)
 mnt=$(mktemp -d)
@@ -47,13 +48,17 @@ sb_grub() {
 	sudo umount "${mnt}"
 	[ -n "${args}" ] || { echo "nickel-image-grub: no kernel arguments in $(basename "${img}")'s grub.cfg" >&2; return 1; }
 	mkdir -p "${t}/m/boot/grub"
+	splash_files "${t}/m"
 	sed "s|@ARGS@|${args% }|" "${sbdir}/grub.cfg" > "${t}/m/boot/grub/grub.cfg"
 	tar -C "${t}/m" -cf "${t}/memdisk.tar" boot
+	early_config "${t}/early.cfg"
 	sudo grub-mkimage -O x86_64-efi -d "${mods}" -o "${t}/grubx64.efi" -p '(memdisk)/boot/grub' \
-		-c "${sbdir}/early.cfg" -m "${t}/memdisk.tar" --sbat "${sbdir}/sbat.csv" \
+		-c "${t}/early.cfg" -m "${t}/memdisk.tar" --sbat "${sbdir}/sbat.csv" \
 		part_gpt gptpriority test fat ext2 normal boot linux search probe \
 		regexp echo sleep reboot halt efi_gop memdisk tar password_pbkdf2 \
-		keystatus
+		keystatus ${splash_modules}
+	grep -q "HIRES_FILE" "${t}/grubx64.efi" ||
+		{ echo "nickel-image-grub: GRUB lacks NickelOS's background_image -m center" >&2; return 1; }
 	grep -q "tries used up" "${t}/grubx64.efi" ||
 		{ echo "nickel-image-grub: the Secure Boot GRUB lacks NickelOS's gptpriority" >&2; return 1; }
 }

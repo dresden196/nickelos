@@ -61,6 +61,12 @@ fi
 [ -n "$dry" ] || [ -r "$UPDATE_KEY" ] || die "no update key in $KEYS"
 
 t=$(mktemp -d); trap 'rm -rf "$t"' EXIT
+if [ -z "$dry" ]; then
+	# The guide in the release is this checkout's site/help-src (release-bugs 75).
+	scp -qr "$HOST:$TOOLS/../chromeos-base/nickel-guide/files/guide" "$t/guide"
+	"$here/nickel-guide-check" --built "$t/guide" || [ -n "${NICKEL_GUIDE_ANYWAY:-}" ] ||
+		die "the guide in this build isn't the website's (NICKEL_GUIDE_ANYWAY=1 signs it as it is)"
+fi
 files="grubx64.efi vmlinuz iso-grubx64.efi"
 for f in $files SHA256SUMS; do scp -q "$HOST:$REMOTE/tosign/$f" "$t/"; done
 (cd "$t" && sha256sum -c --quiet SHA256SUMS) || die "what came isn't what the build host listed"

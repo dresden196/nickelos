@@ -80,6 +80,8 @@ src_install() {
 	# Touchpad gesture configs, copied from chromeos-bsp-reven.
 	insinto /etc/sysctl.d
 	doins "${FILESDIR}"/sysctl/30-nickel-writeback.conf
+	doins "${FILESDIR}"/sysctl/31-nickel-lockups.conf
+	doins "${FILESDIR}"/sysctl/32-nickel-games.conf
 
 	insinto /etc/gesture
 	doins "${FILESDIR}"/gesture/*

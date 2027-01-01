@@ -37,6 +37,14 @@
 # hostname in DHCP (DHCPProperty.Hostname, so routers list the computer by
 # it), set whenever shill starts and when the name changes. Until a name is
 # set, none is sent, as ChromeOS does.
+#
+# It also keeps /etc/timezone, the time zone's name, in step with Settings.
+# ChromeOS has the zone only as a link to a link: /etc/localtime ->
+# /var/lib/timezone/localtime (Chrome changes that one) ->
+# /usr/share/zoneinfo/ZONE. The C library follows both, but programs that want
+# the zone's name read one link, then /etc/timezone: Flatpak does, and gave
+# every app UTC (release-bugs 100). Apps see a change when they next start, as
+# on other distributions.
 
 import grp
 import os
@@ -227,6 +235,75 @@ def may_change(connection, uid):
     return is_admin(uid) or in_setup(connection, uid)
 
 
+LOCALTIME = "/etc/localtime"
+TIMEZONE_FILE = "/etc/timezone"
+CHROME_ZONE_DIR = "/var/lib/timezone"
+ZONEINFO = "/usr/share/zoneinfo/"
+ZONE = re.compile(r"^[A-Za-z0-9_+-]+(/[A-Za-z0-9_+-]+)*$")
+
+
+def timezone():
+    """The zone's name that /etc/localtime leads to, "" when there is none.
+
+    Link by link: some zones are links themselves, and the name is the one
+    that was picked. The account's user can write Chrome's link, so nothing
+    but the name of a zone that exists is taken from it.
+    """
+    path = LOCALTIME
+    for _ in range(8):
+        if path.startswith(ZONEINFO):
+            name = path[len(ZONEINFO):]
+            return name if ZONE.match(name) and os.path.isfile(path) else ""
+        try:
+            path = os.path.normpath(
+                os.path.join(os.path.dirname(path), os.readlink(path)))
+        except OSError:
+            return ""
+    return ""
+
+
+class Timezone:
+    def __init__(self):
+        self.tries = 0
+        self.monitor = None
+
+    def start(self):
+        self.apply()
+        folder = Gio.File.new_for_path(CHROME_ZONE_DIR)
+        try:
+            self.monitor = folder.monitor_directory(
+                Gio.FileMonitorFlags.WATCH_MOVES, None)
+        except GLib.Error as e:
+            log("watching the time zone failed: %s" % e.message)
+            return
+        self.monitor.connect("changed", lambda *args: self.changed())
+
+    def changed(self):
+        self.tries = 0
+        self.apply()
+
+    def apply(self):
+        zone = timezone()
+        if not zone or read(TIMEZONE_FILE) == zone + "\n":
+            return False
+        tmp = TIMEZONE_FILE + ".nickel-new"
+        try:
+            with open(tmp, "w") as f:
+                f.write(zone + "\n")
+            os.chmod(tmp, 0o644)
+            os.rename(tmp, TIMEZONE_FILE)
+        except OSError as e:
+            # Early in the start /etc is still read-only.
+            self.tries += 1
+            if self.tries < 30:
+                GLib.timeout_add_seconds(2, self.apply)
+            else:
+                log("writing %s failed: %s" % (TIMEZONE_FILE, e))
+            return False
+        log("time zone is now %s" % zone)
+        return False
+
+
 class Failed(Exception):
     def __init__(self, name, message):
         super().__init__(message)
@@ -342,6 +419,8 @@ class Hostname:
 def main():
     host = Hostname()
     host.apply_at_start()
+    zone = Timezone()
+    zone.start()
     node = Gio.DBusNodeInfo.new_for_xml(XML)
 
     def caller_uid(connection, sender):

@@ -1,0 +1,41 @@
+From: dresden196 <50474030+dresden196@users.noreply.github.com>
+Subject: [PATCH] login_manager: a slow clean-up still gets back to the sign-in screen
+
+Upstart gives ui-post-stop the ui job's kill timeout, 20 s, then ends it and
+drops the restart ui-respawn asked for, as for a failure (0004): a black
+screen after a sign-out on a PC whose disk was busy or slow for that long
+(NickelOS release-bugs 99; seen in a VM on a loaded host, ChromeOS's devices
+have no hard disks). It now has 90 s, and when they aren't enough either, it
+ends as a success (Upstart's TERM goes to its whole process group, so what it
+waits for ends too).
+
+---
+diff -ruN a/login_manager/init/scripts/ui-post-stop b/login_manager/init/scripts/ui-post-stop
+--- a/login_manager/init/scripts/ui-post-stop
++++ b/login_manager/init/scripts/ui-post-stop
+@@ -8,6 +8,11 @@
+ 
+ bootstat ui-post-stop
+ set +e
++
++# NickelOS: out of time (ui.conf's kill timeout), still a success, so that the
++# sign-in screen comes back: see the end of this script.
++trap 'logger -i -t "${JOB}" -p crit "out of time"; exit 0' TERM
++
+ # shellcheck source=./ui-killers-helper
+ . /usr/share/cros/init/ui-killers-helper
+ 
+diff -ruN a/login_manager/init/upstart/ui.conf b/login_manager/init/upstart/ui.conf
+--- a/login_manager/init/upstart/ui.conf
++++ b/login_manager/init/upstart/ui.conf
+@@ -33,7 +33,9 @@
+ # it's gone unresponsive on job termination and must be killed. Chrome gets 3s
+ # to shut down in most cases, and longer when collecting core dumps for
+ # development, so give a cushion.
+-kill timeout 20  # In seconds.
++# NickelOS: 90 s, not 20. ui-post-stop has the same limit, and unmounts the
++# person's files: on a slow or busy hard disk 20 s can be too little.
++kill timeout 90  # In seconds.
+ 
+ # Tracks session_manager as `ui` job since minijail forks & exits.
+ expect fork

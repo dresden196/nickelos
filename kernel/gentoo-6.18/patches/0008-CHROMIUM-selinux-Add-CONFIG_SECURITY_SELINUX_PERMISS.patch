@@ -1,7 +1,7 @@
-From 2c080dd26e1f1b7e0fd8810fb6c8b29f892fc0b8 Mon Sep 17 00:00:00 2001
+From 99624ad1a136b2c2eae188aa80a89be4856dee77 Mon Sep 17 00:00:00 2001
 From: Luis Hector Chavez <lhchavez@google.com>
 Date: Thu, 5 Jan 2017 16:39:59 -0800
-Subject: [PATCH 08/13] CHROMIUM: selinux: Add
+Subject: [PATCH 08/15] CHROMIUM: selinux: Add
  CONFIG_SECURITY_SELINUX_PERMISSIVE_DONTAUDIT
 
 Forward port to 5.15 kernel.
@@ -55,7 +55,7 @@ index 61abc1e09..d6865a508 100644
  	bool "SELinux AVC Statistics"
  	depends on SECURITY_SELINUX
 diff --git a/security/selinux/avc.c b/security/selinux/avc.c
-index 9bc1ec8b7..fe289942e 100644
+index 951f13ba3..5e8d015ac 100644
 --- a/security/selinux/avc.c
 +++ b/security/selinux/avc.c
 @@ -760,6 +760,15 @@ noinline int slow_avc_audit(u32 ssid, u32 tsid, u16 tclass,

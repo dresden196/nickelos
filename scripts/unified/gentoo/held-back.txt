@@ -75,12 +75,11 @@ net-misc/dhcpcd
 sys-apps/fwupd
 # Google's forks that ChromeOS's own code depends on (the patch review of the
 # swapped packages, 2026-10-19; docs/unified.md):
-# - VPNs (shill): pppd's nosystemconfig option and plugin API, openvpn's
-#   redirect_gateway/pkcs11-slot/cipher-in-status, strongswan's /run/ipsec
-#   piddir, xl2tpd with the ppp it runs.
+# - VPNs (shill): pppd's nosystemconfig option and plugin API, strongswan's
+#   /run/ipsec piddir, xl2tpd with the ppp it runs. (openvpn is Gentoo's since
+#   1.1.3, with Google's changes as patches.)
 net-dialup/ppp
 net-dialup/xl2tpd
-net-vpn/openvpn
 net-vpn/strongswan
 # - Formatting and renaming drives (cros-disks): mkfs.vfat and mkfs.exfat
 #   given /dev/fd/N, exfatlabel's options.

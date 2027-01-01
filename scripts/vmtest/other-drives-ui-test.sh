@@ -42,6 +42,9 @@ systemd-run --unit "$unit" --collect -E NICKEL_VMTEST_DIR="$D" \
 sleep 5
 systemctl is-active -q "$unit" || { echo "the VM did not start"; journalctl -u "$unit" | tail -5; exit 1; }
 wait_ssh
+# Which is which: Linux gives the letters in the order the disks answer.
+WIN=/dev/sda DATA=/dev/sdb
+vm '[ -e /sys/block/sda/sda3 ]' </dev/null || { WIN=/dev/sdb DATA=/dev/sda; }
 
 echo "== 1. setup, account $NAME"
 . "$(dirname "$0")/setup-account.sh"
@@ -57,7 +60,7 @@ sleep 45
 shot 1-session
 
 echo "== 2. what Chrome mounted"
-vm 'for dev in /dev/sda1 /dev/sda2 /dev/sda3 /dev/sda4 /dev/sdb1; do
+vm "for dev in ${WIN}1 ${WIN}2 ${WIN}3 ${WIN}4 ${DATA}1; do"'
   m=$(awk -v d="$dev" "\$1 == d {print \$2, substr(\$4, 1, 2)}" /proc/mounts | head -1)
   echo "$dev: ${m:-not mounted}"
 done'
@@ -125,27 +128,27 @@ echo "Allow changes, confirmed: $(ui "toggles()[1].click(); await sleep(1000);
   const asked = dialog.open; dialog.querySelector('.action-button').click();
   await sleep(1000);
   return {asked, writable: pref('nickel.windows_drives_writable').length};")"
-sleep 10; echo "  Windows: $(mounted /dev/sda3)"
+sleep 10; echo "  Windows: $(mounted ${WIN}3)"
 echo "Allow changes off: $(ui "toggles()[1].click(); await sleep(1000);
   return {asked: dialog.open,
           writable: pref('nickel.windows_drives_writable').length};")"
-sleep 10; echo "  Windows: $(mounted /dev/sda3)"
+sleep 10; echo "  Windows: $(mounted ${WIN}3)"
 echo "Allow changes, cancelled: $(ui "toggles()[1].click(); await sleep(1000);
   const asked = dialog.open; dialog.querySelector('.cancel-button').click();
   await sleep(1000);
   return {asked, checked: toggles()[1].checked,
           writable: pref('nickel.windows_drives_writable').length};")"
-sleep 5; echo "  Windows: $(mounted /dev/sda3)"
+sleep 5; echo "  Windows: $(mounted ${WIN}3)"
 echo "Data not shown: $(ui "toggles()[2].click(); await sleep(1000);
   return {notShown: pref('nickel.drives_not_shown').length};")"
-sleep 10; echo "  Data: $(mounted /dev/sdb1)"
+sleep 10; echo "  Data: $(mounted ${DATA}1)"
 echo "Data shown: $(ui "toggles()[2].click(); await sleep(1000);
   return {notShown: pref('nickel.drives_not_shown').length};")"
-sleep 10; echo "  Data: $(mounted /dev/sdb1)"
+sleep 10; echo "  Data: $(mounted ${DATA}1)"
 echo "Data not shown, then signed in again: $(ui "toggles()[2].click();
   await sleep(1000); return {notShown: pref('nickel.drives_not_shown').length};")"
 kill "$tunnel" 2>/dev/null
 restart_ui
 sign_in
-echo "  Windows: $(mounted /dev/sda3), Data: $(mounted /dev/sdb1)"
+echo "  Windows: $(mounted ${WIN}3), Data: $(mounted ${DATA}1)"
 echo "crashes: $(vm 'ls /var/spool/crash/ 2>/dev/null | grep -ciE "chrome|cros_disks"')"

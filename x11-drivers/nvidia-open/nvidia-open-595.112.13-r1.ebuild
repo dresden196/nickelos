@@ -137,6 +137,16 @@ src_install() {
 	insinto /usr/share/nvidia/vulkan/icd.d
 	doins nvidia_icd.json
 	dosym /run/nickel/nvidia/nvidia_icd.json /usr/share/vulkan/icd.d/nvidia_icd.json
+	# Its Vulkan layer for two GPUs, the same way: with prime-run's variables
+	# a program sees the NVIDIA GPU only. The other layer in NVIDIA's file
+	# (VK_LAYER_NV_present, Smooth Motion) needs libnvidia-present, which
+	# isn't installed here; it does nothing unless asked for.
+	insinto /usr/share/nvidia/vulkan/implicit_layer.d
+	doins nvidia_layers.json
+	dosym /run/nickel/nvidia/nvidia_layers.json \
+		/usr/share/vulkan/implicit_layer.d/nvidia_layers.json
+	# prime-run PROGRAM: on the NVIDIA GPU of a laptop that has two.
+	dobin "${FILESDIR}/prime-run"
 	# NVIDIA's OpenCL for the OpenCL loader (ocl-icd), the same way: a link
 	# into /run, filled only where NVIDIA's driver runs.
 	insinto /usr/share/nvidia/OpenCL/vendors

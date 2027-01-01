@@ -1,8 +1,8 @@
-From 79b68184ccc7f4c225bc97bb58f61b002a39cfc1 Mon Sep 17 00:00:00 2001
+From 6235fda5a2c1bef64591ad1b293b6c7f9501aa60 Mon Sep 17 00:00:00 2001
 From: dresden196 <50474030+dresden196@users.noreply.github.com>
 Date: Fri, 25 Dec 2026 22:43:42 +0000
-Subject: [PATCH] CHROMIUM: LSM: one line for a blocked symlink or FIFO, not a
- stack trace
+Subject: [PATCH 15/15] CHROMIUM: LSM: one line for a blocked symlink or FIFO,
+ not a stack trace
 
 Each blocked traversal was a WARN(): registers and a call trace, some fifty
 lines, every time. A program that keeps trying writes as fast as the disk

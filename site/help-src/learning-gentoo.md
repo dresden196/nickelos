@@ -37,7 +37,15 @@ eix htop
 
 eix shows the full name, the versions in the tree, which one is installed (if any) and the package's USE flags, with `+` marking the ones on by default. `eix -I` lists what's installed.
 
-**Install.**
+**Install.** The short way takes the plain name:
+
+```
+nickel install htop
+```
+
+It finds the package, asks which one if several share the name, and has emerge work out the rest. If something has a license of its own or is still a testing version, it asks you and remembers your answer (in `/etc/portage/package.license/nickel-install` and `/etc/portage/package.accept_keywords/nickel-install`). It's only a front for emerge, so you can switch between the two whenever you like.
+
+With emerge itself:
 
 ```
 sudo emerge --ask sys-process/htop
@@ -119,7 +127,7 @@ echo "media-video/mpv ~amd64" | sudo tee -a /etc/portage/package.accept_keywords
 echo "app-arch/unrar unRAR" | sudo tee -a /etc/portage/package.license/mine
 ```
 
-**What emerge does for you.** When a package needs another package built with a USE flag, or a newer version of one of the system's packages, emerge adds that itself and carries on. Testing keywords and licenses are your call, so emerge stops and says which ones a package needs. Add those lines yourself, or let emerge propose them all at once; [Changing USE flags, keywords and licenses](/help/gentoo/#changing-use-flags-keywords-and-licenses) has the command.
+**What emerge does for you.** When a package needs another package built with a USE flag, or a newer version of one of the system's packages, emerge adds that itself and carries on. Testing keywords and licenses are your call, so emerge stops and says which ones a package needs. `nickel install` asks you about each. Or add those lines yourself, or let emerge propose them all at once; [Changing USE flags, keywords and licenses](/help/gentoo/#changing-use-flags-keywords-and-licenses) has the command.
 
 When emerge ends with "config files need updating", run `sudo dispatch-conf`. It shows each change and asks before saving it.
 
@@ -151,7 +159,7 @@ When emerge ends with "config files need updating", run `sudo dispatch-conf`. It
 |---|---|---|---|
 | Search | `pacman -Ss name` | `apt search name` | `eix name` |
 | Details | `pacman -Si name` | `apt show name` | `eix -e name`, `equery meta name` |
-| Install | `pacman -S name` | `apt install name` | `emerge --ask name` |
+| Install | `pacman -S name` | `apt install name` | `nickel install name`, or `emerge --ask name` |
 | Remove with what it needed | `pacman -Rns name` | `apt autoremove --purge name` | `emerge --deselect name`, then `emerge --depclean` |
 | Update everything | `pacman -Syu` | `apt update && apt upgrade` | `emerge --sync`, then `emerge -auDN @world` |
 | Why is this installed | `pacman -Qi name` (Required By) | `apt rdepends --installed name` | `equery depends name`, `emerge -pv --depclean name` |

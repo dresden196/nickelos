@@ -56,7 +56,7 @@
     <article class="guide-page">
 <h1>Graphics</h1>
 <p>How a Linux app's pixels get to your screen on NickelOS, which drivers draw them, and how to check what's in use.</p>
-      <nav class="toc" aria-label="On this page"><a href="#how-a-window-reaches-the-screen">How a window reaches the screen</a><a href="#the-wayland-protocols-apps-see">The Wayland protocols apps see</a><a href="#title-bars">Title bars</a><a href="#x11-apps">X11 apps</a><a href="#intel-and-amd">Intel and AMD</a><a href="#nvidia">NVIDIA</a><a href="#checking-what-s-in-use">Checking what's in use</a><a href="#displays">Displays</a></nav>
+      <nav class="toc" aria-label="On this page"><a href="#how-a-window-reaches-the-screen">How a window reaches the screen</a><a href="#the-wayland-protocols-apps-see">The Wayland protocols apps see</a><a href="#title-bars">Title bars</a><a href="#x11-apps">X11 apps</a><a href="#intel-and-amd">Intel and AMD</a><a href="#nvidia">NVIDIA</a><a href="#checking-what-s-in-use">Checking what's in use</a><a href="#displays">Displays</a><a href="#displaylink-docks">DisplayLink docks</a></nav>
 
 <h2 id="how-a-window-reaches-the-screen">How a window reaches the screen</h2>
 <p>ChromeOS's desktop is <strong>Ash</strong>, the part of Chrome that draws the shelf, the windows and everything around them. Ash has a Wayland server built in, called <strong>Exo</strong>. On a Chromebook, Exo serves Android apps and Crostini's Linux VM. On NickelOS, Linux apps connect to it directly, on the device, through <code>/run/chrome/wayland-0</code> (linked as <code>wayland-0</code> in your runtime directory).</p>
@@ -91,6 +91,12 @@ cat $XDG_RUNTIME_DIR/x11-display                          # Xwayland&#x27;s disp
 <p>In the browser, <code>chrome://gpu</code> shows what Chrome itself is drawing with.</p>
 <h2 id="displays">Displays</h2>
 <p>Display settings are ChromeOS's, in <strong>Settings &gt; Device &gt; Displays</strong>: resolution, display size, refresh rate, orientation, arrangement, mirroring and Night Light. Most Wayland apps get fractional scaling from Exo, so they stay sharp at any display size. GTK 3 apps can't use it: they draw at twice the size and Exo shrinks them, which can look a little soft at sizes like 125%.</p>
+<h2 id="displaylink-docks">DisplayLink docks</h2>
+<p>Some USB docks and display adapters drive their monitors with DisplayLink, which needs Synaptics' own software. NickelOS has the driver for it; the rest is one command:</p>
+<pre><code>nickel install displaylink</code></pre>
+<p>It shows Synaptics' license and asks first. After that, monitors on the dock come up when you plug it in, and they're in <strong>Settings &gt; Device &gt; Displays</strong> like any other. Many docks are only partly DisplayLink: a monitor that already works on yours doesn't need this. To see if yours is one, run <code>lsusb</code> and look for <code>17e9</code>.</p>
+<p>DisplayLink compresses the picture on your processor and sends it over USB. That's fine for everyday work, but full-screen 4K video can stutter: watch it on a monitor that isn't DisplayLink, or set that one to a lower resolution.</p>
+<p><code>sudo emerge --deselect displaylink</code> and <code>sudo emerge --depclean displaylink</code> remove it. On desktop PCs with only an NVIDIA card, the screen can flash black for a moment when a DisplayLink monitor connects.</p>
     </article>
   </div>
 </main>

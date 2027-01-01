@@ -1,0 +1,33 @@
+From: dresden196 <50474030+dresden196@users.noreply.github.com>
+Subject: [PATCH] NickelOS: the open-source keyboards' on-screen pages work for guests
+
+A guest session runs off the record, and there a page of an extension opens
+only if its manifest says "incognito": "split" (extension_protocols.cc,
+ExtensionCanLoadInIncognito). Google's own keyboard extension and Chrome's
+built-in keyboard say so; the open-source ones, which ChromiumOS uses, don't:
+the on-screen keyboard's button lit up and its page was
+ERR_BLOCKED_BY_CLIENT, zero pixels high. In the ones with such a page.
+
+---
+diff -ruN a/chrome/browser/resources/chromeos/input_method/hangul_manifest.json b/chrome/browser/resources/chromeos/input_method/hangul_manifest.json
+--- a/chrome/browser/resources/chromeos/input_method/hangul_manifest.json
++++ b/chrome/browser/resources/chromeos/input_method/hangul_manifest.json
+@@ -14,6 +14,7 @@
+   "manifest_version": 2,
+   "minimum_chrome_version": "22",
+   "default_locale": "en",
++  "incognito": "split",
+   "background": {
+     "page": "backgroundpage.html"
+   },
+diff -ruN a/chrome/browser/resources/chromeos/input_method/xkb_manifest.json b/chrome/browser/resources/chromeos/input_method/xkb_manifest.json
+--- a/chrome/browser/resources/chromeos/input_method/xkb_manifest.json
++++ b/chrome/browser/resources/chromeos/input_method/xkb_manifest.json
+@@ -4,6 +4,7 @@
+   "version": "1.0.1.0",
+   "description": "Chrome OS XKB",
+   "default_locale": "en",
++  "incognito": "split",
+   "permissions": [
+     "app.window.ime",
+     "app.window.alpha",

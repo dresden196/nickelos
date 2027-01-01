@@ -1,7 +1,7 @@
-From e37c76f730262ab5f5d7ab93611a265a1d311d5c Mon Sep 17 00:00:00 2001
+From 5d09703ffd19c619039d75742a74fd6822073970 Mon Sep 17 00:00:00 2001
 From: dresden196 <50474030+dresden196@users.noreply.github.com>
 Date: Fri, 25 Dec 2026 14:49:43 +0000
-Subject: [PATCH] CHROMIUM: LSM: don't refuse to run memfds
+Subject: [PATCH 14/15] CHROMIUM: LSM: don't refuse to run memfds
 
 The ChromiumOS LSM refuses to execute any shmem file: memfds, and with them
 every file on a tmpfs, whatever the mount's options. No other distribution

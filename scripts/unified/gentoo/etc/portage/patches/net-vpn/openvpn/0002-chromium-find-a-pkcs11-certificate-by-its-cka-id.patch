@@ -1,0 +1,82 @@
+Subject: find a pkcs11 certificate by its cka id
+
+ChromeOS's patch for openvpn 2.4.12, for shill, carried to 2.7.8.
+
+--- a/src/openvpn/pkcs11.c
++++ b/src/openvpn/pkcs11.c
+@@ -568,6 +568,57 @@
+     return success;
+ }
+ 
++/* CHROMIUM: ChromeOS gives a certificate by its CKA_ID in hex, without the
++ * token that --show-pkcs11-ids prints: when the id isn't a full one, take the
++ * first certificate with that CKA_ID. */
++static CK_RV
++get_certificate_id(pkcs11h_certificate_id_t *p_certificate_id, const char *const pkcs11_id)
++{
++    pkcs11h_certificate_id_list_t certs = NULL;
++    unsigned char want[256];
++    size_t want_size = 0;
++    size_t digits = strlen(pkcs11_id);
++
++    CK_RV rv = pkcs11h_certificate_deserializeCertificateId(p_certificate_id, pkcs11_id);
++    if (rv != CKR_ATTRIBUTE_VALUE_INVALID)
++    {
++        return rv;
++    }
++
++    if (digits == 0 || digits % 2 || digits / 2 > sizeof(want)
++        || strspn(pkcs11_id, "0123456789abcdefABCDEF") != digits)
++    {
++        return rv;
++    }
++    for (; want_size < digits / 2; want_size++)
++    {
++        unsigned int v = 0;
++        sscanf(pkcs11_id + 2 * want_size, "%2x", &v);
++        want[want_size] = (unsigned char)v;
++    }
++
++    rv = pkcs11h_certificate_enumCertificateIds(PKCS11H_ENUM_METHOD_CACHE_EXIST, NULL,
++                                                PKCS11H_PROMPT_MASK_ALLOW_ALL, NULL, &certs);
++    if (rv != CKR_OK)
++    {
++        msg(M_WARN, "PKCS#11: Cannot enumerate certificates %ld-'%s'", rv, pkcs11h_getMessage(rv));
++        return rv;
++    }
++
++    rv = CKR_ATTRIBUTE_VALUE_INVALID;
++    for (pkcs11h_certificate_id_list_t cur = certs; cur; cur = cur->next)
++    {
++        if (cur->certificate_id->attrCKA_ID_size == want_size
++            && memcmp(cur->certificate_id->attrCKA_ID, want, want_size) == 0)
++        {
++            rv = pkcs11h_certificate_duplicateCertificateId(p_certificate_id, cur->certificate_id);
++            break;
++        }
++    }
++    pkcs11h_certificate_freeCertificateIdList(certs);
++    return rv;
++}
++
+ int
+ tls_ctx_use_pkcs11(struct tls_root_ctx *const ssl_ctx, bool pkcs11_id_management,
+                    const char *const pkcs11_id)
+@@ -603,7 +654,7 @@
+             goto cleanup;
+         }
+ 
+-        if ((rv = pkcs11h_certificate_deserializeCertificateId(&certificate_id, id_resp.password))
++        if ((rv = get_certificate_id(&certificate_id, id_resp.password))
+             != CKR_OK)
+         {
+             msg(M_WARN, "PKCS#11: Cannot deserialize id %ld-'%s'", rv, pkcs11h_getMessage(rv));
+@@ -612,7 +663,7 @@
+     }
+     else
+     {
+-        if ((rv = pkcs11h_certificate_deserializeCertificateId(&certificate_id, pkcs11_id))
++        if ((rv = get_certificate_id(&certificate_id, pkcs11_id))
+             != CKR_OK)
+         {
+             msg(M_WARN, "PKCS#11: Cannot deserialize id %ld-'%s'", rv, pkcs11h_getMessage(rv));

@@ -41,10 +41,14 @@ unmount() {
 	[ -n "${mp}" ] && call Unmount "string:${mp}" array:string: >/dev/null
 	sleep 1
 }
-for dev in /dev/sda1 /dev/sda2 /dev/sda3 /dev/sda4 /dev/sdb1; do
+# Linux gives the letters in the order the disks answer: Windows has four
+# partitions.
+WIN=/dev/sda DATA=/dev/sdb
+[ -e /sys/block/sda/sda3 ] || { WIN=/dev/sdb DATA=/dev/sda; }
+for dev in ${WIN}1 ${WIN}2 ${WIN}3 ${WIN}4 ${DATA}1; do
 	unmount "${dev}"
 done
-for dev in /dev/sda1 /dev/sda2 /dev/sda3 /dev/sda4 /dev/sdb1; do
+for dev in ${WIN}1 ${WIN}2 ${WIN}3 ${WIN}4 ${DATA}1; do
 	label=$(prop "${dev}" IdLabel)
 	hidden=$(prop "${dev}" DevicePresentationHide)
 	if [ "${hidden}" = true ]; then
@@ -55,15 +59,15 @@ for dev in /dev/sda1 /dev/sda2 /dev/sda3 /dev/sda4 /dev/sdb1; do
 	unmount "${dev}"
 done
 # Read-only means unchanged: ntfs-3g once wrote the dirty flag anyway.
-before=$(sha256sum /dev/sda3 | cut -c1-16)
-mount_as /dev/sda3 >/dev/null
-unmount /dev/sda3
-after=$(sha256sum /dev/sda3 | cut -c1-16)
+before=$(sha256sum ${WIN}3 | cut -c1-16)
+mount_as ${WIN}3 >/dev/null
+unmount ${WIN}3
+after=$(sha256sum ${WIN}3 | cut -c1-16)
 if [ "${before}" = "${after}" ]; then
-	echo "/dev/sda3 after a read-only mount: unchanged"
+	echo "${WIN}3 after a read-only mount: unchanged"
 else
-	echo "/dev/sda3 after a read-only mount: CHANGED (${before} -> ${after})"
+	echo "${WIN}3 after a read-only mount: CHANGED (${before} -> ${after})"
 fi
-echo "/dev/sda3 with nickel-windows-writable: $(mount_as /dev/sda3 nickel-windows-writable)"
-unmount /dev/sda3
+echo "${WIN}3 with nickel-windows-writable: $(mount_as ${WIN}3 nickel-windows-writable)"
+unmount ${WIN}3
 echo "cros-disks crashes: $(ls /var/spool/crash/ 2>/dev/null | grep -c cros_disks)"'

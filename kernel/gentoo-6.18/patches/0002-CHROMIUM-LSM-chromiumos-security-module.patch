@@ -1,7 +1,7 @@
-From 6299fad81f42151a2986b11f64a9cdff9298bfc0 Mon Sep 17 00:00:00 2001
+From 52232895f4f55481414a0aea9d86f433021f412b Mon Sep 17 00:00:00 2001
 From: Stephan Uphoff <ups@chromium.org>
 Date: Mon, 24 Oct 2011 19:12:48 +0000
-Subject: [PATCH 02/13] CHROMIUM: LSM: chromiumos security module
+Subject: [PATCH 02/15] CHROMIUM: LSM: chromiumos security module
 
 Initially the chromiumos security module only prevents symlinks
 in mount paths. Future versions will be more restrictive and
@@ -67,10 +67,10 @@ NickelOS: ported to 6.18 (gentoo-sources-6.18.65): security/Makefile and lsm_aud
  create mode 100644 security/chromiumos/utils.h
 
 diff --git a/fs/namei.c b/fs/namei.c
-index 30d1bf7ee..06a9861bb 100644
+index 081bafbdc..d3c1a80ed 100644
 --- a/fs/namei.c
 +++ b/fs/namei.c
-@@ -2711,6 +2711,9 @@ int filename_lookup(int dfd, struct filename *name, unsigned flags,
+@@ -2722,6 +2722,9 @@ int filename_lookup(int dfd, struct filename *name, unsigned flags,
  	if (likely(!retval))
  		audit_inode(name, path->dentry,
  			    flags & LOOKUP_MOUNTPOINT ? AUDIT_INODE_NOEVAL : 0);
@@ -80,7 +80,7 @@ index 30d1bf7ee..06a9861bb 100644
  	restore_nameidata();
  	return retval;
  }
-@@ -2754,6 +2757,9 @@ static int __filename_parentat(int dfd, struct filename *name,
+@@ -2765,6 +2768,9 @@ static int __filename_parentat(int dfd, struct filename *name,
  		*type = nd.last_type;
  		audit_inode(name, parent->dentry, AUDIT_INODE_PARENT);
  	}
@@ -1418,7 +1418,7 @@ index 8c01b9ab2..1d4c16c6a 100644
  	if (datalen <= 0 || datalen > 1024 * 1024 || !prep->data)
  		return -EINVAL;
 diff --git a/security/lsm_audit.c b/security/lsm_audit.c
-index 7d623b004..5d7925f02 100644
+index 7742d90cd..c1bb9d11d 100644
 --- a/security/lsm_audit.c
 +++ b/security/lsm_audit.c
 @@ -182,7 +182,7 @@ void audit_log_lsm_data(struct audit_buffer *ab,

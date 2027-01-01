@@ -50,7 +50,12 @@ if [ -n "$DRIVE" ]; then
     nvme)   DISK=(-drive "$DRIVE,if=none,id=d0" -device nvme,serial=nickel0,drive=d0,bootindex=0) ;;
     virtio) DISK=(-drive "$DRIVE,if=virtio") ;;
     usb)    DISK=(-drive "$DRIVE,if=none,id=d0" -device usb-storage,bus=xhci.0,drive=d0,removable=on,bootindex=0) ;;
-    *) echo "NICKEL_VMTEST_DISK must be nvme, virtio or usb" >&2; exit 1 ;;
+    # SCSI controllers PCs and other VMs have (release-bugs 82); this
+    # firmware starts from none of them: with NICKEL_VMTEST_KERNEL.
+    # mptsas1068 shows a disk only if it has a WWN.
+    pvscsi|mptsas1068|megasas|megasas-gen2)
+            DISK=(-device "$NICKEL_VMTEST_DISK,id=sc0" -drive "$DRIVE,if=none,id=d0" -device scsi-hd,bus=sc0.0,drive=d0,wwn=0x5000c50015ea71ac) ;;
+    *) echo "NICKEL_VMTEST_DISK must be nvme, virtio, usb, pvscsi, mptsas1068, megasas or megasas-gen2" >&2; exit 1 ;;
   esac
 fi
 
@@ -69,6 +74,19 @@ for size in ${NICKEL_VMTEST_TARGETS:-}; do
          -device "ide-hd,drive=t$n,bus=ide.$n,model=NickelTest Disk$n ${size}G,serial=nickeltest$n,bootindex=$((n + 1))")
   n=$((n + 1))
 done
+
+# An SD card of NICKEL_VMTEST_SDCARD GiB (a power of two) in a PCI reader:
+# /dev/mmcblkN, as a tablet's or a cheap laptop's (release-bugs 78).
+if [ -n "${NICKEL_VMTEST_SDCARD:-}" ]; then
+  # Raw and sparse: through qcow2 it wrote 2.7 MB/s, 40 minutes an install.
+  # NICKEL_VMTEST_SDCARD_KEEP=1 keeps the last run's card (to start from it).
+  sd="$D/sdcard.img"
+  if [ "${NICKEL_VMTEST_SDCARD_KEEP:-0}" != 1 ] || [ ! -e "$sd" ]; then
+    rm -f "$sd"; truncate -s "${NICKEL_VMTEST_SDCARD}G" "$sd"
+  fi
+  DISK+=(-device sdhci-pci -drive "file=$sd,format=raw,if=none,id=nsd,discard=ignore,cache=unsafe"
+         -device sd-card,drive=nsd)
+fi
 
 EXTRA=()
 DEBUGARG=cros_debug

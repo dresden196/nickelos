@@ -1,0 +1,108 @@
+From: dresden196 <50474030+dresden196@users.noreply.github.com>
+Subject: [PATCH] NickelOS: guests search with DuckDuckGo and aren't asked
+
+On a device whose setup chose Minimal, Chrome asks each profile which search
+engine to use (0092). A guest session is a new profile every time, so it asked
+at every one, over the whole window. Guests now have DuckDuckGo, as setup's
+Full experience does, on every device, and no question. A guest can still
+change it in Settings for that session.
+
+- SearchEngineChoiceDialogServiceFactory makes no service for a guest.
+- DuckDuckGo is a guest's fallback engine, the one Chrome uses while the
+  profile has none of its own (Google otherwise). Not a preference: one set
+  before the service reads it is cleared again when the keywords load, and
+  the guest searched with Google.
+
+---
+diff -ruN a/chrome/browser/search_engine_choice/search_engine_choice_dialog_service_factory.cc b/chrome/browser/search_engine_choice/search_engine_choice_dialog_service_factory.cc
+--- a/chrome/browser/search_engine_choice/search_engine_choice_dialog_service_factory.cc
++++ b/chrome/browser/search_engine_choice/search_engine_choice_dialog_service_factory.cc
+@@ -142,6 +142,11 @@
+   base::CommandLine* const command_line =
+       base::CommandLine::ForCurrentProcess();
+ #if BUILDFLAG(IS_CHROMEOS)
++  // NickelOS: a guest is a new profile every time, so it isn't asked
++  // (template_url_prepopulate_data_resolver_factory.cc has its search engine).
++  if (Profile::FromBrowserContext(context)->IsGuestSession()) {
++    return nullptr;
++  }
+   // NickelOS: a device whose setup chose Minimal sets no search engine, so
+   // Chrome asks each profile to choose one; the switch
+   // carries it to the regional settings (regional_capabilities_service.cc).
+diff -ruN a/chrome/browser/search_engines/template_url_prepopulate_data_resolver_factory.cc b/chrome/browser/search_engines/template_url_prepopulate_data_resolver_factory.cc
+--- a/chrome/browser/search_engines/template_url_prepopulate_data_resolver_factory.cc
++++ b/chrome/browser/search_engines/template_url_prepopulate_data_resolver_factory.cc
+@@ -5,10 +5,12 @@
+ #include "chrome/browser/search_engines/template_url_prepopulate_data_resolver_factory.h"
+ 
+ #include "base/check_deref.h"
++#include "build/build_config.h"
+ #include "chrome/browser/profiles/profile.h"
+ #include "chrome/browser/regional_capabilities/regional_capabilities_service_factory.h"
+ #include "components/regional_capabilities/regional_capabilities_service.h"
+ #include "components/search_engines/template_url_prepopulate_data_resolver.h"
++#include "third_party/search_engines_data/resources/definitions/prepopulated_engines.h"
+ 
+ namespace TemplateURLPrepopulateData {
+ 
+@@ -48,10 +50,19 @@
+     content::BrowserContext* context) const {
+   Profile* profile = Profile::FromBrowserContext(context);
+   CHECK(profile);
+-  return std::make_unique<Resolver>(
++  auto resolver = std::make_unique<Resolver>(
+       CHECK_DEREF(profile->GetPrefs()),
+       CHECK_DEREF(regional_capabilities::RegionalCapabilitiesServiceFactory::
+                       GetForProfile(profile)));
++#if BUILDFLAG(IS_CHROMEOS)
++  // NickelOS: guests search with DuckDuckGo, as setup's Full experience does,
++  // until they pick another engine. The fallback, not a preference: loading
++  // the keywords clears a preference set before them.
++  if (profile->IsGuestSession()) {
++    resolver->SetFallbackSearch(duckduckgo.id);
++  }
++#endif
++  return resolver;
+ }
+ 
+ }  // namespace TemplateURLPrepopulateData
+diff -ruN a/components/search_engines/template_url_prepopulate_data_resolver.cc b/components/search_engines/template_url_prepopulate_data_resolver.cc
+--- a/components/search_engines/template_url_prepopulate_data_resolver.cc
++++ b/components/search_engines/template_url_prepopulate_data_resolver.cc
+@@ -67,6 +67,11 @@
+ }
+ 
+ std::unique_ptr<TemplateURLData> Resolver::GetFallbackSearch() const {
++  if (fallback_prepopulated_id_.has_value()) {
++    if (auto engine = GetEngineFromFullList(*fallback_prepopulated_id_)) {
++      return engine;
++    }
++  }
+   return TemplateURLPrepopulateData::GetPrepopulatedFallbackSearch(
+       profile_prefs_.get(),
+       regional_capabilities_->GetRegionalPrepopulatedEngines());
+diff -ruN a/components/search_engines/template_url_prepopulate_data_resolver.h b/components/search_engines/template_url_prepopulate_data_resolver.h
+--- a/components/search_engines/template_url_prepopulate_data_resolver.h
++++ b/components/search_engines/template_url_prepopulate_data_resolver.h
+@@ -85,6 +85,12 @@
+   // engines available.
+   std::unique_ptr<TemplateURLData> GetFallbackSearch() const;
+ 
++  // NickelOS: the engine `GetFallbackSearch()` returns instead, from the full
++  // list. Set before anything asks for the fallback.
++  void SetFallbackSearch(int prepopulated_id) {
++    fallback_prepopulated_id_ = prepopulated_id;
++  }
++
+   // Computes whether updates relative to prepopulated search engines need to be
+   // made in the local search engines database.
+   //
+@@ -135,6 +141,8 @@
+   raw_ref<PrefService> profile_prefs_;
+   raw_ref<regional_capabilities::RegionalCapabilitiesService>
+       regional_capabilities_;
++  // NickelOS: SetFallbackSearch()'s engine.
++  std::optional<int> fallback_prepopulated_id_;
+ };
+ 
+ }  // namespace TemplateURLPrepopulateData

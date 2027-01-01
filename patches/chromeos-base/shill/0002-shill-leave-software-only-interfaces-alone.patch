@@ -105,3 +105,33 @@ diff -ruN a/shill/device_info.h b/shill/device_info.h
    // Classify the device named |iface_name| with RTNL kind |kind|, and return
    // an identifier indicating its type.
    virtual Technology GetDeviceTechnology(
+--- a/shill/device_info_test.cc
++++ b/shill/device_info_test.cc
+@@ -1258,10 +1258,10 @@
+   EXPECT_EQ(Technology::kLoopback, GetDeviceTechnology());
+ }
+ 
+-// As long as it's not named 'veth*', we should detect it as Ethernet.
++// NickelOS: a veth isn't Ethernet to manage, whatever its name.
+ TEST_F(DeviceInfoTechnologyTest, Veth) {
+   CreateInfoFile("uevent", "xxx");
+-  EXPECT_EQ(Technology::kEthernet, GetDeviceTechnology("veth"));
++  EXPECT_EQ(Technology::kUnknown, GetDeviceTechnology("veth"));
+ }
+ 
+ TEST_F(DeviceInfoTechnologyTest, PPP) {
+@@ -1287,11 +1287,12 @@
+   EXPECT_EQ(Technology::kWiFiMonitor, GetDeviceTechnology());
+ }
+ 
++// NickelOS: nor is a bridge.
+ TEST_F(DeviceInfoTechnologyTest, Bridge) {
+   CreateInfoFile("uevent", "DEVTYPE=bridge");
+-  EXPECT_EQ(Technology::kEthernet, GetDeviceTechnology("bridge"));
++  EXPECT_EQ(Technology::kUnknown, GetDeviceTechnology("bridge"));
+   CreateInfoFile("uevent", "bar\nDEVTYPE=bridge");
+-  EXPECT_EQ(Technology::kEthernet, GetDeviceTechnology("bridge"));
++  EXPECT_EQ(Technology::kUnknown, GetDeviceTechnology("bridge"));
+ }
+ 
+ TEST_F(DeviceInfoTechnologyTest, Ifb) {

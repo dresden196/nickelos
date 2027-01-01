@@ -28,14 +28,7 @@ echo "== 2. /tmp"
 vm 'findmnt -no OPTIONS /tmp | tr , "\n" | grep -c nosymfollow | sed "s/^0$/symfollow OK/"'
 
 echo "== 3. guest sign-in"
-wait_log "AdvanceToScreen" 40; sleep 15
-nickel-vmctl click 214 649
-wait_log "AdvanceToScreen user-creation" 60 && sleep 15
-nickel-vmctl click 87 776
-wait_log "SetCurrentScreen: guest-tos" 60 && sleep 25
-nickel-vmctl click 1028 647
-for i in $(seq 1 30); do [ "$(state)" = 'string "started"' ] && { echo "guest session started"; break; }; sleep 3; done
-sleep 20
+bash "$(dirname "$0")/guest-login.sh" || exit 1
 vm 'bash -s' <<'GUEST'
 initctl status nickel-session; initctl status nickel-appd
 cat /run/nickel/session/env | grep -E "^(NICKEL_SESSION_USER|XDG_RUNTIME_DIR|WAYLAND_DISPLAY)="

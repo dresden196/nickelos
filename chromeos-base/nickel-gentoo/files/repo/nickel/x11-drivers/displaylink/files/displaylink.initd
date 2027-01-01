@@ -1,0 +1,19 @@
+#!/sbin/openrc-run
+# Distributed under the terms of the GNU General Public License v2
+#
+# DisplayLink's manager: monitors on DisplayLink docks and adapters. It waits
+# for one to be plugged in and drives its screens through evdi, the kernel's
+# driver for them (NickelOS has it). It logs to /var/log/displaylink.
+
+description="DisplayLink docks and adapters: their monitors"
+supervisor=supervise-daemon
+command="/opt/displaylink/DisplayLinkManager"
+directory="/opt/displaylink"
+pidfile="/run/${RC_SVCNAME}.pid"
+respawn_delay=5
+respawn_max=10
+
+start_pre() {
+	checkpath -d -m 0755 /var/log/displaylink
+	modprobe evdi || { eerror "The kernel has no evdi driver"; return 1; }
+}

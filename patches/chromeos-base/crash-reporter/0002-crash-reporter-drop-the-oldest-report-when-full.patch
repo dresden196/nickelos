@@ -1,0 +1,161 @@
+From: dresden196 <50474030+dresden196@users.noreply.github.com>
+Subject: [PATCH] crash-reporter: drop the oldest report, not the new one
+
+A crash directory holds 32 reports. ChromeOS uploads them and deletes them;
+NickelOS keeps them on the PC and nothing cleared them, so after 32 crashes
+no new one was recorded, for good. The oldest report, with its logs, now
+makes room for the new one.
+
+---
+diff -ruN a/crash-reporter/crash_collector.cc b/crash-reporter/crash_collector.cc
+--- a/crash-reporter/crash_collector.cc	2026-12-27 21:58:18.814045686 -0500
++++ b/crash-reporter/crash_collector.cc	2026-12-27 21:58:18.833638460 -0500
+@@ -19,6 +19,7 @@
+ #include <algorithm>
+ #include <cstdint>
+ #include <ctime>
++#include <map>
+ #include <optional>
+ #include <set>
+ #include <utility>
+@@ -46,6 +47,7 @@
+ #include <base/strings/string_util.h>
+ #include <base/strings/stringprintf.h>
+ #include <base/task/single_thread_task_runner.h>
++#include <base/time/time.h>
+ #include <base/types/expected.h>
+ #include <brillo/dbus/data_serialization.h>
+ #include <brillo/key_value_store.h>
+@@ -1247,6 +1249,8 @@
+   LOG(INFO) << "Accessing crash dir '" << (full_path).value()
+             << "' via symlinked handle '" << crash_dir_procfd.value() << "'";
+ 
++  // NickelOS: nothing uploads the reports and deletes them.
++  RemoveOldestReports(crash_dir_procfd);
+   if (!CheckHasCapacity(crash_dir_procfd, (full_path).value())) {
+     // TODO(b/177552411): Remove the out_of_capacity output parameter and just
+     // have callers check the return value of kOutOfCapacity.
+@@ -1458,6 +1462,55 @@
+   return !full;
+ }
+ 
++void CrashCollector::RemoveOldestReports(const FilePath& crash_directory) {
++  // What makes a report is as in CheckHasCapacity(). Its age is its newest
++  // file's.
++  std::map<std::string, base::Time> reports;
++  std::vector<FilePath> files;
++  base::FileEnumerator enumerator(crash_directory, /*recursive=*/false,
++                                  base::FileEnumerator::FILES);
++  for (FilePath path = enumerator.Next(); !path.empty();
++       path = enumerator.Next()) {
++    files.push_back(path);
++    const std::string ext = path.FinalExtension();
++    if (ext != ".core" && ext != constants::kMinidumpExtensionWithDot &&
++        ext != ".meta" && ext != constants::kJavaScriptStackExtensionWithDot) {
++      continue;
++    }
++    base::Time& time =
++        reports[path.BaseName().RemoveFinalExtension().value()];
++    time = std::max(time, enumerator.GetInfo().GetLastModifiedTime());
++  }
++  size_t count = reports.size();
++  if (count < static_cast<size_t>(kMaxCrashDirectorySize)) {
++    return;
++  }
++
++  std::vector<std::pair<base::Time, std::string>> by_age;
++  for (const auto& [name, time] : reports) {
++    by_age.emplace_back(time, name);
++  }
++  std::sort(by_age.begin(), by_age.end());
++  for (const auto& [time, name] : by_age) {
++    if (count < static_cast<size_t>(kMaxCrashDirectorySize)) {
++      break;
++    }
++    // All its files: also the logs, whose names go on after the report's.
++    bool removed = true;
++    for (const FilePath& file : files) {
++      if (base::StartsWith(file.BaseName().value(), name + ".") &&
++          !base::DeleteFile(file)) {
++        PLOG(WARNING) << "Can't remove " << file.value();
++        removed = false;
++      }
++    }
++    if (removed) {
++      LOG(INFO) << "Removed the oldest crash report, " << name;
++      --count;
++    }
++  }
++}
++
+ bool CrashCollector::CheckHasCapacity(const FilePath& crash_directory) {
+   return CheckHasCapacity(crash_directory, crash_directory.value());
+ }
+diff -ruN a/crash-reporter/crash_collector.h b/crash-reporter/crash_collector.h
+--- a/crash-reporter/crash_collector.h	2026-12-27 21:58:17.210042166 -0500
++++ b/crash-reporter/crash_collector.h	2026-12-27 21:58:18.833724892 -0500
+@@ -267,6 +267,7 @@
+   FRIEND_TEST(CrashCollectorTest, CheckHasCapacityStrangeNames);
+   FRIEND_TEST(CrashCollectorTest, CheckHasCapacityUsual);
+   FRIEND_TEST(CrashCollectorTest, CheckHasCapacityFull_LeavesNote);
++  FRIEND_TEST(CrashCollectorTest, RemoveOldestReports);
+   FRIEND_TEST(CrashCollectorTest, CreateDirectoryWithSettingsMode);
+   FRIEND_TEST(CrashCollectorTest, CreateDirectoryWithSettingsNonDir);
+   FRIEND_TEST(CrashCollectorTest, CreateDirectoryWithSettingsSubdir);
+@@ -510,6 +511,10 @@
+   virtual bool GetExecutableBaseNameAndDirectoryFromPid(
+       pid_t pid, std::string* base_name, base::FilePath* exec_directory);
+ 
++  // Removes the oldest reports of a full crash directory, to have room for
++  // another.
++  void RemoveOldestReports(const base::FilePath& crash_directory);
++
+   // Check given crash directory still has remaining capacity for another
+   // crash.
+   bool CheckHasCapacity(const base::FilePath& crash_directory);
+diff -ruN a/crash-reporter/crash_collector_test.cc b/crash-reporter/crash_collector_test.cc
+--- a/crash-reporter/crash_collector_test.cc	2026-12-27 21:58:18.738012595 -0500
++++ b/crash-reporter/crash_collector_test.cc	2026-12-27 21:58:28.427006577 -0500
+@@ -1837,6 +1837,42 @@
+   EXPECT_TRUE(base::PathExists(test_dir_.Append(paths::kAlreadyFullFileName)));
+ }
+ 
++// A full directory loses its oldest reports, whole, until one more fits.
++TEST_F(CrashCollectorTest, RemoveOldestReports) {
++  constexpr int kTooMany = 3;
++  const int reports = CrashCollector::kMaxCrashDirectorySize + kTooMany;
++  const base::Time start = base::Time::Now() - base::Days(reports);
++  auto file = [&](int i, const char* ext) {
++    return test_dir_.Append(StringPrintf("exec.%d.1.1.%d.%s", i, i, ext));
++  };
++  for (int i = 0; i < reports; ++i) {
++    for (const char* ext : {"meta", "dmp", "chrome.txt.gz"}) {
++      ASSERT_TRUE(test_util::CreateFile(file(i, ext), ""));
++      const base::Time time = start + base::Days(i);
++      ASSERT_TRUE(base::TouchFile(file(i, ext), time, time));
++    }
++  }
++  const FilePath other = test_dir_.Append("other");
++  ASSERT_TRUE(test_util::CreateFile(other, ""));
++  ASSERT_TRUE(base::TouchFile(other, start, start));
++  EXPECT_FALSE(CheckHasCapacity());
++
++  collector_.RemoveOldestReports(test_dir_);
++  brillo::ClearLog();  // CheckHasCapacity() looks in it.
++  EXPECT_TRUE(CheckHasCapacity());
++  for (int i = 0; i < reports; ++i) {
++    for (const char* ext : {"meta", "dmp", "chrome.txt.gz"}) {
++      EXPECT_EQ(base::PathExists(file(i, ext)), i > kTooMany)
++          << file(i, ext).value();
++    }
++  }
++  EXPECT_TRUE(base::PathExists(other));
++
++  // With room for one, nothing more goes.
++  collector_.RemoveOldestReports(test_dir_);
++  EXPECT_TRUE(base::PathExists(file(kTooMany + 1, "meta")));
++}
++
+ struct MetaDataTest {
+   std::string test_case_name;
+   bool test_in_prog = false;

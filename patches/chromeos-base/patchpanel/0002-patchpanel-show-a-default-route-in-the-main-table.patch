@@ -211,3 +211,29 @@ diff -ruN a/patchpanel/network/routing_table.h b/patchpanel/network/routing_tabl
    // Cache singleton pointer for performance and test purposes.
    net_base::RTNLHandler* rtnl_handler_;
  };
+--- a/patchpanel/network/network_applier_test.cc
++++ b/patchpanel/network/network_applier_test.cc
+@@ -400,6 +400,11 @@
+ 
+   // IPv4 rules:
+   // 1000:  from all lookup main
++  // NickelOS: but its default route, first.
++  EXPECT_CALL(*rule_table_,
++              AddRule(-1, IsValidRoutingRule(net_base::IPFamily::kIPv4, 999u,
++                                             RT_TABLE_MAIN)))
++      .WillOnce(Return(true));
+   EXPECT_CALL(*rule_table_,
+               AddRule(-1, IsValidRoutingRule(net_base::IPFamily::kIPv4, 1000u,
+                                              RT_TABLE_MAIN)))
+@@ -480,6 +485,11 @@
+ 
+   // IPv6 rules:
+   // 1000:  from all lookup main
++  // NickelOS: but its default route, first.
++  EXPECT_CALL(*rule_table_,
++              AddRule(-1, IsValidRoutingRule(net_base::IPFamily::kIPv6, 999u,
++                                             RT_TABLE_MAIN)))
++      .WillOnce(Return(true));
+   EXPECT_CALL(*rule_table_,
+               AddRule(-1, IsValidRoutingRule(net_base::IPFamily::kIPv6, 1000u,
+                                              RT_TABLE_MAIN)))

@@ -1,0 +1,34 @@
+Subject: dns-updown keeps /etc/resolv.conf a link
+
+NickelOS's own. Worth sending upstream.
+
+--- a/distro/dns-scripts/systemd-dns-updown.sh
++++ b/distro/dns-scripts/systemd-dns-updown.sh
+@@ -207,6 +207,14 @@
+     return 0
+ }
+ 
++# NickelOS: /etc/resolv.conf is a link to the file of the DNS service that
++# runs there. sed -i would put a plain file in the link's place, and the
++# system would keep it after the VPN: write into the file it points to.
++function write_resolv_conf {
++    local new
++    new=$(cat) && printf '%s\n' "$new" > "$1"
++}
++
+ function do_resolv_conf_file {
+     conf=/etc/resolv.conf
+     test -e "$conf" || exit 1
+@@ -233,10 +241,10 @@
+         }
+         text="${text}### openvpn ${dev} end ###"
+ 
+-        sed -i "1i${text}" "$conf"
++        { printf '%b\n' "$text"; cat "$conf"; } | write_resolv_conf "$conf"
+     else
+         echo "unsetting DNS using resolv.conf file"
+-        sed -i "/### openvpn ${dev} begin ###/,/### openvpn ${dev} end ###/d" "$conf"
++        sed "/### openvpn ${dev} begin ###/,/### openvpn ${dev} end ###/d" "$conf" | write_resolv_conf "$conf"
+     fi
+ 
+     return 0

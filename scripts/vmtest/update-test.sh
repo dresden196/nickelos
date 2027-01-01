@@ -72,6 +72,9 @@ for ch in beta stable; do
     "$update/nickel-update-publish" "$IMG_NEXT" "$ch" "$ROOT" || exit 1
   fi
 done
+# The payloads' 10 GB on the disk before the VM starts: written out under it,
+# they held up its own disk for 48 s at a time.
+sync
 "$update/nickel-update-channels" list "$ROOT"
 systemctl stop nickel-update-test-server 2>/dev/null; systemctl reset-failed nickel-update-test-server 2>/dev/null
 : > "$D/update-server.log"
@@ -173,7 +176,8 @@ grep -q remote-debugging-port=9223 /etc/chrome_dev.conf ||
   echo --remote-debugging-port=9223 >> /etc/chrome_dev.conf
 grep -q hide-crash-restore-bubble /etc/chrome_dev.conf ||
   echo --hide-crash-restore-bubble >> /etc/chrome_dev.conf
-restart ui >/dev/null"
+restart ui >/dev/null ||
+  { echo 'the desktop did not restart (release-bugs 99), started again'; sleep 3; start ui >/dev/null; }"
   sign_in
   ssh -i /root/.ssh/cros_testing_rsa -p "$NICKEL_VMTEST_SSHPORT" \
     -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null -o LogLevel=ERROR \

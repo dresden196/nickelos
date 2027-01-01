@@ -1,7 +1,7 @@
-From 95a1a688e6089b723a271b7047cda23d76f68c8f Mon Sep 17 00:00:00 2001
+From aded803f5b3aac98e60dfae53bbcdd097470266c Mon Sep 17 00:00:00 2001
 From: dresden196 <50474030+dresden196@users.noreply.github.com>
 Date: Tue, 15 Dec 2026 13:36:33 +0000
-Subject: [PATCH 13/13] ALSA: intel-dsp-config: NickelOS: AVS on Apollo Lake
+Subject: [PATCH 13/15] ALSA: intel-dsp-config: NickelOS: AVS on Apollo Lake
  Chromebooks only
 
 With CONFIG_SND_SOC_INTEL_AVS, 6.18 gives the AVS driver Skylake and Kaby

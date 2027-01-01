@@ -56,7 +56,7 @@
     <article class="guide-page">
 <h1>Gentoo and Portage</h1>
 <p>ChromiumOS has always been Gentoo underneath. Google builds it with Portage, Gentoo's package manager, from Gentoo ebuilds, and most of what's in it started out in Gentoo's tree. ChromeOS hides that. NickelOS doesn't: it's built the same way, and on your device it is Gentoo, with <code>emerge</code> installing into <code>/usr</code> like on any Gentoo.</p>
-      <nav class="toc" aria-label="On this page"><a href="#how-nickelos-is-built">How NickelOS is built</a><a href="#one-system">One system</a><a href="#where-gentoo-lives">Where Gentoo lives</a><a href="#setting-it-up">Setting it up</a><a href="#finding-and-installing-packages">Finding and installing packages</a><a href="#repositories-and-profile">Repositories and profile</a><a href="#changing-use-flags-keywords-and-licenses">Changing USE flags, keywords and licenses</a><a href="#32-bit-programs-i386-multilib">32-bit programs (i386, multilib)</a><a href="#nvidia">NVIDIA</a><a href="#accounts">Accounts</a><a href="#paths">Paths</a></nav>
+      <nav class="toc" aria-label="On this page"><a href="#how-nickelos-is-built">How NickelOS is built</a><a href="#one-system">One system</a><a href="#where-gentoo-lives">Where Gentoo lives</a><a href="#setting-it-up">Setting it up</a><a href="#finding-and-installing-packages">Finding and installing packages</a><a href="#repositories-and-profile">Repositories and profile</a><a href="#changing-use-flags-keywords-and-licenses">Changing USE flags, keywords and licenses</a><a href="#32-bit-programs-i386-multilib">32-bit programs (i386, multilib)</a><a href="#nvidia">NVIDIA</a><a href="#containers-podman-docker-kubernetes">Containers: Podman, Docker, Kubernetes</a><a href="#ssh">SSH</a><a href="#accounts">Accounts</a><a href="#paths">Paths</a></nav>
 
 <p>New to Gentoo? <a href="learning-gentoo.html">Learning Gentoo</a> walks through <code>emerge</code> from the start. This page is how Gentoo is set up on NickelOS.</p>
 <h2 id="how-nickelos-is-built">How NickelOS is built</h2>
@@ -116,8 +116,55 @@ sudo emerge --ask games-util/steam-launcher</code></pre>
 <p>Mesa finds Intel and AMD GPUs by itself. NVIDIA's driver is different: its libraries have to match the kernel module exactly, and they come with the system, in <code>/usr/lib64</code>, where Gentoo's programs find them.</p>
 <p>For 32-bit programs, <code>nickel-gentoo gpu</code> downloads NVIDIA's 32-bit libraries for your exact driver version into <code>/usr/lib/nickel-nvidia</code> at startup. When an OS update brings a new driver, the new ones download.</p>
 <p>Don't emerge <code>x11-drivers/nvidia-drivers</code>. The driver is the system's job.</p>
+<h2 id="containers-podman-docker-kubernetes">Containers: Podman, Docker, Kubernetes</h2>
+<p>Podman, Docker, Kubernetes, nerdctl and Incus come from Gentoo (or their own installers) and run as they do on other distributions. What they need from the system comes with NickelOS: cgroups v2, the kernel features they use, and a way through ChromeOS's firewall for their networks.</p>
+<h3 id="podman">Podman</h3>
+<pre><code>sudo emerge --ask app-containers/podman
+podman run --rm -it docker.io/library/alpine</code></pre>
+<p>That works rootless, as you, with nothing to set up: your account has its subordinate IDs, and containers reach the network through pasta. <code>sudo podman</code> runs rootful containers on Podman's own network, with published ports open to your network as on other distributions.</p>
+<h3 id="docker">Docker</h3>
+<pre><code>sudo emerge --ask app-containers/docker app-containers/docker-cli app-containers/docker-buildx app-containers/docker-compose
+sudo rc-service docker start</code></pre>
+<p><code>sudo rc-update add docker default</code> starts it at every startup. <code>docker-buildx</code> gives <code>docker build</code> BuildKit; without it, Docker falls back to its old builder.</p>
+<p>To use <code>docker</code> without <code>sudo</code>, add yourself to its group, then sign out and back in:</p>
+<pre><code>sudo usermod -aG docker $USER</code></pre>
+<p>Being in the <code>docker</code> group is the same as being root without a password, which is why it isn't the default.</p>
+<p>Containers on Docker's default network (<code>docker run</code>, <code>docker build</code>) look names up through the same DNS as the rest of the system, so they work on networks that block public DNS servers. Docker's own networks (<code>docker network create</code>, Compose) use Docker's resolver, which asks the system's.</p>
+<h3 id="kubernetes">Kubernetes</h3>
+<p><a href="https://kind.sigs.k8s.io/">kind</a> runs a cluster in Docker containers and needs nothing else: install its release binary into <code>/usr/local/bin</code>, then <code>kind create cluster</code>.</p>
+<p><a href="https://k3s.io/">k3s</a> runs on NickelOS itself, from its own install script, as an OpenRC service:</p>
+<pre><code>curl -sfL https://get.k3s.io | sh -
+sudo k3s kubectl get nodes</code></pre>
+<p>The script adds k3s to the default runlevel, so it starts at every startup; <code>sudo rc-update del k3s default</code> stops that.</p>
+<p>Pods resolve names through the same DNS as the rest of the system, and NodePort services answer on your addresses.</p>
+<p>Gentoo's own packages (<code>sudo emerge --ask sys-cluster/kubeadm sys-cluster/kubelet sys-cluster/kubectl</code>, with containerd) set up a cluster with <code>kubeadm init</code> as Kubernetes' documentation describes, for more than one computer or to follow upstream closely. As elsewhere, kubelet needs its options in <code>/etc/conf.d/kubelet</code>, and <code>failSwapOn: false</code> if swap stays on (NickelOS has compressed swap in memory).</p>
+<h3 id="containerd-and-nerdctl">containerd and nerdctl</h3>
+<p>containerd, which Docker runs on, also runs containers by itself, through <a href="https://github.com/containerd/nerdctl">nerdctl</a>, a command line like Docker's. nerdctl is still in testing in Gentoo, so accept its keyword first:</p>
+<pre><code>echo &#x27;app-containers/nerdctl ~amd64&#x27; | sudo tee /etc/portage/package.accept_keywords/nerdctl
+sudo emerge --ask app-containers/nerdctl app-containers/cni-plugins
+sudo rc-service containerd start
+sudo nerdctl run --rm -it docker.io/library/alpine</code></pre>
+<p>If Docker is installed, containerd is already running. nerdctl's default network and the networks you create look names up through the same DNS as the rest of the system; volumes and published ports work as with Docker.</p>
+<h3 id="incus-and-lxc">Incus and LXC</h3>
+<p><a href="https://linuxcontainers.org/incus/">Incus</a> runs whole-system containers (and manages their network and storage):</p>
+<pre><code>sudo emerge --ask app-containers/incus
+sudo rc-service incus start
+sudo incus admin init --minimal
+sudo usermod -aG incus-admin $USER</code></pre>
+<p>Sign out and back in, then <code>incus launch images:debian/13 first</code> and <code>incus shell first</code>. <code>sudo rc-update add incus default</code> starts it at every startup.</p>
+<p>Gentoo's guide has you give root subordinate IDs in <code>/etc/subuid</code> and <code>/etc/subgid</code> first: NickelOS already has. Incus runs on NickelOS's own LXC, the one Android apps use; Gentoo's LXC stays masked. Containers get their addresses from Incus's network (<code>incusbr0</code>) and reach yours and the internet.</p>
+<p>Plain LXC works too: <code>sudo lxc-create -n first -t download</code> makes a container under <code>/var/lib/lxc</code>. Its default config joins LXC's bridge, <code>lxcbr0</code>, which isn't set up for you: create one, or change <code>lxc.net.0</code> in the container's config.</p>
+<h3 id="what-s-different">What's different</h3>
+<ul><li>Containers don't use a VPN you set up in ChromeOS's settings: their traffic goes out directly.</li></ul>
+<h2 id="ssh">SSH</h2>
+<p>SSH lets you sign in to your PC from another one. It's off until you start it:</p>
+<pre><code>sudo rc-service sshd start</code></pre>
+<p><code>sudo rc-update add sshd default</code> starts it at every startup. NickelOS's firewall lets SSH in while it runs, and closes the port again when you stop it.</p>
+<p>You sign in with a key, not a password. On the other computer, <code>ssh-keygen</code> makes one if you don't have one yet; add the line in its <code>~/.ssh/id_ed25519.pub</code> to <code>~/.ssh/authorized_keys</code> on your NickelOS PC, then connect with <code>ssh yourname@address</code>. Your home has to be open for the key to be found, so sign in on the PC first.</p>
+<p>To change a setting, put a file in <code>/etc/ssh/sshd_config.d</code>, like <code>10-mine.conf</code>, then run <code>sudo rc-service sshd restart</code>. <code>PasswordAuthentication yes</code> in it allows passwords too, which makes a strong password matter a lot more; <code>Port 2222</code> uses another port, and the firewall follows it.</p>
 <h2 id="accounts">Accounts</h2>
-<p>Gentoo's packages make system users and groups (<code>portage</code> and the like) as on Gentoo. They're kept in <code>/var/lib/nickel-gentoo/accounts</code>, and NickelOS adds them to the device's accounts at every startup, beside the system's and yours.</p>
+<p>People's accounts are made in Settings &gt; Accounts. <code>/etc/passwd</code>, <code>/etc/group</code> and the files next to them are ordinary files: <code>useradd</code>, <code>groupadd</code>, <code>usermod</code>, <code>gpasswd</code>, <code>chsh</code> and your editor work on them, and what you change stays across restarts and updates. NickelOS writes its own accounts into them again when it needs to, so nothing you do there can lock you out: the IDs, home folders and sign-in passwords of the people in Settings are always its own.</p>
+<p>System users and groups that Gentoo's packages make (<code>portage</code> and the like) are also kept in <code>/var/lib/nickel-gentoo/accounts</code>.</p>
 <h2 id="paths">Paths</h2>
 <div class="table"><table><thead><tr><th>Path</th><th>What</th></tr></thead><tbody><tr><td><code>/usr</code>, <code>/etc</code></td><td>The system's files, with yours on top</td></tr><tr><td><code>/mnt/stateful_partition/nickel-gentoo</code></td><td>Your layer: what you've installed or rebuilt</td></tr><tr><td><code>/etc/portage</code></td><td>Portage's configuration</td></tr><tr><td><code>/var/db/repos</code></td><td>The repositories</td></tr><tr><td><code>/var/db/pkg</code></td><td>What's installed</td></tr><tr><td><code>/etc/nickel/binhost</code></td><td>The address of NickelOS's package server</td></tr><tr><td><code>/var/log/nickel-gentoo-setup.log</code></td><td>What the setup at startup did</td></tr></tbody></table></div>
     </article>

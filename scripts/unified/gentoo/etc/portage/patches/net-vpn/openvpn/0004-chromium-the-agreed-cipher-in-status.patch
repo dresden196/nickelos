@@ -1,0 +1,18 @@
+Subject: the agreed cipher in status
+
+ChromeOS's patch for openvpn 2.4.12, for shill, carried to 2.7.8.
+
+--- a/src/openvpn/sig.c
++++ b/src/openvpn/sig.c
+@@ -498,6 +498,11 @@
+     status_printf(so, "TCP/UDP write bytes," counter_format,
+                   c->c2.link_write_bytes + c->c2.dco_write_bytes);
+     status_printf(so, "Auth read bytes," counter_format, c->c2.link_read_bytes_auth);
++    /* CHROMIUM: shill reports the cipher that was agreed on. */
++    if (c->options.ciphername)
++    {
++        status_printf(so, "Data channel cipher,%s", c->options.ciphername);
++    }
+ #ifdef USE_COMP
+     if (c->c2.comp_context)
+     {

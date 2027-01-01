@@ -1,7 +1,7 @@
-From 2e1ec645d28ee3dabde71563d5de2a9282cc741e Mon Sep 17 00:00:00 2001
+From 318bfeaed63eccf3a46856bde6b6e46d452984c3 Mon Sep 17 00:00:00 2001
 From: Joel Fernandes <joelaf@google.com>
 Date: Thu, 11 Jun 2020 10:37:12 -0400
-Subject: [PATCH 09/13] CHROMIUM: sched: Add
+Subject: [PATCH 09/15] CHROMIUM: sched: Add
  /proc/pid/tasks/tid/latency_sensitive attribute
 
 Upstream is moving to use uclamp which we would like. However, only 2 of
@@ -274,10 +274,10 @@ index e2cf3b08d..571123a94 100644
 +# include "latsense.c"
 +#endif
 diff --git a/kernel/sched/core.c b/kernel/sched/core.c
-index 6dd73b24a..dd47062e4 100644
+index 531c8a874..6932e75c2 100644
 --- a/kernel/sched/core.c
 +++ b/kernel/sched/core.c
-@@ -4713,6 +4713,10 @@ int sched_fork(u64 clone_flags, struct task_struct *p)
+@@ -4732,6 +4732,10 @@ int sched_fork(u64 clone_flags, struct task_struct *p)
  		p->se.custom_slice = 0;
  		p->se.slice = sysctl_sched_base_slice;
  
@@ -312,7 +312,7 @@ index 000000000..ebb0a12d7
 +	return p->proc_latency_sensitive;
 +}
 diff --git a/kernel/sched/sched.h b/kernel/sched/sched.h
-index 834ef3721..722d69471 100644
+index ef66e3188..6e245ea47 100644
 --- a/kernel/sched/sched.h
 +++ b/kernel/sched/sched.h
 @@ -11,6 +11,7 @@

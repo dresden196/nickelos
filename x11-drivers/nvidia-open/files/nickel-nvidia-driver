@@ -49,6 +49,7 @@ modprobe --ignore-install nvidia-uvm
 mkdir -p /run/nickel/nvidia
 ln -sf /usr/share/nvidia/egl_vendor.d/10_nvidia.json /run/nickel/nvidia/10_nvidia.json
 ln -sf /usr/share/nvidia/vulkan/icd.d/nvidia_icd.json /run/nickel/nvidia/nvidia_icd.json
+ln -sf /usr/share/nvidia/vulkan/implicit_layer.d/nvidia_layers.json /run/nickel/nvidia/nvidia_layers.json
 ln -sf /usr/share/nvidia/OpenCL/vendors/nvidia.icd /run/nickel/nvidia/nvidia.icd
 major=$(awk '$2 == "nvidia-frontend" || $2 == "nvidia" { print $1; exit }' \
   /proc/devices)

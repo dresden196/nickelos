@@ -99,3 +99,17 @@ In the browser, `chrome://gpu` shows what Chrome itself is drawing with.
 ## Displays
 
 Display settings are ChromeOS's, in **Settings > Device > Displays**: resolution, display size, refresh rate, orientation, arrangement, mirroring and Night Light. Most Wayland apps get fractional scaling from Exo, so they stay sharp at any display size. GTK 3 apps can't use it: they draw at twice the size and Exo shrinks them, which can look a little soft at sizes like 125%.
+
+## DisplayLink docks
+
+Some USB docks and display adapters drive their monitors with DisplayLink, which needs Synaptics' own software. NickelOS has the driver for it; the rest is one command:
+
+```
+nickel install displaylink
+```
+
+It shows Synaptics' license and asks first. After that, monitors on the dock come up when you plug it in, and they're in **Settings > Device > Displays** like any other. Many docks are only partly DisplayLink: a monitor that already works on yours doesn't need this. To see if yours is one, run `lsusb` and look for `17e9`.
+
+DisplayLink compresses the picture on your processor and sends it over USB. That's fine for everyday work, but full-screen 4K video can stutter: watch it on a monitor that isn't DisplayLink, or set that one to a lower resolution.
+
+`sudo emerge --deselect displaylink` and `sudo emerge --depclean displaylink` remove it. On desktop PCs with only an NVIDIA card, the screen can flash black for a moment when a DisplayLink monitor connects.

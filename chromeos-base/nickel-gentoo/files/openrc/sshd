@@ -1,0 +1,99 @@
+#!/sbin/openrc-run
+# Distributed under the terms of the GNU General Public License v2
+#
+# NickelOS: SSH from other computers (release-bugs 87). The image's openssh is
+# ChromeOS's build, which has no OpenRC service. As Gentoo's: off until you
+# start it (rc-service sshd start; rc-update add sshd default for every
+# startup), settings in /etc/ssh/sshd_config.d, options in SSHD_OPTS
+# (/etc/conf.d/sshd). Also what a PC with ChromeOS's firewall needs: the port
+# sshd listens on is open while it runs, and only then.
+
+description="OpenSSH's server: sign in to this PC from another one"
+description_checkconfig="Check sshd's settings"
+description_reload="Read sshd's settings again; open sessions stay"
+
+extra_commands="checkconfig"
+extra_started_commands="reload"
+
+command="/usr/sbin/sshd"
+# Not sshd's usual /run/sshd.pid: a developer's image runs ChromeOS's own sshd
+# under that name, and this one would count as started.
+pidfile="/run/openrc-${RC_SVCNAME}.pid"
+command_args="${SSHD_OPTS} -o PidFile=${pidfile}"
+opened="/run/${RC_SVCNAME}.ports"
+
+depend() {
+	need net
+	use logger dns
+}
+
+# This PC's own keys, where sshd_config has them: made once, never replaced.
+host_keys() {
+	local key type
+	sed -n -E 's/^[[:space:]]*HostKey[[:space:]]+//p' /etc/ssh/sshd_config |
+	while read -r key; do
+		[ -s "${key}" ] && continue
+		type=${key##*/ssh_host_}
+		type=${type%_key}
+		mkdir -p "${key%/*}" &&
+			ssh-keygen -q -t "${type}" -N '' -f "${key}" ||
+			ewarn "No host key ${key}"
+	done
+}
+
+firewall() {
+	local cmd port
+	while read -r port; do
+		for cmd in iptables ip6tables; do
+			case $1 in
+			open)
+				${cmd} -w -C INPUT -p tcp --dport "${port}" -j ACCEPT 2>/dev/null ||
+					${cmd} -w -A INPUT -p tcp --dport "${port}" -j ACCEPT ;;
+			close)
+				${cmd} -w -D INPUT -p tcp --dport "${port}" -j ACCEPT 2>/dev/null ;;
+			esac
+		done
+	done
+	return 0
+}
+
+checkconfig() {
+	host_keys
+	"${command}" -t ${command_args}
+}
+
+start_pre() {
+	checkconfig
+}
+
+# sshd goes to the background before it listens: a port in use would pass for
+# a start. It writes its PID file once it listens.
+start() {
+	local i
+	default_start || return 1
+	for i in 1 2 3 4 5 6 7 8 9 10; do
+		[ -s "${pidfile}" ] && return 0
+		sleep 0.3
+	done
+	eerror "sshd doesn't listen: is its port in use?"
+	return 1
+}
+
+start_post() {
+	"${command}" -T ${command_args} | sed -n 's/^port //p' > "${opened}"
+	firewall open < "${opened}"
+	einfo "Keys sign in, passwords don't: https://nickelos.dev/help/gentoo/"
+}
+
+stop_post() {
+	[ -f "${opened}" ] || return 0
+	firewall close < "${opened}"
+	rm -f "${opened}"
+}
+
+reload() {
+	checkconfig || return 1
+	ebegin "Reading sshd's settings again"
+	start-stop-daemon --signal HUP --pidfile "${pidfile}"
+	eend $?
+}

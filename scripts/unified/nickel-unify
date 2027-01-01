@@ -184,6 +184,8 @@ for f in $(cd "$gcc" && ls | grep -E '^lib(gcc_s|stdc\+\+|atomic|gomp|quadmath|i
 	fi
 done
 [ -e "$R/usr/lib64/libstdc++.so.6" ] && [ -e "$R/usr/lib64/libgcc_s.so.1" ] || { note "GCC's runtime is not in /usr/lib64" >&2; exit 1; }
+# And nothing deletes it there (the ::nickel profile's __nickel_gcc_config).
+grep -q '# NickelOS: the OS' "$R/usr/bin/gcc-config" || { note "gcc-config would delete GCC's runtime from /usr/lib64" >&2; exit 1; }
 mkdir -p "$R$PRIV"
 cp -a "$work/priv/." "$R$PRIV/"
 # A library ChromeOS's files need that Gentoo's packages left out of the
@@ -278,6 +280,10 @@ mkdir -p "$R"/etc/runlevels/{sysinit,boot,default,shutdown,nickel-stop}
 # mask keeps /etc/init.d out of board packages.
 mkdir -p "$R/etc/init.d"
 ln -sfn /usr/libexec/nickel-gentoo/nickel-os "$R/etc/init.d/nickel-os"
+# sshd's too: the image's openssh is ChromeOS's build, without one. Off until
+# the person starts it. A copy, not a link: OpenRC looks for a service's
+# conf.d next to the file a link leads to.
+install -m755 "$R/usr/libexec/nickel-gentoo/sshd" "$R/etc/init.d/sshd"
 ln -s /etc/init.d/nickel-os "$R/etc/runlevels/boot/nickel-os"
 [ ! -f "$R/etc/rc.conf" ] || sed -i -E 's/^#?rc_controller_cgroups=.*/rc_controller_cgroups="NO"/' "$R/etc/rc.conf"
 # The OS's records keep only the dependencies the image meets (Google's

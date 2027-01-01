@@ -1,0 +1,29 @@
+#!/bin/bash
+# In a checkout with site/: whether the guide NickelOS carries (Settings >
+# Help, chromeos-base/nickel-guide) is the one its sources make now, and
+# whether its ebuild was revised since it changed, without which a build keeps
+# the old package. 1.1.2 went out with 1.1.1's guide (release-bugs 75).
+# nickel-release-sign runs it before a release's files are signed.
+#   nickel-guide-check [CHECKOUT]
+#   nickel-guide-check --built DIR    the guide a build host built from, in DIR
+set -euo pipefail
+built=
+if [ "${1:-}" = --built ]; then built=$(readlink -f "$2"); shift 2; fi
+top=$(readlink -f "${1:-$(dirname "$(readlink -f "$0")")/../..}")
+pkg=chromeos-base/nickel-guide
+work=$(mktemp -d); trap 'rm -rf "${work}"' EXIT
+# A copy: build-help.py writes the website's pages next to its sources.
+cp -r "${top}/site" "${work}/site"
+python3 "${work}/site/build-help.py" --offline "${work}/guide" >/dev/null
+if ! diff -r "${built:-${top}/${pkg}/files/guide}" "${work}/guide" >"${work}/diff"; then
+	head -20 "${work}/diff" >&2
+	echo "nickel-guide-check: ${pkg} isn't the guide site/help-src makes: run site/build.sh and revise its ebuild" >&2
+	exit 1
+fi
+[ -z "${built}" ] || { echo "guide: the build has the one its sources make"; exit 0; }
+revised=$(git -C "${top}" log -1 --format=%H -- "${pkg}/*.ebuild")
+if ! git -C "${top}" diff --quiet "${revised}" -- "${pkg}/files/guide"; then
+	echo "nickel-guide-check: ${pkg}/files/guide changed after its ebuild was last revised" >&2
+	exit 1
+fi
+echo "guide: the one its sources make"

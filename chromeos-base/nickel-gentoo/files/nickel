@@ -1,0 +1,279 @@
+#!/usr/bin/python3
+# Distributed under the terms of the GNU General Public License v2
+"""NickelOS: installing from Gentoo by an app's plain name.
+
+  nickel install [-y] [-v] NAME...
+
+It finds the package (asks, when several share the name), then lets emerge
+work out what it needs. What emerge leaves to you becomes a question: a
+license to accept, a version Gentoo still calls testing. Your answers are
+kept in /etc/portage/package.license/nickel-install and package.accept_keywords/
+nickel-install, for the package rather than one version, so its updates don't
+ask again. Then emerge installs it. Anything emerge takes (www-client/firefox,
+=app-misc/foo-1.2, @set) works as a NAME too.
+
+  -y, --yes      yes to everything but a new license
+  -v, --verbose  show emerge's own plan
+"""
+# No package logic of its own: emerge decides what is installed and works the
+# same without this. The questions come from its --autounmask report, asked
+# for with the two kinds of change that NickelOS's emerge leaves to you turned
+# on (make.conf/0100_nickelos.conf: USE flags and held-back versions it
+# settles itself).
+import argparse
+import glob
+import os
+import re
+import subprocess
+import sys
+
+LICENSES = '/etc/portage/package.license/nickel-install'
+KEYWORDS = '/etc/portage/package.accept_keywords/nickel-install'
+HEADER = '# NickelOS (nickel install): what you said yes to. Yours to edit.\n'
+REPO = '/var/db/repos/gentoo'
+# Where a license's text is: Gentoo's, NickelOS's, any other repository's.
+LICENSE_TEXTS = (REPO, '/usr/share/nickel-gentoo/repo/nickel', '/var/db/repos/*')
+PLAN = ['emerge', '--pretend', '--verbose', '--color=n', '--nospinner',
+        '--autounmask-keep-keywords=n', '--autounmask-license=y',
+        '--autounmask-continue=n', '--autounmask-write=n']
+# Not what anyone means by an app's name.
+HIDDEN = ('acct-user', 'acct-group', 'virtual')
+# What programs are built with, or add-ons of one: listed after the apps.
+PARTS = ('dev-', 'app-emacs/', 'x11-libs/', 'x11-plugins/', 'media-libs/', 'media-plugins/')
+
+
+def die(text):
+    sys.exit('nickel: ' + text)
+
+
+def ask(question):
+    try:
+        return input(question).strip()
+    except EOFError:
+        print()
+        return ''
+
+
+def portdb():
+    import portage
+    return portage.db[portage.root]['porttree'].dbapi
+
+
+def describe(db, cp):
+    best = db.xmatch('bestmatch-visible', cp) or (db.cp_list(cp) or [''])[-1]
+    if not best:
+        return ''
+    try:
+        return db.aux_get(best, ['DESCRIPTION'])[0]
+    except KeyError:
+        return ''
+
+
+def choose(db, cps, question, default=''):
+    for n, cp in enumerate(cps, 1):
+        print('  %2d  %-34s %s' % (n, cp, describe(db, cp)[:80]))
+    answer = ask(question) or default
+    if not answer.isdigit() or not 1 <= int(answer) <= len(cps):
+        die('nothing chosen')
+    return cps[int(answer) - 1]
+
+
+def find(db, name, interactive):
+    """The package a plain name means."""
+    if re.search(r'[/@=<>~:*]', name):
+        return name
+    want = name.lower()
+    every = [cp for cp in db.cp_all() if cp.split('/')[0] not in HIDDEN]
+    same = [cp for cp in every if cp.split('/')[1].lower() == want]
+    if len(same) == 1:
+        return same[0]
+    if same:
+        same.sort(key=lambda cp: (cp.startswith(PARTS), cp))
+        if not interactive:
+            die('%s could be %s: give the full name' % (name, ', '.join(same)))
+        print('Several packages are called %s:' % name)
+        return choose(db, same, 'Which one? [1] ', '1')
+    near = [cp for cp in every if want in cp.split('/')[1].lower()]
+    # Whole words first, then apps before what programs are built with, then
+    # the shortest names: the closest to what was typed.
+    near.sort(key=lambda cp: (want not in re.split('[-_]', cp.split('/')[1].lower()),
+                              cp.startswith(PARTS),
+                              len(cp.split('/')[1]), cp))
+    if not near:
+        die('no package is called %s. "eix -S %s" searches the descriptions; '
+            'more apps are in Bazaar.' % (name, name))
+    if not interactive:
+        die('no package is called %s; close: %s' % (name, ', '.join(near[:5])))
+    print('No package is called %s. Close to it:' % name)
+    return choose(db, near[:12], 'Which one? (Enter: none) ')
+
+
+def changes(report):
+    """The changes a plan needs: kind -> [(atom, [values])]."""
+    out, kind = {}, None
+    for line in report.splitlines():
+        m = re.match(r'The following (keyword|license|USE|mask) changes are necessary', line)
+        if m:
+            kind = m[1]
+            continue
+        if kind and re.match(r'[<>=~]*[\w+.-]+/', line):
+            atom, *values = line.split()
+            out.setdefault(kind, []).append((atom, values))
+        elif kind and line.strip() and not line.startswith(('#', ' ')):
+            kind = None
+    return out
+
+
+def plan(atoms):
+    r = subprocess.run(PLAN + atoms, stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
+                       text=True, errors='replace')
+    return r.returncode, r.stdout
+
+
+def cp_of(atom):
+    from portage.dep import dep_getkey
+    return dep_getkey(atom)
+
+
+def read(path):
+    try:
+        with open(path) as f:
+            return f.read()
+    except FileNotFoundError:
+        return None
+
+
+def add_line(path, line):
+    text = read(path) or HEADER
+    if line not in text.splitlines():
+        os.makedirs(os.path.dirname(path), exist_ok=True)
+        with open(path, 'w') as f:
+            f.write(text.rstrip('\n') + '\n' + line + '\n')
+
+
+def restore(path, text):
+    if text is None:
+        if os.path.exists(path):
+            os.unlink(path)
+    else:
+        with open(path, 'w') as f:
+            f.write(text)
+
+
+def accept_licenses(wanted, interactive):
+    for atom, names in wanted:
+        cp = cp_of(atom)
+        for name in names:
+            print('\n%s has a license of its own: %s' % (cp, name))
+            if not interactive:
+                die('its license needs your yes: run this without -y, in a terminal')
+            text = next((t for d in LICENSE_TEXTS for t in glob.glob(os.path.join(d, 'licenses', name))), '')
+            while True:
+                answer = ask('Accept it? [y]es, [n]o, [r]ead it: ').lower()
+                if answer in ('r', 'read') and os.path.exists(text):
+                    subprocess.run(['less', text])
+                elif answer in ('y', 'yes'):
+                    break
+                else:
+                    die('license not accepted, nothing installed')
+            add_line(LICENSES, '%s %s' % (cp, name))
+
+
+def accept_testing(wanted, yes, interactive):
+    print('\nGentoo still calls %s testing:' % ('this version' if len(wanted) == 1 else 'these versions'))
+    for atom, _ in wanted:
+        print('  ' + atom.lstrip('<>=~'))
+    if not yes:
+        if not interactive:
+            die('a testing version needs your yes (-y)')
+        if ask('Usually they work. Use %s? [Y/n] ' % ('it' if len(wanted) == 1 else 'them')).lower() not in ('', 'y', 'yes'):
+            die('nothing installed')
+    for atom, values in wanted:
+        # "**" is a version for no kind of PC in particular, mostly straight
+        # from a project's repository: that one only.
+        add_line(KEYWORDS, '%s %s' % (atom if '**' in values else cp_of(atom), ' '.join(values)))
+
+
+def summary(report, todo):
+    lines = report.splitlines()
+    built = sum(1 for l in lines if l.startswith('[ebuild'))
+    ready = sum(1 for l in lines if l.startswith('[binary'))
+    size = next((m[1] for l in lines if (m := re.search(r'Size of downloads: ([\d,.]+ \w+)', l))), '')
+    if m := re.match(r'([\d,]+) KiB', size):
+        kib = int(m[1].replace(',', ''))
+        size = '%.1f GB' % (kib / 1e6) if kib >= 1e6 else '%d MB' % max(1, round(kib / 1e3)) if kib else ''
+    parts = []
+    if ready:
+        parts.append('%d ready-made' % ready)
+    if built:
+        parts.append('%d to build on this PC' % built)
+    print('\n%s: %s%s.' % (', '.join(todo), ' and '.join(parts) or 'nothing to do',
+                          ', %s to download' % size if size else ''))
+    return built + ready
+
+
+def install(args):
+    if os.geteuid() != 0:
+        os.execvp('sudo', ['sudo', '--', sys.argv[0], *sys.argv[1:]])
+    if not os.path.isdir(REPO + '/metadata'):
+        print("Gentoo's package list is still on its way, waiting for it...")
+        if subprocess.run(['nickel-gentoo', 'wait']).returncode or not os.path.isdir(REPO):
+            die("Gentoo's package list isn't here yet: connect to the internet and try again")
+    interactive = sys.stdin.isatty()
+    db = portdb()
+    atoms = [find(db, n, interactive and not args.yes) for n in args.name]
+    before = {p: read(p) for p in (LICENSES, KEYWORDS)}
+    done = False
+    try:
+        # A yes can bring in a newer version with needs of its own: again,
+        # until nothing is left to ask.
+        for _ in range(10):
+            print('Working out what %s needs...' % ', '.join(atoms), flush=True)
+            rc, report = plan(atoms)
+            need = changes(report)
+            if not need.get('license') and not need.get('keyword'):
+                break
+            if need.get('license'):
+                accept_licenses(need['license'], interactive)
+            if need.get('keyword'):
+                accept_testing(need['keyword'], args.yes, interactive)
+        else:
+            die('still more to accept after ten rounds: try emerge --ask ' + ' '.join(atoms))
+        # USE flags and versions of the OS's packages: emerge settles them
+        # as it installs. Any other refusal is for its own words to explain.
+        if rc and not need:
+            print(report)
+            return rc
+        if args.verbose:
+            print(report)
+        if not summary(report, atoms):
+            return 0
+        if not args.yes and (not interactive or
+                             ask('Install? [Y/n] ').lower() not in ('', 'y', 'yes')):
+            die('nothing installed')
+        done = True
+        return subprocess.run(['emerge', *atoms]).returncode
+    finally:
+        if not done:
+            for path, text in before.items():
+                restore(path, text)
+
+
+def main():
+    p = argparse.ArgumentParser(prog='nickel', description=__doc__.split('\n\n')[0])
+    sub = p.add_subparsers(dest='command', required=True)
+    i = sub.add_parser('install', help='install apps and packages from Gentoo',
+                       description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    i.add_argument('-y', '--yes', action='store_true', help='yes to everything but a new license')
+    i.add_argument('-v', '--verbose', action='store_true', help="show emerge's own plan")
+    i.add_argument('name', nargs='+')
+    args = p.parse_args()
+    try:
+        return install(args)
+    except KeyboardInterrupt:
+        print()
+        return 130
+
+
+if __name__ == '__main__':
+    sys.exit(main())

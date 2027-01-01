@@ -1,0 +1,551 @@
+From: dresden196 <50474030+dresden196@users.noreply.github.com>
+Subject: [PATCH] NickelOS: CRAS uses the standard sound profiles
+
+CRAS reads the same UCM format as every other distribution, but only
+profiles written for ChromeOS: those have a flag of CRAS's own, CRAS's names
+for devices, and each PCM's number. alsa-ucm-conf's profiles, the ones that
+exist for ordinary laptops and tablets (SoundWire, AMD ACP, Atom), have none
+of that, so such a card got no working speaker or microphone.
+
+A profile whose devices have PlaybackPriority or CapturePriority, which
+alsa-ucm-conf requires and CRAS doesn't know, is a standard one. For it:
+
+- every device is taken from the profile, as with FullySpecifiedUCM;
+- "Headphones" is CRAS's "Headphone", "Headset" its "Mic", and "Mic" its
+  "Internal Mic" unless the profile gives it a jack;
+- "hw:card" is device 0;
+- a jack is looked for on device 0 too, where the kernel puts them all;
+- a volume control or a jack the machine lacks costs that control or jack,
+  not the whole card.
+
+The boot sequences stay with alsactl, which udev runs for each card.
+
+Profiles written for ChromeOS behave as before.
+
+diff --git a/adhd/cras/src/server/cras_alsa_card.c b/adhd/cras/src/server/cras_alsa_card.c
+index 0882941..6295040 100644
+--- a/adhd/cras/src/server/cras_alsa_card.c
++++ b/adhd/cras/src/server/cras_alsa_card.c
+@@ -485,6 +485,12 @@ static int add_controls_and_iodevs_with_ucm(struct cras_alsa_card_info* info,
+   // Create all of the controls first.
+   DL_FOREACH (ucm_sections, section) {
+     rc = cras_alsa_mixer_add_controls_in_section(alsa_card->mixer, section);
++    if (rc && ucm_is_standard(alsa_card->ucm)) {
++      /* Standard profiles name a control some machines with the card lack:
++       * the device works without, with software volume. */
++      rc = 0;
++      continue;
++    }
+     if (rc) {
+       syslog(LOG_ERR,
+              "Failed adding controls to"
+diff --git a/adhd/cras/src/server/cras_alsa_io.c b/adhd/cras/src/server/cras_alsa_io.c
+index 0c4c5b6..1f5d5a8 100644
+--- a/adhd/cras/src/server/cras_alsa_io.c
++++ b/adhd/cras/src/server/cras_alsa_io.c
+@@ -1170,7 +1170,11 @@ static struct alsa_output_node* new_output(struct alsa_io* aio,
+   }
+   output->common.mixer = cras_control;
+ 
+-  strlcpy(node->name, name, sizeof(node->name));
++  strlcpy(node->name,
++          aio->common.ucm ? ucm_get_node_name_for_dev(aio->common.ucm, name,
++                                                      CRAS_STREAM_OUTPUT)
++                          : name,
++          sizeof(node->name));
+   strlcpy(output->common.ucm_name, name, sizeof(output->common.ucm_name));
+   set_node_initial_state(node, aio->common.card_type);
+   update_node_latency_offset(node, aio, name);
+@@ -1238,7 +1242,11 @@ static struct alsa_input_node* new_input(struct alsa_io* aio,
+     node->btflags |= CRAS_BT_FLAG_SCO_OFFLOAD;
+   }
+   input->common.mixer = cras_input;
+-  strlcpy(node->name, name, sizeof(node->name));
++  strlcpy(node->name,
++          aio->common.ucm ? ucm_get_node_name_for_dev(aio->common.ucm, name,
++                                                      CRAS_STREAM_INPUT)
++                          : name,
++          sizeof(node->name));
+   strlcpy(input->common.ucm_name, name, sizeof(input->common.ucm_name));
+   set_node_initial_state(node, aio->common.card_type);
+   set_input_default_node_gain(input, aio);
+diff --git a/adhd/cras/src/server/cras_alsa_jack.c b/adhd/cras/src/server/cras_alsa_jack.c
+index 728b5ce..249862c 100644
+--- a/adhd/cras/src/server/cras_alsa_jack.c
++++ b/adhd/cras/src/server/cras_alsa_jack.c
+@@ -1008,6 +1008,18 @@ static int find_hctl_jack_for_section(struct cras_alsa_jack_list* jack_list,
+   snd_ctl_elem_id_set_device(elem_id, jack_list->device_index);
+   snd_ctl_elem_id_set_name(elem_id, section->jack_name);
+   elem = snd_hctl_find_elem(jack_list->hctl, elem_id);
++  if (!elem && jack_list->ucm && ucm_is_standard(jack_list->ucm)) {
++    /* The kernel's own jack controls are all on device 0, whichever PCM they
++     * belong to. A jack that isn't there leaves the device unplugged; the
++     * card's other devices work. */
++    snd_ctl_elem_id_set_device(elem_id, 0);
++    elem = snd_hctl_find_elem(jack_list->hctl, elem_id);
++    if (!elem) {
++      syslog(LOG_WARNING, "No jack control '%s' for %s", section->jack_name,
++             section->name);
++      return 0;
++    }
++  }
+   if (!elem) {
+     return -ENOENT;
+   }
+diff --git a/adhd/cras/src/server/cras_alsa_ucm.c b/adhd/cras/src/server/cras_alsa_ucm.c
+index 93dbc32..79730be 100644
+--- a/adhd/cras/src/server/cras_alsa_ucm.c
++++ b/adhd/cras/src/server/cras_alsa_ucm.c
+@@ -93,6 +93,10 @@ static const char intrinsic_sensitivity_var[] = "IntrinsicSensitivity";
+ static const char default_node_gain[] = "DefaultNodeGain";
+ static const char fully_specified_ucm_var[] = "FullySpecifiedUCM";
+ static const char main_volume_names[] = "MainVolumeNames";
++/* Every device in a standard (alsa-ucm-conf) profile has one of these; the
++ * profiles written for CRAS have neither. */
++static const char playback_priority_var[] = "PlaybackPriority";
++static const char capture_priority_var[] = "CapturePriority";
+ 
+ /*
+  * Names of lists for snd_use_case_geti to use when looking up values
+@@ -130,6 +134,8 @@ struct cras_use_case_mgr {
+   cras_use_cases_t avail_use_cases;
+   enum CRAS_USE_CASE use_case;
+   char* hotword_modifier;
++  // A profile from alsa-ucm-conf, not one written for CRAS.
++  bool is_standard;
+ };
+ 
+ static inline const char* uc_verb(struct cras_use_case_mgr* mgr) {
+@@ -438,6 +444,33 @@ int ucm_conf_exists(const char* name) {
+   return 0;
+ }
+ 
++/* Whether the profile is a standard one: some device in it has a priority,
++ * which alsa-ucm-conf requires and CRAS doesn't know. */
++static bool has_standard_devices(struct cras_use_case_mgr* mgr) {
++  const char** list;
++  char* identifier;
++  int num_devs;
++  bool found = false;
++
++  identifier = snd_use_case_identifier("_devices/%s", uc_verb(mgr));
++  num_devs = snd_use_case_get_list(mgr->mgr, identifier, &list);
++  free(identifier);
++
++  for (int i = 0; i < num_devs && !found; i += 2) {
++    const char* value =
++        ucm_get_value_for_dev(mgr, playback_priority_var, list[i]);
++    if (!value) {
++      value = ucm_get_value_for_dev(mgr, capture_priority_var, list[i]);
++    }
++    found = value != NULL;
++    free((void*)value);
++  }
++  if (num_devs > 0) {
++    snd_use_case_free_list(list, num_devs);
++  }
++  return found;
++}
++
+ struct cras_use_case_mgr* ucm_create(const char* name) {
+   struct cras_use_case_mgr* mgr;
+   int rc;
+@@ -466,6 +499,7 @@ struct cras_use_case_mgr* ucm_create(const char* name) {
+ 
+   mgr->avail_use_cases = 0;
+   mgr->hotword_modifier = NULL;
++  mgr->is_standard = false;
+   num_verbs = snd_use_case_get_list(mgr->mgr, "_verbs", &list);
+   for (i = 0; i < num_verbs; i += 2) {
+     for (j = 0; j < CRAS_NUM_USE_CASES; ++j) {
+@@ -489,6 +523,10 @@ struct cras_use_case_mgr* ucm_create(const char* name) {
+   if (rc) {
+     goto cleanup_mgr;
+   }
++  mgr->is_standard = has_standard_devices(mgr);
++  if (mgr->is_standard) {
++    syslog(LOG_INFO, "Card %s has a standard UCM profile", name);
++  }
+   rc = ucm_enable_use_case(mgr);
+   if (rc) {
+     goto cleanup_mgr;
+@@ -1096,7 +1134,8 @@ static int get_device_index_from_target(struct cras_use_case_mgr* mgr,
+     }
+     return index;
+   }
+-  return (is_private ? 0 : -EINVAL);
++  // "hw:card-name" is device 0: standard profiles leave the number out.
++  return (is_private || mgr->is_standard ? 0 : -EINVAL);
+ }
+ 
+ static const char* ucm_get_dir_for_device(struct cras_use_case_mgr* mgr,
+@@ -1419,9 +1458,45 @@ int ucm_set_hotword_model(struct cras_use_case_mgr* mgr, const char* model) {
+   return 0;
+ }
+ 
++bool ucm_is_standard(struct cras_use_case_mgr* mgr) {
++  return mgr->is_standard;
++}
++
++const char* ucm_get_node_name_for_dev(struct cras_use_case_mgr* mgr,
++                                      const char* dev,
++                                      enum CRAS_STREAM_DIRECTION direction) {
++  if (!mgr->is_standard) {
++    return dev;
++  }
++  if (direction == CRAS_STREAM_OUTPUT) {
++    if (str_has_prefix(dev, "Headphones") || str_has_prefix(dev, "Headset")) {
++      return "Headphone";
++    }
++    if (str_has_prefix(dev, "Line")) {
++      return "Line Out";
++    }
++    return dev;
++  }
++  if (str_has_prefix(dev, "Headset") || str_has_prefix(dev, "Line")) {
++    return "Mic";
++  }
++  if (str_has_prefix(dev, "Mic")) {
++    // A microphone with a jack is one the user plugs in.
++    const char* jack = ucm_get_jack_control_for_dev(mgr, dev);
++    const char* name = jack ? "Mic" : "Internal Mic";
++    free((void*)jack);
++    return name;
++  }
++  return dev;
++}
++
+ int ucm_has_fully_specified_ucm_flag(struct cras_use_case_mgr* mgr) {
+   char* flag;
+   int ret = 0;
++  // A standard profile always lists every device with its PCM.
++  if (mgr->is_standard) {
++    return 1;
++  }
+   flag = ucm_get_flag(mgr, fully_specified_ucm_var);
+   if (!flag) {
+     return 0;
+diff --git a/adhd/cras/src/server/cras_alsa_ucm.h b/adhd/cras/src/server/cras_alsa_ucm.h
+index 95b7f63..1f00547 100644
+--- a/adhd/cras/src/server/cras_alsa_ucm.h
++++ b/adhd/cras/src/server/cras_alsa_ucm.h
+@@ -541,6 +541,29 @@ void ucm_disable_all_hotword_models(struct cras_use_case_mgr* mgr);
+  */
+ int ucm_has_fully_specified_ucm_flag(struct cras_use_case_mgr* mgr);
+ 
++/* Whether the card's profile is a standard one (alsa-ucm-conf's), which names
++ * devices and jacks its own way, rather than one written for CRAS.
++ *
++ * Args:
++ *   mgr - The cras_use_case_mgr pointer returned from alsa_ucm_create.
++ */
++bool ucm_is_standard(struct cras_use_case_mgr* mgr);
++
++/* Gets the name CRAS knows a device by: its node's type and position come from
++ * the name. Standard profiles say "Headphones" and "Mic" where CRAS says
++ * "Headphone" and "Internal Mic".
++ *
++ * Args:
++ *   mgr - The cras_use_case_mgr pointer returned from alsa_ucm_create.
++ *   dev - The device's name in the profile.
++ *   direction - Input or output.
++ * Returns:
++ *   The name, a constant or dev itself: not to be freed.
++ */
++const char* ucm_get_node_name_for_dev(struct cras_use_case_mgr* mgr,
++                                      const char* dev,
++                                      enum CRAS_STREAM_DIRECTION direction);
++
+ /* Gets the playback mixer name of this device on the card.
+  *
+  * Args:
+diff --git a/adhd/cras/src/tests/alsa_card_unittest.cc b/adhd/cras/src/tests/alsa_card_unittest.cc
+index 9bd6964..9b9e0c9 100644
+--- a/adhd/cras/src/tests/alsa_card_unittest.cc
++++ b/adhd/cras/src/tests/alsa_card_unittest.cc
+@@ -102,6 +102,7 @@ static const char* cras_card_config_dir;
+ static struct mixer_name* ucm_get_coupled_mixer_names_return_value;
+ static struct mixer_name* coupled_output_names_value;
+ static int ucm_has_fully_specified_ucm_flag_return_value;
++static bool ucm_is_standard_return_value;
+ static int ucm_get_sections_called;
+ static struct mixer_name* ucm_get_main_volume_names_return_value;
+ static struct ucm_section* ucm_get_sections_return_value;
+@@ -183,6 +184,7 @@ static void ResetStubData() {
+   mixer_name_free(coupled_output_names_value);
+   coupled_output_names_value = NULL;
+   ucm_has_fully_specified_ucm_flag_return_value = 0;
++  ucm_is_standard_return_value = false;
+   ucm_get_sections_called = 0;
+   ucm_get_sections_return_value = NULL;
+   cras_alsa_mixer_add_controls_in_section_called = 0;
+@@ -907,6 +909,30 @@ TEST(AlsaCard, CreateFullyUCMFailureOnControls) {
+   EXPECT_EQ(iniparser_load_called, iniparser_freedict_called);
+ }
+ 
++TEST(AlsaCard, CreateStandardUCMWithoutItsControls) {
++  struct cras_alsa_card* c;
++  cras_alsa_card_info card_info;
++  int info_rets[] = {0, 0, 0, 0, 0, -1};
++
++  ResetStubData();
++  snd_ctl_pcm_info_rets_size = ARRAY_SIZE(info_rets);
++  snd_ctl_pcm_info_rets = info_rets;
++  card_info.card_type = ALSA_CARD_TYPE_INTERNAL;
++  card_info.card_index = 0;
++  ucm_has_fully_specified_ucm_flag_return_value = 1;
++  ucm_is_standard_return_value = true;
++  ucm_get_sections_return_value = GenerateUcmSections();
++  ASSERT_NE(ucm_get_sections_return_value, (struct ucm_section*)NULL);
++  cras_alsa_mixer_add_controls_in_section_return_value = -ENOENT;
++
++  // Every section is tried, and the card is there without the controls.
++  c = cras_alsa_card_create(&card_info, device_config_dir, NULL);
++  EXPECT_NE(static_cast<struct cras_alsa_card*>(NULL), c);
++  EXPECT_EQ(5, cras_alsa_mixer_add_controls_in_section_called);
++  EXPECT_EQ(4, cras_alsa_iodev_create_called);
++  cras_alsa_card_destroy(c);
++}
++
+ TEST(AlsaCard, CreateFullyUCMFourDevicesFiveSections) {
+   struct cras_alsa_card* c;
+   cras_alsa_card_info card_info;
+@@ -1354,6 +1380,10 @@ struct mixer_name* ucm_get_coupled_mixer_names(struct cras_use_case_mgr* mgr,
+   return ucm_get_coupled_mixer_names_return_value;
+ }
+ 
++bool ucm_is_standard(struct cras_use_case_mgr* mgr) {
++  return ucm_is_standard_return_value;
++}
++
+ int ucm_has_fully_specified_ucm_flag(struct cras_use_case_mgr* mgr) {
+   return ucm_has_fully_specified_ucm_flag_return_value;
+ }
+diff --git a/adhd/cras/src/tests/alsa_io_unittest.cc b/adhd/cras/src/tests/alsa_io_unittest.cc
+index e433c3c..ed3b4b5 100644
+--- a/adhd/cras/src/tests/alsa_io_unittest.cc
++++ b/adhd/cras/src/tests/alsa_io_unittest.cc
+@@ -2918,6 +2918,12 @@ const char* cras_alsa_jack_get_name(const struct cras_alsa_jack* jack) {
+   return cras_alsa_jack_get_name_ret_value;
+ }
+ 
++const char* ucm_get_node_name_for_dev(struct cras_use_case_mgr* mgr,
++                                      const char* dev,
++                                      enum CRAS_STREAM_DIRECTION direction) {
++  return dev;
++}
++
+ const char* ucm_get_dsp_name_for_dev(struct cras_use_case_mgr* mgr,
+                                      const char* dev) {
+   DspNameMap::iterator it;
+diff --git a/adhd/cras/src/tests/alsa_jack_unittest.cc b/adhd/cras/src/tests/alsa_jack_unittest.cc
+index 31632a3..879094c 100644
+--- a/adhd/cras/src/tests/alsa_jack_unittest.cc
++++ b/adhd/cras/src/tests/alsa_jack_unittest.cc
+@@ -75,6 +75,9 @@ static size_t gpio_switch_open_called;
+ static size_t gpio_switch_eviocgsw_called;
+ static size_t gpio_switch_eviocgbit_called;
+ static unsigned ucm_get_dev_for_jack_called;
++static bool ucm_is_standard_return;
++static bool jacks_on_device_0_only;
++static unsigned int snd_ctl_elem_id_device;
+ static unsigned ucm_get_cap_control_called;
+ static char* ucm_get_cap_control_value;
+ static bool ucm_get_dev_for_jack_return;
+@@ -126,6 +129,9 @@ static void ResetStubData() {
+   cras_alsa_mixer_get_control_for_section_return_value =
+       reinterpret_cast<struct mixer_control*>(0x456);
+   ucm_get_dev_for_jack_called = 0;
++  ucm_is_standard_return = false;
++  jacks_on_device_0_only = false;
++  snd_ctl_elem_id_device = 0;
+   ucm_get_cap_control_called = 0;
+   ucm_get_cap_control_value = NULL;
+   ucm_get_dev_for_jack_return = false;
+@@ -793,6 +799,55 @@ TEST(AlsaJacks, CreateHCTLHeadphoneJackFromUCM) {
+   cras_alsa_jack_list_destroy(jack_list);
+ }
+ 
++// The kernel's jack controls are on device 0, whichever PCM they belong to.
++TEST(AlsaJacks, StandardUCMJackOfAnotherDevice) {
++  std::string elem_names[] = {"Headphone Jack"};
++  struct cras_use_case_mgr* ucm =
++      reinterpret_cast<struct cras_use_case_mgr*>(0x55);
++  struct cras_alsa_jack_list* jack_list;
++  struct ucm_section* section = ucm_section_create(
++      "Headphones", "hw:0,1", 1, -1, CRAS_STREAM_OUTPUT, "Headphone Jack",
++      "hctl");
++
++  ResetStubData();
++  jacks_on_device_0_only = true;
++  ucm_is_standard_return = true;
++  jack_list = run_test_with_section(CRAS_STREAM_OUTPUT, elem_names, 1, 1, ucm,
++                                    section, 0, 1);
++  ASSERT_NE(reinterpret_cast<struct cras_alsa_jack_list*>(NULL), jack_list);
++  cras_alsa_jack_list_destroy(jack_list);
++
++  // A profile written for CRAS names the device: no other is tried.
++  ResetStubData();
++  jacks_on_device_0_only = true;
++  EXPECT_EQ(NULL, run_test_with_section(CRAS_STREAM_OUTPUT, elem_names, 1, 1,
++                                        ucm, section, -ENOENT, 0));
++  ucm_section_free_list(section);
++}
++
++TEST(AlsaJacks, StandardUCMJackMissing) {
++  struct cras_alsa_jack_list* jack_list;
++  struct cras_alsa_jack* jack;
++  struct ucm_section* section = ucm_section_create(
++      "Headphones", "hw:0,1", 1, -1, CRAS_STREAM_OUTPUT, "Headphone Jack",
++      "hctl");
++
++  ResetStubData();
++  jacks_on_device_0_only = true;
++  ucm_is_standard_return = true;
++  jack_list = cras_alsa_jack_list_create(
++      0, "card_name", 1, 1, fake_mixer,
++      reinterpret_cast<struct cras_use_case_mgr*>(0x55), fake_hctl,
++      CRAS_STREAM_OUTPUT, fake_jack_cb, fake_jack_cb_arg);
++  ASSERT_NE(reinterpret_cast<struct cras_alsa_jack_list*>(NULL), jack_list);
++  // Not an error: the card's other devices still work.
++  EXPECT_EQ(0, cras_alsa_jack_list_add_jack_for_section(jack_list, section,
++                                                        &jack));
++  EXPECT_EQ(NULL, jack);
++  cras_alsa_jack_list_destroy(jack_list);
++  ucm_section_free_list(section);
++}
++
+ TEST(AlsaJacks, CreateGPIOHeadphoneJackFromUCM) {
+   struct cras_alsa_jack_list* jack_list;
+   struct cras_alsa_jack* jack;
+@@ -1018,6 +1073,9 @@ snd_hctl_elem_t* snd_hctl_find_elem(snd_hctl_t* hctl,
+                                     const snd_ctl_elem_id_t* id) {
+   const size_t* index = reinterpret_cast<const size_t*>(id);
+   snd_hctl_find_elem_called++;
++  if (jacks_on_device_0_only && snd_ctl_elem_id_device != 0) {
++    return NULL;
++  }
+   if (*index < snd_hctl_find_elem_return_vals.size()) {
+     return snd_hctl_find_elem_return_vals[*index];
+   }
+@@ -1025,7 +1083,9 @@ snd_hctl_elem_t* snd_hctl_find_elem(snd_hctl_t* hctl,
+ }
+ void snd_ctl_elem_id_set_interface(snd_ctl_elem_id_t* obj,
+                                    snd_ctl_elem_iface_t val) {}
+-void snd_ctl_elem_id_set_device(snd_ctl_elem_id_t* obj, unsigned int val) {}
++void snd_ctl_elem_id_set_device(snd_ctl_elem_id_t* obj, unsigned int val) {
++  snd_ctl_elem_id_device = val;
++}
+ void snd_ctl_elem_id_set_name(snd_ctl_elem_id_t* obj, const char* val) {
+   size_t* obj_id = reinterpret_cast<size_t*>(obj);
+   std::map<std::string, size_t>::iterator id_name_it =
+@@ -1159,6 +1219,10 @@ int ucm_get_eld_control_id_for_dev(struct cras_use_case_mgr* mgr,
+   return 0;
+ }
+ 
++bool ucm_is_standard(struct cras_use_case_mgr* mgr) {
++  return ucm_is_standard_return;
++}
++
+ const char* ucm_get_override_type_name(struct cras_use_case_mgr* mgr,
+                                        const char* ucm_dev) {
+   ++ucm_get_override_type_name_called;
+diff --git a/adhd/cras/src/tests/alsa_ucm_unittest.cc b/adhd/cras/src/tests/alsa_ucm_unittest.cc
+index c856dce..4ba906d 100644
+--- a/adhd/cras/src/tests/alsa_ucm_unittest.cc
++++ b/adhd/cras/src/tests/alsa_ucm_unittest.cc
+@@ -63,6 +63,7 @@ static void ResetStubData() {
+   cras_ucm_mgr.use_case = CRAS_USE_CASE_HIFI;
+   cras_ucm_mgr.hotword_modifier = NULL;
+   cras_ucm_mgr.private_prefix = NULL;
++  cras_ucm_mgr.is_standard = false;
+ }
+ 
+ static void list_devices_callback(const char* section_name, void* arg) {
+@@ -1586,6 +1587,86 @@ TEST(AlsaUcm, SetAndEnableUseCase) {
+   ucm_destroy(mgr);
+ }
+ 
++TEST(AlsaUcm, StandardProfile) {
++  struct cras_use_case_mgr* mgr;
++  struct ucm_section *sections, *section;
++  const char* devices[] = {
++      "Speaker", "Speakers",   "Headphones", "Headphones",
++      "Mic",     "Microphone", "Headset",    "Headset Microphone",
++      "HDMI1",   "HDMI 1",     "Mic2",       "A microphone with a jack",
++  };
++
++  ResetStubData();
++  fake_list["_devices/HiFi"] = devices;
++  fake_list_size["_devices/HiFi"] = ARRAY_SIZE(devices);
++  snd_use_case_get_value["=PlaybackPriority/Speaker/HiFi"] = "100";
++  snd_use_case_get_value["=PlaybackPCM/Speaker/HiFi"] = "hw:card";
++  snd_use_case_get_value["=PlaybackPCM/Headphones/HiFi"] = "hw:card";
++  snd_use_case_get_value["=JackControl/Headphones/HiFi"] = "Headphone Jack";
++  snd_use_case_get_value["=CapturePCM/Mic/HiFi"] = "hw:card,4";
++  snd_use_case_get_value["=CapturePCM/Headset/HiFi"] = "hw:card,1";
++  snd_use_case_get_value["=JackControl/Mic2/HiFi"] = "Mic Jack";
++
++  mgr = ucm_create("foo");
++  ASSERT_NE(static_cast<struct cras_use_case_mgr*>(NULL), mgr);
++  EXPECT_TRUE(ucm_is_standard(mgr));
++  // No flag in the profile, but it lists every device.
++  EXPECT_TRUE(ucm_has_fully_specified_ucm_flag(mgr));
++
++  // The verb only: the boot sequences are alsactl's (88-alsa-init.rules). They
++  // may run commands, which CRAS's seccomp policy kills it for.
++  ASSERT_EQ(1, snd_use_case_set_called);
++  EXPECT_EQ("_verb", snd_use_case_set_param[0].first);
++
++  EXPECT_STREQ("Speaker",
++               ucm_get_node_name_for_dev(mgr, "Speaker", CRAS_STREAM_OUTPUT));
++  EXPECT_STREQ("Headphone", ucm_get_node_name_for_dev(mgr, "Headphones",
++                                                      CRAS_STREAM_OUTPUT));
++  EXPECT_STREQ("Line Out",
++               ucm_get_node_name_for_dev(mgr, "Line1", CRAS_STREAM_OUTPUT));
++  EXPECT_STREQ("HDMI1",
++               ucm_get_node_name_for_dev(mgr, "HDMI1", CRAS_STREAM_OUTPUT));
++  EXPECT_STREQ("Internal Mic",
++               ucm_get_node_name_for_dev(mgr, "Mic", CRAS_STREAM_INPUT));
++  EXPECT_STREQ("Mic",
++               ucm_get_node_name_for_dev(mgr, "Mic2", CRAS_STREAM_INPUT));
++  EXPECT_STREQ("Mic",
++               ucm_get_node_name_for_dev(mgr, "Headset", CRAS_STREAM_INPUT));
++
++  // A PCM with no number is device 0, and sections keep the profile's names.
++  sections = ucm_get_sections(mgr);
++  ASSERT_NE(static_cast<struct ucm_section*>(NULL), sections);
++  EXPECT_STREQ("Speaker", sections->name);
++  EXPECT_EQ(0, sections->dev_idx);
++  section = sections->next;
++  EXPECT_STREQ("Headphones", section->name);
++  EXPECT_EQ(0, section->dev_idx);
++  EXPECT_STREQ("Headphone Jack", section->jack_name);
++  section = section->next;
++  EXPECT_STREQ("Mic", section->name);
++  EXPECT_EQ(4, section->dev_idx);
++  ucm_section_free_list(sections);
++  ucm_destroy(mgr);
++}
++
++TEST(AlsaUcm, CrasProfileIsNotStandard) {
++  struct cras_use_case_mgr* mgr;
++
++  ResetStubData();
++  SetSectionDeviceData();
++  mgr = ucm_create("foo");
++  ASSERT_NE(static_cast<struct cras_use_case_mgr*>(NULL), mgr);
++  EXPECT_FALSE(ucm_is_standard(mgr));
++  EXPECT_FALSE(ucm_has_fully_specified_ucm_flag(mgr));
++  EXPECT_EQ(1, snd_use_case_set_called);
++  // Its names are CRAS's own: "Mic" is a microphone the user plugs in.
++  EXPECT_STREQ("Mic", ucm_get_node_name_for_dev(mgr, "Mic", CRAS_STREAM_INPUT));
++  EXPECT_STREQ("Headphones", ucm_get_node_name_for_dev(mgr, "Headphones",
++                                                       CRAS_STREAM_OUTPUT));
++  EXPECT_EQ(-EINVAL, get_device_index_from_target(mgr, "hw:card"));
++  ucm_destroy(mgr);
++}
++
+ // Stubs
+ 
+ extern "C" {

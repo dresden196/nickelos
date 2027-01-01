@@ -1,0 +1,13 @@
+#!/bin/sh
+# prime-run PROGRAM [ARGUMENTS]: runs it on the NVIDIA GPU of a PC that has
+# two, as other distributions' prime-run does (OpenGL through GLX, Vulkan).
+# Without NVIDIA's driver it just runs the program.
+# Flatpak apps have their own copy of the driver and don't see this command:
+# prime-run flatpak run APP hands them the variables.
+[ $# -gt 0 ] || { echo "usage: prime-run PROGRAM [ARGUMENTS]" >&2; exit 2; }
+if [ -d /proc/driver/nvidia ]; then
+	export __NV_PRIME_RENDER_OFFLOAD=1
+	export __GLX_VENDOR_LIBRARY_NAME=nvidia
+	export __VK_LAYER_NV_optimus=NVIDIA_only
+fi
+exec "$@"
